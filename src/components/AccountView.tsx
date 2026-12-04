@@ -16,6 +16,7 @@ import {
   googleProvider,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   updateProfile,
 } from '../lib/firebase';
@@ -88,8 +89,26 @@ export const AccountView: React.FC<AccountViewProps> = ({
     setBusy(true);
     try {
       await signInWithPopup(auth, googleProvider);
-    } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'Google Sign-In failed.');
+    } catch (err: unknown) {
+      const code = (err as { code?: string })?.code || '';
+      if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+        try {
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        } catch (redirErr: unknown) {
+          setAuthError(
+            redirErr instanceof Error ? redirErr.message : 'Google Sign-In failed.'
+          );
+        }
+      } else if (code === 'auth/unauthorized-domain') {
+        setAuthError(
+          language === 'bn'
+            ? 'এই ডোমেইনে Google পপ-আপ চালু নেই। নিচে ইমেইল ও পাসওয়ার্ড দিয়ে লগইন বা অ্যাকাউন্ট তৈরি করুন।'
+            : 'Google popup is not enabled on this domain yet. Please sign in with Email & Password below.'
+        );
+      } else {
+        setAuthError(err instanceof Error ? err.message : 'Google Sign-In failed.');
+      }
     } finally {
       setBusy(false);
     }

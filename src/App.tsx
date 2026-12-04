@@ -9,7 +9,7 @@ import {
   setDoc,
   where,
 } from 'firebase/firestore';
-import { auth, db, PRIMARY_ADMIN_EMAIL } from './lib/firebase';
+import { auth, db, getRedirectResult, PRIMARY_ADMIN_EMAIL } from './lib/firebase';
 import {
   DEFAULT_CATEGORIES,
   DEFAULT_SHIPPING_SETTINGS,
@@ -292,6 +292,9 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    getRedirectResult(auth).catch((err) => {
+      console.warn('Redirect sign-in note:', err?.code || err);
+    });
     loadPublicStoreData();
   }, [loadPublicStoreData]);
 

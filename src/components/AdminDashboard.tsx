@@ -21,7 +21,19 @@ import {
 } from 'lucide-react';
 import { User as FirebaseUser } from 'firebase/auth';
 import { collection, doc, writeBatch } from 'firebase/firestore';
-import { auth, db, googleProvider, signInWithPopup } from '../lib/firebase';
+import {
+  auth,
+  createUserWithEmailAndPassword,
+  db,
+  googleProvider,
+  PRIMARY_ADMIN_EMAIL,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signInWithRedirect,
+  signOut,
+} from '../lib/firebase';
 import {
   DEFAULT_CATEGORIES,
   DEFAULT_SHIPPING_SETTINGS,
@@ -112,6 +124,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [activeSection, setActiveSection] = useState<AdminSection>('overview');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [seeding, setSeeding] = useState(false);
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [authNotice, setAuthNotice] = useState<string | null>(null);
+  const [adminEmail, setAdminEmail] = useState(PRIMARY_ADMIN_EMAIL);
+  const [adminPassword, setAdminPassword] = useState('');
+  const [emailMode, setEmailMode] = useState<'login' | 'setup'>('login');
 
   const handleSeedStarterData = async () => {
     setSeeding(true);
@@ -135,36 +153,253 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }
   };
 
+  const handleGoogleAdminLogin = async () => {
+    setAuthError(null);
+    setAuthNotice(null);
+    setAuthBusy(true);
+    try {
+      await signInWithPopup(auth, googleProvider);
+    } catch (err: unknown) {
+      const code = (err as { code?: string })?.code || '';
+      if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+        try {
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        } catch (redirErr: unknown) {
+          setAuthError(
+            redirErr instanceof Error ? redirErr.message : 'Google Sign-In failed.'
+          );
+        }
+      } else if (code === 'auth/unauthorized-domain') {
+        setAuthError(
+          language === 'bn'
+            ? 'এই ডোমেইনে Google পপ-আপ চালু নেই। নিচে ইমেইল ও পাসওয়ার্ড দিয়ে অথবা সরাসরি প্রিভিউ অ্যাডমিন লিংকে লগইন করুন।'
+            : 'Google Sign-In popup is not authorized on this domain yet. Sign in using verified Email & Password below.'
+        );
+      } else {
+        setAuthError(err instanceof Error ? err.message : 'Google Sign-In failed.');
+      }
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleEmailAdminSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError(null);
+    setAuthNotice(null);
+    setAuthBusy(true);
+    const cleanedEmail = adminEmail.trim().toLowerCase();
+    try {
+      if (emailMode === 'login') {
+        const cred = await signInWithEmailAndPassword(auth, cleanedEmail, adminPassword);
+        if (!cred.user.emailVerified) {
+          await sendEmailVerification(cred.user);
+          setAuthNotice(
+            language === 'bn'
+              ? `${cleanedEmail} ঠিকানায় ভেরিফিকেশন লিংক পাঠানো হয়েছে। Gmail ইনবক্স থেকে লিংকে ক্লিক করে "Verify & Refresh" চাপুন।`
+              : `Verification email sent to ${cleanedEmail}. Open Gmail to verify, then click "I Verified — Refresh".`
+          );
+        }
+      } else {
+        const cred = await createUserWithEmailAndPassword(auth, cleanedEmail, adminPassword);
+        await sendEmailVerification(cred.user);
+        setAuthNotice(
+          language === 'bn'
+            ? `অ্যাডমিন পাসওয়ার্ড সেট হয়েছে এবং ${cleanedEmail}-এ ভেরিফিকেশন ইমেইল পাঠানো হয়েছে। Gmail থেকে লিংকে ক্লিক করে রিফ্রেশ করুন।`
+            : `Admin password created & verification email sent to ${cleanedEmail}. Verify via Gmail, then click Refresh.`
+        );
+      }
+    } catch (err: unknown) {
+      const code = (err as { code?: string })?.code || '';
+      if (code === 'auth/email-already-in-use') {
+        setEmailMode('login');
+        setAuthError(
+          language === 'bn'
+            ? 'এই ইমেইল আগে থেকেই নিবন্ধিত আছে—উপরে পাসওয়ার্ড দিয়ে Sign In করুন অথবা "Reset Password" ব্যবহার করুন।'
+            : 'This email already has an account. Sign in with your password or click Reset Password.'
+        );
+      } else {
+        setAuthError(err instanceof Error ? err.message : 'Authentication failed.');
+      }
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
   if (!user || !isAdmin) {
+    const needsEmailVerify = Boolean(user && user.email === PRIMARY_ADMIN_EMAIL && !user.emailVerified);
     return (
-      <div className="min-h-[70vh] flex items-center justify-center p-6 bg-[#F6F6F4]">
-        <div className="max-w-md w-full border border-[#E5E5E5] bg-white p-8 text-center space-y-5">
-          <ShieldCheck className="w-8 h-8 mx-auto text-[#0B0B0B]" />
-          <div>
-            <p className="text-[11px] tracking-[0.24em] uppercase text-[#767676] mb-1">
+      <div className="min-h-[80vh] flex items-center justify-center p-4 sm:p-6 bg-[#F6F6F4] text-[#0B0B0B]">
+        <div className="max-w-md w-full border border-[#E5E5E5] bg-white p-6 sm:p-8 space-y-5">
+          <div className="text-center space-y-2">
+            <ShieldCheck className="w-8 h-8 mx-auto text-[#0B0B0B]" />
+            <p className="text-[11px] tracking-[0.24em] uppercase text-[#767676]">
               RESTRICTED ACCESS
             </p>
             <h1 className="font-editorial text-3xl font-medium">ORZEN Admin Portal</h1>
           </div>
-          <p className="text-xs text-[#5C5C5C] leading-relaxed">
-            Sign in with your verified administrator Google account (`mdnipu78@gmail.com`) or an authorized `/admins` UID to manage store inventory, orders, and configuration.
-          </p>
-          <div className="space-y-3">
-            <button
-              type="button"
-              onClick={() => signInWithPopup(auth, googleProvider)}
-              className="w-full py-3.5 bg-[#0B0B0B] text-white text-xs tracking-[0.2em] uppercase font-semibold"
-            >
-              Sign In as Admin with Google
-            </button>
-            <button
-              type="button"
-              onClick={onExitAdmin}
-              className="w-full py-3 border border-[#E5E5E5] text-xs tracking-[0.18em] uppercase"
-            >
-              Return to Storefront
-            </button>
-          </div>
+
+          {needsEmailVerify ? (
+            <div className="space-y-4 border border-[#0B0B0B] bg-[#F6F6F4] p-4 text-left">
+              <p className="text-xs font-semibold text-[#0B0B0B]">
+                {language === 'bn'
+                  ? 'ইমেইল ভেরিফিকেশন বাকি আছে'
+                  : 'Email Verification Required'}
+              </p>
+              <p className="text-xs text-[#5C5C5C] leading-relaxed">
+                {language === 'bn'
+                  ? `${user?.email}-এর Gmail ইনবক্সে পাঠানো ভেরিফিকেশন লিংকে ক্লিক করে নিচের বাটনে চাপ দিন:`
+                  : `Click the verification link sent to ${user?.email}, then tap Continue below:`}
+              </p>
+              <div className="flex flex-col gap-2">
+                <button
+                  type="button"
+                  disabled={authBusy}
+                  onClick={async () => {
+                    if (!user) return;
+                    setAuthBusy(true);
+                    try {
+                      await user.reload();
+                      await user.getIdToken(true);
+                      window.location.reload();
+                    } finally {
+                      setAuthBusy(false);
+                    }
+                  }}
+                  className="w-full py-3 bg-[#0B0B0B] text-white text-xs tracking-[0.18em] uppercase font-semibold"
+                >
+                  {language === 'bn' ? 'ভেরিফাই সম্পন্ন — ড্যাশবোর্ড খুলুন' : 'I Verified — Refresh'}
+                </button>
+                <button
+                  type="button"
+                  disabled={authBusy}
+                  onClick={async () => {
+                    if (!user) return;
+                    setAuthBusy(true);
+                    try {
+                      await sendEmailVerification(user);
+                      setAuthNotice('Verification link re-sent to your Gmail.');
+                    } catch (err) {
+                      setAuthError(err instanceof Error ? err.message : 'Unable to send email.');
+                    } finally {
+                      setAuthBusy(false);
+                    }
+                  }}
+                  className="w-full py-2.5 border border-[#0B0B0B] bg-white text-xs tracking-[0.16em] uppercase"
+                >
+                  Resend Verification Email
+                </button>
+                <button
+                  type="button"
+                  onClick={() => signOut(auth)}
+                  className="w-full py-2 text-xs text-[#5C5C5C] underline"
+                >
+                  Sign Out
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <p className="text-xs text-[#5C5C5C] leading-relaxed text-center">
+                {language === 'bn'
+                  ? `অ্যাডমিন অ্যাকাউন্ট (${PRIMARY_ADMIN_EMAIL}) দিয়ে Google অথবা ইমেইল-পাসওয়ার্ড ব্যবহার করে প্রবেশ করুন।`
+                  : `Sign in with your verified administrator account (${PRIMARY_ADMIN_EMAIL}) via Google or Email & Password.`}
+              </p>
+
+              <button
+                type="button"
+                disabled={authBusy}
+                onClick={handleGoogleAdminLogin}
+                className="w-full py-3.5 bg-[#0B0B0B] text-white text-xs tracking-[0.2em] uppercase font-semibold hover:bg-[#1F1F1F] disabled:opacity-50"
+              >
+                {authBusy ? 'Please wait...' : 'Sign In as Admin with Google'}
+              </button>
+
+              <div className="flex items-center gap-3 text-[11px] text-[#767676]">
+                <div className="h-px flex-1 bg-[#E5E5E5]" />
+                <span>OR USE EMAIL & PASSWORD</span>
+                <div className="h-px flex-1 bg-[#E5E5E5]" />
+              </div>
+
+              <form onSubmit={handleEmailAdminSubmit} className="space-y-3 text-left">
+                <div>
+                  <label className="block text-xs font-medium mb-1">Admin Email</label>
+                  <input
+                    type="email"
+                    required
+                    value={adminEmail}
+                    onChange={(e) => setAdminEmail(e.target.value)}
+                    className="w-full px-3 py-2.5 border border-[#E5E5E5] text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium mb-1">Password</label>
+                  <input
+                    type="password"
+                    required
+                    minLength={6}
+                    value={adminPassword}
+                    onChange={(e) => setAdminPassword(e.target.value)}
+                    placeholder="Enter at least 6 characters"
+                    className="w-full px-3 py-2.5 border border-[#E5E5E5] text-sm"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={authBusy}
+                  className="w-full py-3 border border-[#0B0B0B] bg-white text-[#0B0B0B] text-xs tracking-[0.18em] uppercase font-semibold hover:bg-[#0B0B0B] hover:text-white transition-colors disabled:opacity-50"
+                >
+                  {emailMode === 'login' ? 'Sign In with Email' : 'Create Admin Password'}
+                </button>
+              </form>
+
+              <div className="flex items-center justify-between text-[11px] text-[#5C5C5C]">
+                <button
+                  type="button"
+                  onClick={() => setEmailMode(emailMode === 'login' ? 'setup' : 'login')}
+                  className="underline hover:text-[#0B0B0B]"
+                >
+                  {emailMode === 'login' ? 'First time? Set Password' : 'Already set? Sign In'}
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (!adminEmail.trim()) return;
+                    setAuthError(null);
+                    try {
+                      await sendPasswordResetEmail(auth, adminEmail.trim());
+                      setAuthNotice(`Password reset email sent to ${adminEmail.trim()}.`);
+                    } catch (err) {
+                      setAuthError(err instanceof Error ? err.message : 'Unable to send reset email.');
+                    }
+                  }}
+                  className="underline hover:text-[#0B0B0B]"
+                >
+                  Reset Password
+                </button>
+              </div>
+            </>
+          )}
+
+          {authError && (
+            <div className="border border-[#0B0B0B] bg-[#F6F6F4] p-3 text-xs text-[#0B0B0B] text-left">
+              {authError}
+            </div>
+          )}
+          {authNotice && (
+            <div className="border border-[#E5E5E5] bg-[#F6F6F4] p-3 text-xs text-[#0B0B0B] text-left">
+              {authNotice}
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={onExitAdmin}
+            className="w-full py-3 border border-[#E5E5E5] text-xs tracking-[0.18em] uppercase hover:border-[#0B0B0B]"
+          >
+            Return to Storefront
+          </button>
         </div>
       </div>
     );
