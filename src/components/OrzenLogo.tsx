@@ -1,7 +1,7 @@
 import React from 'react';
 
 export const ORIGINAL_ORZEN_LOGO_PATH =
-  '/assets/aistudio/FB_IMG_1793135060372_4c86d690.jpg';
+  '/assets/optimized/orzen_logo.webp';
 
 interface OrzenLogoProps {
   variant?: 'dark' | 'light';

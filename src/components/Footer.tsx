@@ -174,13 +174,9 @@ export const Footer: React.FC<FooterProps> = ({
           <p>
             © {new Date().getFullYear()} {websiteSettings.brandName} — {websiteSettings.tagline}. All rights reserved.
           </p>
-          <button
-            type="button"
-            onClick={() => onNavigate('admin')}
-            className="hover:text-[#FFFFFF] transition-colors tracking-[0.16em] uppercase text-[11px]"
-          >
-            Admin Portal
-          </button>
+          <p className="tracking-[0.16em] uppercase text-[11px] text-[#A3A3A3]">
+            Nationwide Delivery · Bangladesh
+          </p>
         </div>
       </div>
     </footer>

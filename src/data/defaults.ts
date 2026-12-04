@@ -7,13 +7,13 @@ import {
   WebsiteSettings,
 } from '../types/store';
 
-export const IMG_HERO = '/assets/aistudio/Young_Man_in_Brown_Jacket_and_Cream_Trousers_624d6931.png';
-export const IMG_ATELIER = '/assets/aistudio/211532575_1796063588818034_aee98f1b.jpg';
-export const IMG_SHIRT = '/assets/aistudio/Studio_Portrait_of_a_Young_Man_82b057ff.png';
-export const IMG_POLO = '/assets/aistudio/279603010_1796325967683363_cc827d4b.jpg';
-export const IMG_JACKET = '/assets/aistudio/Young_Man_in_Brown_Jacket_and_Cream_Trousers_624d6931.png';
-export const IMG_PANJABI = '/assets/aistudio/b5bca373e8c9f7c36d744b8fa79652b2_9b19499e.jpg';
-export const IMG_LEATHER = '/src/assets/images/orzen_leather_accessories_1796389904722.jpg';
+export const IMG_HERO = '/assets/optimized/look_jacket.webp';
+export const IMG_ATELIER = '/assets/optimized/look_atelier.webp';
+export const IMG_SHIRT = '/assets/optimized/look_shirt.webp';
+export const IMG_POLO = '/assets/optimized/look_polo.webp';
+export const IMG_JACKET = '/assets/optimized/look_jacket.webp';
+export const IMG_PANJABI = '/assets/optimized/look_panjabi.webp';
+export const IMG_LEATHER = '/assets/optimized/leather_accessories.webp';
 
 export const LOOKBOOK_LOOKS: LookbookOutfit[] = [
   {

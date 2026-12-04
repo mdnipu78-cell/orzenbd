@@ -21,6 +21,8 @@ export const SmartImage: React.FC<SmartImageProps> = ({
     <img
       src={resolvedSrc}
       alt={alt}
+      loading="lazy"
+      decoding="async"
       referrerPolicy="no-referrer"
       onError={() => {
         if (!failed) setFailed(true);

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
 import {
   collection,
@@ -9,7 +9,7 @@ import {
   setDoc,
   where,
 } from 'firebase/firestore';
-import { auth, db, PRIMARY_ADMIN_EMAIL, testFirestoreConnection } from './lib/firebase';
+import { auth, db, PRIMARY_ADMIN_EMAIL } from './lib/firebase';
 import {
   DEFAULT_CATEGORIES,
   DEFAULT_SHIPPING_SETTINGS,
@@ -36,15 +36,28 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { HomeView } from './components/HomeView';
-import { ShopView } from './components/ShopView';
-import { ProductDetailView } from './components/ProductDetailView';
 import { CartDrawer } from './components/CartDrawer';
-import { CheckoutView } from './components/CheckoutView';
-import { OrderTrackingView } from './components/OrderTrackingView';
-import { WishlistView } from './components/WishlistView';
-import { AccountView } from './components/AccountView';
-import { StoryView } from './components/StoryView';
-import { AdminDashboard } from './components/AdminDashboard';
+
+const ShopView = lazy(() => import('./components/ShopView').then((m) => ({ default: m.ShopView })));
+const ProductDetailView = lazy(() =>
+  import('./components/ProductDetailView').then((m) => ({ default: m.ProductDetailView }))
+);
+const CheckoutView = lazy(() =>
+  import('./components/CheckoutView').then((m) => ({ default: m.CheckoutView }))
+);
+const OrderTrackingView = lazy(() =>
+  import('./components/OrderTrackingView').then((m) => ({ default: m.OrderTrackingView }))
+);
+const WishlistView = lazy(() =>
+  import('./components/WishlistView').then((m) => ({ default: m.WishlistView }))
+);
+const AccountView = lazy(() =>
+  import('./components/AccountView').then((m) => ({ default: m.AccountView }))
+);
+const StoryView = lazy(() => import('./components/StoryView').then((m) => ({ default: m.StoryView })));
+const AdminDashboard = lazy(() =>
+  import('./components/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
+);
 
 const STORAGE_CART_KEY = 'orzen_cart_v2';
 const STORAGE_WISHLIST_KEY = 'orzen_wishlist_v2';
@@ -88,7 +101,12 @@ export default function App() {
   const [customerProfile, setCustomerProfile] = useState<CustomerProfile | null>(null);
 
   const [hasFirestoreProducts, setHasFirestoreProducts] = useState(true);
-  const [products, setProducts] = useState<Product[]>([]);
+  const [products, setProducts] = useState<Product[]>(() =>
+    STARTER_CATALOG_SEED.map((p, idx) => ({
+      id: `preview-${idx + 1}`,
+      ...p,
+    }))
+  );
   const [categories, setCategories] = useState<Category[]>(DEFAULT_CATEGORIES);
   const [reviews, setReviews] = useState<ProductReview[]>([]);
   const [coupons, setCoupons] = useState<Coupon[]>(
@@ -274,7 +292,6 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    testFirestoreConnection();
     loadPublicStoreData();
   }, [loadPublicStoreData]);
 
@@ -469,24 +486,32 @@ export default function App() {
   return (
     <ErrorBoundary>
       {currentView === 'admin' ? (
-        <AdminDashboard
-          language={language}
-          user={user}
-          isAdmin={isAdmin}
-          products={products}
-          hasFirestoreProducts={hasFirestoreProducts}
-          categories={categories}
-          orders={orders}
-          customers={customers}
-          reviews={reviews}
-          coupons={coupons}
-          shippingSettings={shippingSettings}
-          websiteSettings={websiteSettings}
-          paymentRecords={paymentRecords}
-          adminRecords={adminRecords}
-          onRefresh={handleRefreshAll}
-          onExitAdmin={() => navigate('home')}
-        />
+        <Suspense
+          fallback={
+            <div className="min-h-screen flex items-center justify-center bg-[#F6F6F4] text-xs tracking-[0.22em] uppercase text-[#5C5C5C]">
+              Loading ORZEN Admin...
+            </div>
+          }
+        >
+          <AdminDashboard
+            language={language}
+            user={user}
+            isAdmin={isAdmin}
+            products={products}
+            hasFirestoreProducts={hasFirestoreProducts}
+            categories={categories}
+            orders={orders}
+            customers={customers}
+            reviews={reviews}
+            coupons={coupons}
+            shippingSettings={shippingSettings}
+            websiteSettings={websiteSettings}
+            paymentRecords={paymentRecords}
+            adminRecords={adminRecords}
+            onRefresh={handleRefreshAll}
+            onExitAdmin={() => navigate('home')}
+          />
+        </Suspense>
       ) : (
         <div className="min-h-screen flex flex-col bg-[#FFFFFF] text-[#0B0B0B]">
           <Header
@@ -508,6 +533,13 @@ export default function App() {
           />
 
           <main className="flex-1">
+            <Suspense
+              fallback={
+                <div className="min-h-[60vh] flex items-center justify-center text-xs tracking-[0.22em] uppercase text-[#5C5C5C]">
+                  Loading ORZEN...
+                </div>
+              }
+            >
             {currentView === 'home' && (
               <HomeView
                 language={language}
@@ -624,6 +656,7 @@ export default function App() {
                 onNavigate={(v) => navigate(v)}
               />
             )}
+            </Suspense>
           </main>
 
           <Footer

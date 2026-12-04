@@ -251,6 +251,8 @@ export const LookbookHero: React.FC<LookbookHeroProps> = ({
                     <img
                       src={look.imageUrl}
                       alt={language === 'bn' ? look.titleBn : look.title}
+                      loading={isCenter || abs === 1 ? 'eager' : 'lazy'}
+                      decoding="async"
                       className="w-full h-full object-cover object-top"
                     />
                     {/* Soft studio floor blend at bottom */}
