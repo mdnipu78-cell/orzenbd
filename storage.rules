@@ -1,0 +1,32 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'mdnipu78@gmail.com';
+    }
+
+    function isValidImage() {
+      return request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|jpg|png|webp|avif)');
+    }
+
+    function isValidHeroVideo() {
+      return request.resource.size <= 25 * 1024 * 1024
+        && request.resource.contentType.matches('video/(mp4|webm)');
+    }
+
+    // Product, category, banner, and branding assets
+    match /orzen/{folder}/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin() && (isValidImage() || isValidHeroVideo());
+    }
+
+    // Customer review images (signed-in or size-validated public review upload scoped to /reviews/)
+    match /reviews/{fileName} {
+      allow read: if true;
+      allow write: if isValidImage();
+    }
+  }
+}

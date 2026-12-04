@@ -1,0 +1,6 @@
+{
+  "name": "ORZEN — THE ART OF STYLE",
+  "description": "ORZEN is a contemporary luxury men's fashion house in Bangladesh offering tailored shirts, panjabi, outerwear, footwear, and architectural accessories.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

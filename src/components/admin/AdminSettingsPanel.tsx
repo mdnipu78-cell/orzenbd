@@ -1,0 +1,781 @@
+import React, { useState } from 'react';
+import { Plus, Shield, Trash2, Upload } from 'lucide-react';
+import { addDoc, collection, deleteDoc, doc, setDoc } from 'firebase/firestore';
+import { auth, db, PRIMARY_ADMIN_EMAIL, uploadMediaFile } from '../../lib/firebase';
+import { formatBDT } from '../../lib/i18n';
+import {
+  AdminUserRecord,
+  Coupon,
+  PaymentRecord,
+  ShippingSettings,
+  WebsiteSettings,
+} from '../../types/store';
+
+interface AdminSettingsPanelProps {
+  section: 'coupons' | 'payments' | 'shipping' | 'banners' | 'website' | 'security';
+  coupons: Coupon[];
+  shippingSettings: ShippingSettings;
+  websiteSettings: WebsiteSettings;
+  paymentRecords: PaymentRecord[];
+  adminRecords: AdminUserRecord[];
+  onRefresh: () => Promise<void>;
+}
+
+export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
+  section,
+  coupons,
+  shippingSettings,
+  websiteSettings,
+  paymentRecords,
+  adminRecords,
+  onRefresh,
+}) => {
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  // Coupon form
+  const [cCode, setCCode] = useState('');
+  const [cType, setCType] = useState<'percent' | 'fixed'>('percent');
+  const [cVal, setCVal] = useState(10);
+  const [cMin, setCMin] = useState(1500);
+  const [cExp, setCExp] = useState('2027-12-31');
+
+  // Shipping form
+  const [insideDhaka, setInsideDhaka] = useState(shippingSettings.insideDhakaCharge);
+  const [outsideDhaka, setOutsideDhaka] = useState(shippingSettings.outsideDhakaCharge);
+  const [freeThreshold, setFreeThreshold] = useState(shippingSettings.freeShippingThreshold);
+  const [estInside, setEstInside] = useState(shippingSettings.estimatedDaysInside);
+  const [estOutside, setEstOutside] = useState(shippingSettings.estimatedDaysOutside);
+
+  // Website / Banners / Payment state
+  const [siteForm, setSiteForm] = useState<WebsiteSettings>(websiteSettings);
+
+  // New Admin UID
+  const [newAdminUid, setNewAdminUid] = useState('');
+  const [newAdminEmail, setNewAdminEmail] = useState('');
+
+  const handleCreateCoupon = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!cCode.trim()) return;
+    await addDoc(collection(db, 'coupons'), {
+      code: cCode.trim().toUpperCase(),
+      discountType: cType,
+      value: Number(cVal) || 0,
+      minOrderAmount: Number(cMin) || 0,
+      expiresAt: cExp,
+      isActive: true,
+    });
+    setCCode('');
+    await onRefresh();
+  };
+
+  const handleToggleCoupon = async (c: Coupon) => {
+    await setDoc(doc(db, 'coupons', c.id), { ...c, isActive: !c.isActive }, { merge: true });
+    await onRefresh();
+  };
+
+  const handleSaveShipping = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    setNotice(null);
+    try {
+      await setDoc(doc(db, 'shippingSettings', 'main'), {
+        id: 'main',
+        insideDhakaCharge: Number(insideDhaka) || 0,
+        outsideDhakaCharge: Number(outsideDhaka) || 0,
+        freeShippingThreshold: Number(freeThreshold) || 0,
+        estimatedDaysInside: estInside,
+        estimatedDaysOutside: estOutside,
+        updatedAt: new Date().toISOString(),
+      });
+      setNotice('Shipping settings saved to Firestore.');
+      await onRefresh();
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSaveWebsite = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    setNotice(null);
+    try {
+      await setDoc(doc(db, 'websiteSettings', 'main'), {
+        ...siteForm,
+        id: 'main',
+        updatedAt: new Date().toISOString(),
+      });
+      setNotice('Website configuration saved.');
+      await onRefresh();
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleBannerUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+    target: 'hero' | 'heroVideo' | 'offer' | 'logo'
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setSaving(true);
+    try {
+      const url = await uploadMediaFile(file, 'branding');
+      if (target === 'hero') {
+        const nextBanners = [...siteForm.heroBanners];
+        if (nextBanners[0]) nextBanners[0] = { ...nextBanners[0], imageUrl: url };
+        setSiteForm({ ...siteForm, heroBanners: nextBanners });
+      } else if (target === 'heroVideo') {
+        const nextBanners = [...siteForm.heroBanners];
+        if (nextBanners[0]) nextBanners[0] = { ...nextBanners[0], videoUrl: url };
+        setSiteForm({ ...siteForm, heroBanners: nextBanners });
+      } else if (target === 'offer') {
+        setSiteForm({
+          ...siteForm,
+          specialOffer: { ...siteForm.specialOffer, imageUrl: url },
+        });
+      } else {
+        setSiteForm({ ...siteForm, logoUrl: url });
+      }
+      setNotice('Media uploaded to Firebase Storage. Click Save to apply.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleAddAdmin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newAdminUid.trim() || !newAdminEmail.trim()) return;
+    await setDoc(doc(db, 'admins', newAdminUid.trim()), {
+      email: newAdminEmail.trim(),
+      role: 'admin',
+      createdAt: new Date().toISOString(),
+    });
+    setNewAdminUid('');
+    setNewAdminEmail('');
+    setNotice('Admin privilege granted.');
+    await onRefresh();
+  };
+
+  if (section === 'coupons') {
+    return (
+      <div className="space-y-6">
+        <form
+          onSubmit={handleCreateCoupon}
+          className="border border-[#E5E5E5] bg-[#F6F6F4] p-6 grid grid-cols-1 sm:grid-cols-5 gap-4 items-end"
+        >
+          <div>
+            <label className="block text-xs font-medium mb-1">Coupon Code</label>
+            <input
+              type="text"
+              required
+              placeholder="EID15"
+              value={cCode}
+              onChange={(e) => setCCode(e.target.value)}
+              className="w-full px-3 py-2 bg-white border border-[#E5E5E5] text-sm uppercase"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium mb-1">Type</label>
+            <select
+              value={cType}
+              onChange={(e) => setCType(e.target.value as 'percent' | 'fixed')}
+              className="w-full px-3 py-2 bg-white border border-[#E5E5E5] text-sm"
+            >
+              <option value="percent">Percent (%)</option>
+              <option value="fixed">Fixed (৳)</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-medium mb-1">Value</label>
+            <input
+              type="number"
+              required
+              value={cVal}
+              onChange={(e) => setCVal(Number(e.target.value))}
+              className="w-full px-3 py-2 bg-white border border-[#E5E5E5] text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium mb-1">Min Order (৳)</label>
+            <input
+              type="number"
+              value={cMin}
+              onChange={(e) => setCMin(Number(e.target.value))}
+              className="w-full px-3 py-2 bg-white border border-[#E5E5E5] text-sm"
+            />
+          </div>
+          <button
+            type="submit"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#0B0B0B] text-white text-xs uppercase tracking-[0.16em] font-semibold h-[38px]"
+          >
+            <Plus className="w-4 h-4" />
+            Add Coupon
+          </button>
+        </form>
+
+        <div className="border border-[#E5E5E5] bg-white divide-y divide-[#E5E5E5]">
+          {coupons.map((c) => (
+            <div key={c.id} className="p-4 flex items-center justify-between text-xs">
+              <div>
+                <p className="font-semibold text-sm">{c.code}</p>
+                <p className="text-[#767676]">
+                  {c.discountType === 'percent' ? `${c.value}% off` : `${formatBDT(c.value)} off`} · Min{' '}
+                  {formatBDT(c.minOrderAmount)} · Exp {c.expiresAt || 'None'}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleToggleCoupon(c)}
+                  className={`px-3 py-1.5 border ${
+                    c.isActive ? 'bg-[#0B0B0B] text-white border-[#0B0B0B]' : 'border-[#E5E5E5]'
+                  }`}
+                >
+                  {c.isActive ? 'Active' : 'Paused'}
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await deleteDoc(doc(db, 'coupons', c.id));
+                    await onRefresh();
+                  }}
+                  className="p-1.5 border border-[#E5E5E5]"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (section === 'shipping') {
+    return (
+      <form
+        onSubmit={handleSaveShipping}
+        className="border border-[#E5E5E5] bg-white p-6 sm:p-8 max-w-2xl space-y-5"
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-medium mb-1">Inside Dhaka Charge (৳)</label>
+            <input
+              type="number"
+              value={insideDhaka}
+              onChange={(e) => setInsideDhaka(Number(e.target.value))}
+              className="w-full px-3 py-2 border border-[#E5E5E5] text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium mb-1">Outside Dhaka Charge (৳)</label>
+            <input
+              type="number"
+              value={outsideDhaka}
+              onChange={(e) => setOutsideDhaka(Number(e.target.value))}
+              className="w-full px-3 py-2 border border-[#E5E5E5] text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium mb-1">Free Shipping Threshold (৳)</label>
+            <input
+              type="number"
+              value={freeThreshold}
+              onChange={(e) => setFreeThreshold(Number(e.target.value))}
+              className="w-full px-3 py-2 border border-[#E5E5E5] text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium mb-1">Dhaka Delivery Window</label>
+            <input
+              type="text"
+              value={estInside}
+              onChange={(e) => setEstInside(e.target.value)}
+              className="w-full px-3 py-2 border border-[#E5E5E5] text-sm"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="block text-xs font-medium mb-1">Nationwide Delivery Window</label>
+            <input
+              type="text"
+              value={estOutside}
+              onChange={(e) => setEstOutside(e.target.value)}
+              className="w-full px-3 py-2 border border-[#E5E5E5] text-sm"
+            />
+          </div>
+        </div>
+        {notice && <p className="text-xs text-[#0B0B0B]">{notice}</p>}
+        <button
+          type="submit"
+          disabled={saving}
+          className="px-6 py-3 bg-[#0B0B0B] text-white text-xs tracking-[0.2em] uppercase font-semibold"
+        >
+          {saving ? 'Saving...' : 'Save Shipping Rules'}
+        </button>
+      </form>
+    );
+  }
+
+  if (section === 'payments') {
+    return (
+      <div className="space-y-8">
+        <form
+          onSubmit={handleSaveWebsite}
+          className="border border-[#E5E5E5] bg-white p-6 space-y-5"
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+            <label className="flex items-center gap-2 border border-[#E5E5E5] p-3">
+              <input
+                type="checkbox"
+                checked={siteForm.paymentConfig.codEnabled}
+                onChange={(e) =>
+                  setSiteForm({
+                    ...siteForm,
+                    paymentConfig: { ...siteForm.paymentConfig, codEnabled: e.target.checked },
+                  })
+                }
+              />
+              Cash on Delivery Enabled
+            </label>
+            <label className="flex items-center gap-2 border border-[#E5E5E5] p-3">
+              <input
+                type="checkbox"
+                checked={siteForm.paymentConfig.bkashEnabled}
+                onChange={(e) =>
+                  setSiteForm({
+                    ...siteForm,
+                    paymentConfig: { ...siteForm.paymentConfig, bkashEnabled: e.target.checked },
+                  })
+                }
+              />
+              bKash Enabled
+            </label>
+            <label className="flex items-center gap-2 border border-[#E5E5E5] p-3">
+              <input
+                type="checkbox"
+                checked={siteForm.paymentConfig.nagadEnabled}
+                onChange={(e) =>
+                  setSiteForm({
+                    ...siteForm,
+                    paymentConfig: { ...siteForm.paymentConfig, nagadEnabled: e.target.checked },
+                  })
+                }
+              />
+              Nagad Enabled
+            </label>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-medium mb-1">bKash Merchant / Wallet Number</label>
+              <input
+                type="text"
+                value={siteForm.paymentConfig.bkashNumber}
+                onChange={(e) =>
+                  setSiteForm({
+                    ...siteForm,
+                    paymentConfig: { ...siteForm.paymentConfig, bkashNumber: e.target.value },
+                  })
+                }
+                className="w-full px-3 py-2 border border-[#E5E5E5] text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium mb-1">Nagad Merchant / Wallet Number</label>
+              <input
+                type="text"
+                value={siteForm.paymentConfig.nagadNumber}
+                onChange={(e) =>
+                  setSiteForm({
+                    ...siteForm,
+                    paymentConfig: { ...siteForm.paymentConfig, nagadNumber: e.target.value },
+                  })
+                }
+                className="w-full px-3 py-2 border border-[#E5E5E5] text-sm"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium mb-1">Checkout Payment Instructions</label>
+            <textarea
+              rows={2}
+              value={siteForm.paymentConfig.paymentInstructions}
+              onChange={(e) =>
+                setSiteForm({
+                  ...siteForm,
+                  paymentConfig: {
+                    ...siteForm.paymentConfig,
+                    paymentInstructions: e.target.value,
+                  },
+                })
+              }
+              className="w-full px-3 py-2 border border-[#E5E5E5] text-sm"
+            />
+          </div>
+
+          {notice && <p className="text-xs text-[#0B0B0B]">{notice}</p>}
+          <button
+            type="submit"
+            disabled={saving}
+            className="px-6 py-3 bg-[#0B0B0B] text-white text-xs tracking-[0.2em] uppercase font-semibold"
+          >
+            Save Payment Settings
+          </button>
+        </form>
+
+        <div className="border border-[#E5E5E5] bg-white overflow-x-auto">
+          <div className="p-4 border-b border-[#E5E5E5] bg-[#F6F6F4] text-xs font-semibold uppercase tracking-[0.18em]">
+            Payment Audit Records ({paymentRecords.length})
+          </div>
+          <table className="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr className="border-b border-[#E5E5E5] text-[#5C5C5C]">
+                <th className="p-3">Order</th>
+                <th className="p-3">Method</th>
+                <th className="p-3">Amount</th>
+                <th className="p-3">Sender / TrxID</th>
+                <th className="p-3">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E5E5E5]">
+              {paymentRecords.map((pr) => (
+                <tr key={pr.id}>
+                  <td className="p-3 font-medium tabular-nums">{pr.orderNumber}</td>
+                  <td className="p-3">{pr.method}</td>
+                  <td className="p-3 tabular-nums">{formatBDT(pr.amount)}</td>
+                  <td className="p-3">
+                    {pr.senderNumber || '—'} · {pr.transactionId || '—'}
+                  </td>
+                  <td className="p-3">{pr.status}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    );
+  }
+
+  if (section === 'banners') {
+    const hero = siteForm.heroBanners[0];
+    return (
+      <form
+        onSubmit={handleSaveWebsite}
+        className="border border-[#E5E5E5] bg-white p-6 space-y-6"
+      >
+        {hero && (
+          <div className="space-y-4 border-b border-[#E5E5E5] pb-6">
+            <h3 className="text-xs tracking-[0.2em] uppercase font-semibold">
+              Homepage Primary Hero Banner
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-medium mb-1">Eyebrow (EN)</label>
+                <input
+                  type="text"
+                  value={hero.eyebrow}
+                  onChange={(e) => {
+                    const next = [...siteForm.heroBanners];
+                    next[0] = { ...hero, eyebrow: e.target.value };
+                    setSiteForm({ ...siteForm, heroBanners: next });
+                  }}
+                  className="w-full px-3 py-2 border border-[#E5E5E5] text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium mb-1">Headline (EN)</label>
+                <input
+                  type="text"
+                  value={hero.title}
+                  onChange={(e) => {
+                    const next = [...siteForm.heroBanners];
+                    next[0] = { ...hero, title: e.target.value };
+                    setSiteForm({ ...siteForm, heroBanners: next });
+                  }}
+                  className="w-full px-3 py-2 border border-[#E5E5E5] text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium mb-1">Headline (বাংলা)</label>
+                <input
+                  type="text"
+                  value={hero.titleBn}
+                  onChange={(e) => {
+                    const next = [...siteForm.heroBanners];
+                    next[0] = { ...hero, titleBn: e.target.value };
+                    setSiteForm({ ...siteForm, heroBanners: next });
+                  }}
+                  className="w-full px-3 py-2 border border-[#E5E5E5] text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium mb-1">Hero Image URL / Upload</label>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={hero.imageUrl}
+                    onChange={(e) => {
+                      const next = [...siteForm.heroBanners];
+                      next[0] = { ...hero, imageUrl: e.target.value };
+                      setSiteForm({ ...siteForm, heroBanners: next });
+                    }}
+                    className="w-full px-3 py-2 border border-[#E5E5E5] text-xs"
+                  />
+                  <label className="px-3 py-2 border border-[#0B0B0B] text-xs cursor-pointer inline-flex items-center gap-1 shrink-0">
+                    <Upload className="w-3.5 h-3.5" />
+                    Upload
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => handleBannerUpload(e, 'hero')}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-medium mb-1">
+                  Hero Motion Video URL / Upload (.mp4 / .webm — Optional)
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    placeholder="Paste .mp4 video link or upload short fashion clip"
+                    value={hero.videoUrl || ''}
+                    onChange={(e) => {
+                      const next = [...siteForm.heroBanners];
+                      next[0] = { ...hero, videoUrl: e.target.value };
+                      setSiteForm({ ...siteForm, heroBanners: next });
+                    }}
+                    className="w-full px-3 py-2 border border-[#E5E5E5] text-xs"
+                  />
+                  <label className="px-3 py-2 border border-[#0B0B0B] text-xs cursor-pointer inline-flex items-center gap-1 shrink-0">
+                    <Upload className="w-3.5 h-3.5" />
+                    Video
+                    <input
+                      type="file"
+                      accept="video/mp4,video/webm"
+                      onChange={(e) => handleBannerUpload(e, 'heroVideo')}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="space-y-4">
+          <h3 className="text-xs tracking-[0.2em] uppercase font-semibold">
+            Special Offers Banner
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-medium mb-1">Offer Title</label>
+              <input
+                type="text"
+                value={siteForm.specialOffer.title}
+                onChange={(e) =>
+                  setSiteForm({
+                    ...siteForm,
+                    specialOffer: { ...siteForm.specialOffer, title: e.target.value },
+                  })
+                }
+                className="w-full px-3 py-2 border border-[#E5E5E5] text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium mb-1">Featured Coupon Code</label>
+              <input
+                type="text"
+                value={siteForm.specialOffer.couponCode}
+                onChange={(e) =>
+                  setSiteForm({
+                    ...siteForm,
+                    specialOffer: { ...siteForm.specialOffer, couponCode: e.target.value },
+                  })
+                }
+                className="w-full px-3 py-2 border border-[#E5E5E5] text-sm uppercase"
+              />
+            </div>
+          </div>
+        </div>
+
+        {notice && <p className="text-xs text-[#0B0B0B]">{notice}</p>}
+        <button
+          type="submit"
+          disabled={saving}
+          className="px-6 py-3 bg-[#0B0B0B] text-white text-xs tracking-[0.2em] uppercase font-semibold"
+        >
+          Save Banners
+        </button>
+      </form>
+    );
+  }
+
+  if (section === 'website') {
+    return (
+      <form
+        onSubmit={handleSaveWebsite}
+        className="border border-[#E5E5E5] bg-white p-6 space-y-5 max-w-3xl"
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-medium mb-1">WhatsApp Business Number</label>
+            <input
+              type="text"
+              value={siteForm.whatsappNumber}
+              onChange={(e) => setSiteForm({ ...siteForm, whatsappNumber: e.target.value })}
+              className="w-full px-3 py-2 border border-[#E5E5E5] text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium mb-1">Support Email</label>
+            <input
+              type="email"
+              value={siteForm.supportEmail}
+              onChange={(e) => setSiteForm({ ...siteForm, supportEmail: e.target.value })}
+              className="w-full px-3 py-2 border border-[#E5E5E5] text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium mb-1">Support Phone</label>
+            <input
+              type="text"
+              value={siteForm.supportPhone}
+              onChange={(e) => setSiteForm({ ...siteForm, supportPhone: e.target.value })}
+              className="w-full px-3 py-2 border border-[#E5E5E5] text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium mb-1">Original ORZEN Logo URL (Optional)</label>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                placeholder="Leave blank for monochrome SVG mark"
+                value={siteForm.logoUrl || ''}
+                onChange={(e) => setSiteForm({ ...siteForm, logoUrl: e.target.value })}
+                className="w-full px-3 py-2 border border-[#E5E5E5] text-xs"
+              />
+              <label className="px-3 py-2 border border-[#0B0B0B] text-xs cursor-pointer inline-flex items-center gap-1 shrink-0">
+                <Upload className="w-3.5 h-3.5" />
+                Upload
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => handleBannerUpload(e, 'logo')}
+                  className="hidden"
+                />
+              </label>
+            </div>
+          </div>
+        </div>
+        <div>
+          <label className="block text-xs font-medium mb-1">Showroom / Store Address</label>
+          <input
+            type="text"
+            value={siteForm.storeAddress}
+            onChange={(e) => setSiteForm({ ...siteForm, storeAddress: e.target.value })}
+            className="w-full px-3 py-2 border border-[#E5E5E5] text-sm"
+          />
+        </div>
+        <div>
+          <label className="block text-xs font-medium mb-1">Delivery Policy</label>
+          <textarea
+            rows={2}
+            value={siteForm.deliveryPolicy}
+            onChange={(e) => setSiteForm({ ...siteForm, deliveryPolicy: e.target.value })}
+            className="w-full px-3 py-2 border border-[#E5E5E5] text-sm"
+          />
+        </div>
+        <div>
+          <label className="block text-xs font-medium mb-1">Return Policy</label>
+          <textarea
+            rows={2}
+            value={siteForm.returnPolicy}
+            onChange={(e) => setSiteForm({ ...siteForm, returnPolicy: e.target.value })}
+            className="w-full px-3 py-2 border border-[#E5E5E5] text-sm"
+          />
+        </div>
+        {notice && <p className="text-xs text-[#0B0B0B]">{notice}</p>}
+        <button
+          type="submit"
+          disabled={saving}
+          className="px-6 py-3 bg-[#0B0B0B] text-white text-xs tracking-[0.2em] uppercase font-semibold"
+        >
+          Save Website Settings
+        </button>
+      </form>
+    );
+  }
+
+  // Section 15: Admin Profile & Security
+  return (
+    <div className="space-y-8 max-w-3xl">
+      <div className="border border-[#E5E5E5] bg-white p-6 space-y-3">
+        <div className="flex items-center gap-2 text-xs tracking-[0.2em] uppercase font-semibold">
+          <Shield className="w-4 h-4" />
+          Active Admin Session
+        </div>
+        <p className="text-sm font-medium">{auth.currentUser?.email}</p>
+        <p className="text-xs text-[#767676]">
+          UID: {auth.currentUser?.uid} · Primary Super Admin: {PRIMARY_ADMIN_EMAIL}
+        </p>
+        <p className="text-xs text-[#5C5C5C]">
+          App Check Status:{' '}
+          {import.meta.env.VITE_FIREBASE_APP_CHECK_KEY
+            ? 'Active (reCAPTCHA v3 configured)'
+            : 'Ready (add VITE_FIREBASE_APP_CHECK_KEY in Netlify / .env)'}
+        </p>
+      </div>
+
+      <form
+        onSubmit={handleAddAdmin}
+        className="border border-[#E5E5E5] bg-[#F6F6F4] p-6 space-y-4"
+      >
+        <h3 className="text-xs tracking-[0.2em] uppercase font-semibold">
+          Authorize Additional Admin User
+        </h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <input
+            type="text"
+            required
+            placeholder="Firebase Auth UID"
+            value={newAdminUid}
+            onChange={(e) => setNewAdminUid(e.target.value)}
+            className="px-3 py-2 bg-white border border-[#E5E5E5] text-sm"
+          />
+          <input
+            type="email"
+            required
+            placeholder="Admin Email"
+            value={newAdminEmail}
+            onChange={(e) => setNewAdminEmail(e.target.value)}
+            className="px-3 py-2 bg-white border border-[#E5E5E5] text-sm"
+          />
+        </div>
+        {notice && <p className="text-xs text-[#0B0B0B]">{notice}</p>}
+        <button
+          type="submit"
+          className="px-5 py-2.5 bg-[#0B0B0B] text-white text-xs tracking-[0.18em] uppercase font-semibold"
+        >
+          Grant Admin Role
+        </button>
+      </form>
+
+      <div className="border border-[#E5E5E5] bg-white divide-y divide-[#E5E5E5]">
+        {adminRecords.map((a) => (
+          <div key={a.uid} className="p-4 flex items-center justify-between text-xs">
+            <div>
+              <p className="font-semibold">{a.email}</p>
+              <p className="text-[#767676]">UID: {a.uid}</p>
+            </div>
+            <span className="uppercase tracking-[0.16em]">{a.role}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};

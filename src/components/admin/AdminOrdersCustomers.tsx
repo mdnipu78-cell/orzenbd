@@ -1,0 +1,578 @@
+import React, { useMemo, useState } from 'react';
+import {
+  Check,
+  Eye,
+  EyeOff,
+  FileText,
+  MessageCircle,
+  Printer,
+  Star,
+  Trash2,
+  X,
+} from 'lucide-react';
+import {
+  deleteDoc,
+  doc,
+  runTransaction,
+  updateDoc,
+} from 'firebase/firestore';
+import { db } from '../../lib/firebase';
+import { formatBDT } from '../../lib/i18n';
+import {
+  CustomerProfile,
+  Order,
+  OrderStatus,
+  PaymentStatus,
+  Product,
+  ProductReview,
+} from '../../types/store';
+
+interface AdminOrdersCustomersProps {
+  section: 'orders' | 'whatsapp-orders' | 'customers' | 'reviews';
+  orders: Order[];
+  products: Product[];
+  customers: CustomerProfile[];
+  reviews: ProductReview[];
+  onRefresh: () => Promise<void>;
+}
+
+const ORDER_STATUSES: OrderStatus[] = [
+  'Pending',
+  'Confirmed',
+  'Processing',
+  'Shipped',
+  'Delivered',
+  'Cancelled',
+];
+
+const PAYMENT_STATUSES: PaymentStatus[] = [
+  'Pending',
+  'Verification Pending',
+  'Paid',
+  'Failed',
+  'Refunded',
+];
+
+export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
+  section,
+  orders,
+  products,
+  customers,
+  reviews,
+  onRefresh,
+}) => {
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [statusFilter, setStatusFilter] = useState<string>('ALL');
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [txError, setTxError] = useState<string | null>(null);
+
+  const visibleOrders = useMemo(() => {
+    const base =
+      section === 'whatsapp-orders'
+        ? orders.filter((o) => o.orderChannel === 'whatsapp')
+        : orders;
+    if (statusFilter === 'ALL') return base;
+    return base.filter((o) => o.orderStatus === statusFilter);
+  }, [orders, section, statusFilter]);
+
+  const customerSummaries = useMemo(() => {
+    const map = new Map<
+      string,
+      {
+        name: string;
+        email: string;
+        phone: string;
+        district: string;
+        orders: number;
+        spent: number;
+        registered: boolean;
+      }
+    >();
+
+    customers.forEach((c) => {
+      map.set(c.email || c.uid, {
+        name: c.displayName || 'Customer',
+        email: c.email,
+        phone: c.phone || '—',
+        district: c.district || '—',
+        orders: 0,
+        spent: 0,
+        registered: true,
+      });
+    });
+
+    orders.forEach((o) => {
+      const key = o.email || o.phone;
+      const existing = map.get(key) || {
+        name: o.customerName,
+        email: o.email || 'Guest Checkout',
+        phone: o.phone,
+        district: o.district,
+        orders: 0,
+        spent: 0,
+        registered: Boolean(o.customerId),
+      };
+      existing.orders += 1;
+      if (o.orderStatus !== 'Cancelled') {
+        existing.spent += o.total || 0;
+      }
+      map.set(key, existing);
+    });
+
+    return Array.from(map.values()).sort((a, b) => b.spent - a.spent);
+  }, [customers, orders]);
+
+  const handleOrderStatusUpdate = async (order: Order, nextStatus: OrderStatus) => {
+    setTxError(null);
+    setUpdatingId(order.id);
+    try {
+      const shouldDeductStock =
+        !order.stockDeducted &&
+        ['Confirmed', 'Processing', 'Shipped', 'Delivered'].includes(nextStatus);
+
+      await runTransaction(db, async (tx) => {
+        const orderRef = doc(db, 'orders', order.id);
+        const orderSnap = await tx.get(orderRef);
+        if (!orderSnap.exists()) throw new Error('Order not found');
+        const liveOrder = orderSnap.data() as Order;
+
+        let deductedNow = Boolean(liveOrder.stockDeducted);
+
+        if (shouldDeductStock && !liveOrder.stockDeducted) {
+          for (const item of liveOrder.items) {
+            if (!item.productId) continue;
+            const prodRef = doc(db, 'products', item.productId);
+            const prodSnap = await tx.get(prodRef);
+            if (prodSnap.exists()) {
+              const pData = prodSnap.data() as Product;
+              const nextStock = Math.max(0, (pData.stock || 0) - item.quantity);
+              tx.update(prodRef, {
+                stock: nextStock,
+                salesCount: (pData.salesCount || 0) + item.quantity,
+                updatedAt: new Date().toISOString(),
+              });
+            }
+          }
+          deductedNow = true;
+        }
+
+        const now = new Date().toISOString();
+        tx.update(orderRef, {
+          orderStatus: nextStatus,
+          stockDeducted: deductedNow,
+          updatedAt: now,
+        });
+
+        if (liveOrder.trackingKey) {
+          tx.set(
+            doc(db, 'orderTracking', liveOrder.trackingKey),
+            {
+              orderStatus: nextStatus,
+              updatedAt: now,
+            },
+            { merge: true }
+          );
+        }
+      });
+
+      await onRefresh();
+    } catch (err) {
+      setTxError(err instanceof Error ? err.message : 'Status update failed.');
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  const handlePaymentStatusUpdate = async (order: Order, nextPayStatus: PaymentStatus) => {
+    setUpdatingId(order.id);
+    try {
+      const now = new Date().toISOString();
+      await updateDoc(doc(db, 'orders', order.id), {
+        paymentStatus: nextPayStatus,
+        updatedAt: now,
+      });
+      if (order.trackingKey) {
+        await updateDoc(doc(db, 'orderTracking', order.trackingKey), {
+          paymentStatus: nextPayStatus,
+          updatedAt: now,
+        });
+      }
+      await onRefresh();
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  const handleReviewStatus = async (review: ProductReview, status: 'approved' | 'hidden') => {
+    await updateDoc(doc(db, 'reviews', review.id), { status });
+    const prod = products.find((p) => p.id === review.productId);
+    if (prod) {
+      const approvedForProd = reviews.filter(
+        (r) =>
+          r.productId === prod.id &&
+          (r.id === review.id ? status === 'approved' : r.status === 'approved')
+      );
+      const avg =
+        approvedForProd.length > 0
+          ? approvedForProd.reduce((s, r) => s + r.rating, 0) / approvedForProd.length
+          : prod.rating;
+      await updateDoc(doc(db, 'products', prod.id), {
+        rating: Number(avg.toFixed(1)),
+        reviewCount: approvedForProd.length,
+      });
+    }
+    await onRefresh();
+  };
+
+  const handleDeleteReview = async (id: string) => {
+    await deleteDoc(doc(db, 'reviews', id));
+    await onRefresh();
+  };
+
+  if (section === 'customers') {
+    return (
+      <div className="border border-[#E5E5E5] bg-white overflow-x-auto">
+        <table className="w-full text-left border-collapse">
+          <thead>
+            <tr className="border-b border-[#E5E5E5] bg-[#F6F6F4] text-[11px] tracking-[0.18em] uppercase text-[#5C5C5C]">
+              <th className="p-4">Customer</th>
+              <th className="p-4">Phone</th>
+              <th className="p-4">District</th>
+              <th className="p-4">Type</th>
+              <th className="p-4">Orders</th>
+              <th className="p-4">Total Spend</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#E5E5E5] text-sm">
+            {customerSummaries.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="p-8 text-center text-[#767676]">
+                  No customer records yet.
+                </td>
+              </tr>
+            ) : (
+              customerSummaries.map((c, idx) => (
+                <tr key={idx}>
+                  <td className="p-4">
+                    <p className="font-medium">{c.name}</p>
+                    <p className="text-xs text-[#767676]">{c.email}</p>
+                  </td>
+                  <td className="p-4 text-xs tabular-nums">{c.phone}</td>
+                  <td className="p-4 text-xs">{c.district}</td>
+                  <td className="p-4 text-xs uppercase">
+                    {c.registered ? 'Registered' : 'Guest'}
+                  </td>
+                  <td className="p-4 text-xs tabular-nums">{c.orders}</td>
+                  <td className="p-4 text-xs font-semibold tabular-nums">
+                    {formatBDT(c.spent)}
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+    );
+  }
+
+  if (section === 'reviews') {
+    return (
+      <div className="space-y-4">
+        {reviews.length === 0 ? (
+          <div className="border border-[#E5E5E5] bg-white p-8 text-sm text-[#767676]">
+            No customer reviews submitted yet.
+          </div>
+        ) : (
+          reviews.map((r) => (
+            <div
+              key={r.id}
+              className="border border-[#E5E5E5] bg-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+            >
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-3">
+                  <span className="text-xs font-semibold">{r.customerName}</span>
+                  <span className="text-xs text-[#767676]">{r.productName}</span>
+                  <span className="px-2 py-0.5 border border-[#E5E5E5] text-[10px] uppercase tracking-[0.14em]">
+                    {r.status}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star
+                      key={i}
+                      className={`w-3.5 h-3.5 ${
+                        i < r.rating ? 'fill-[#0B0B0B] text-[#0B0B0B]' : 'text-[#D4D4D4]'
+                      }`}
+                    />
+                  ))}
+                </div>
+                <p className="text-sm text-[#1F1F1F]">{r.comment}</p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => handleReviewStatus(r, 'approved')}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#0B0B0B] text-white text-xs"
+                >
+                  <Check className="w-3.5 h-3.5" />
+                  Approve
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleReviewStatus(r, 'hidden')}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 border border-[#E5E5E5] text-xs hover:border-[#0B0B0B]"
+                >
+                  <EyeOff className="w-3.5 h-3.5" />
+                  Hide
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDeleteReview(r.id)}
+                  className="p-1.5 border border-[#E5E5E5] hover:border-[#0B0B0B]"
+                  aria-label="Delete review"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap gap-2">
+          {['ALL', ...ORDER_STATUSES].map((st) => (
+            <button
+              key={st}
+              type="button"
+              onClick={() => setStatusFilter(st)}
+              className={`px-3 py-1.5 text-xs border tracking-[0.14em] uppercase ${
+                statusFilter === st
+                  ? 'bg-[#0B0B0B] text-white border-[#0B0B0B]'
+                  : 'bg-white text-[#5C5C5C] border-[#E5E5E5] hover:border-[#0B0B0B]'
+              }`}
+            >
+              {st}
+            </button>
+          ))}
+        </div>
+        <span className="text-xs text-[#767676] tabular-nums">
+          Showing {visibleOrders.length} {section === 'whatsapp-orders' ? 'WhatsApp' : ''} orders
+        </span>
+      </div>
+
+      {txError && (
+        <div className="border border-[#0B0B0B] bg-white p-3 text-xs text-[#0B0B0B]">
+          {txError}
+        </div>
+      )}
+
+      <div className="border border-[#E5E5E5] bg-white overflow-x-auto">
+        <table className="w-full text-left border-collapse">
+          <thead>
+            <tr className="border-b border-[#E5E5E5] bg-[#F6F6F4] text-[11px] tracking-[0.18em] uppercase text-[#5C5C5C]">
+              <th className="p-4">Order</th>
+              <th className="p-4">Customer & Location</th>
+              <th className="p-4">Total</th>
+              <th className="p-4">Payment</th>
+              <th className="p-4">Order Status</th>
+              <th className="p-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#E5E5E5] text-xs">
+            {visibleOrders.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="p-8 text-center text-[#767676] text-sm">
+                  No orders in this view.
+                </td>
+              </tr>
+            ) : (
+              visibleOrders.map((ord) => (
+                <tr key={ord.id}>
+                  <td className="p-4">
+                    <p className="font-semibold tabular-nums flex items-center gap-1.5">
+                      {ord.orderNumber}
+                      {ord.orderChannel === 'whatsapp' && (
+                        <MessageCircle className="w-3.5 h-3.5 text-[#0B0B0B]" />
+                      )}
+                    </p>
+                    <p className="text-[#767676]">
+                      {new Date(ord.createdAt).toLocaleDateString()}
+                    </p>
+                  </td>
+                  <td className="p-4">
+                    <p className="font-medium">{ord.customerName}</p>
+                    <p className="text-[#767676]">
+                      {ord.phone} · {ord.district}
+                    </p>
+                  </td>
+                  <td className="p-4 font-semibold tabular-nums">{formatBDT(ord.total)}</td>
+                  <td className="p-4">
+                    <div className="space-y-1">
+                      <span className="block font-medium">
+                        {ord.paymentMethod}
+                        {ord.transactionId ? ` (${ord.transactionId})` : ''}
+                      </span>
+                      <select
+                        disabled={updatingId === ord.id}
+                        value={ord.paymentStatus}
+                        onChange={(e) =>
+                          handlePaymentStatusUpdate(ord, e.target.value as PaymentStatus)
+                        }
+                        className="px-2 py-1 border border-[#E5E5E5] bg-white text-[11px]"
+                      >
+                        {PAYMENT_STATUSES.map((ps) => (
+                          <option key={ps} value={ps}>
+                            {ps}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </td>
+                  <td className="p-4">
+                    <select
+                      disabled={updatingId === ord.id}
+                      value={ord.orderStatus}
+                      onChange={(e) =>
+                        handleOrderStatusUpdate(ord, e.target.value as OrderStatus)
+                      }
+                      className="px-2.5 py-1.5 border border-[#0B0B0B] bg-white text-xs font-medium"
+                    >
+                      {ORDER_STATUSES.map((os) => (
+                        <option key={os} value={os}>
+                          {os}
+                        </option>
+                      ))}
+                    </select>
+                    {ord.stockDeducted && (
+                      <p className="text-[10px] text-[#767676] mt-1">Stock synced</p>
+                    )}
+                  </td>
+                  <td className="p-4 text-right">
+                    <div className="inline-flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedOrder(ord)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-[#E5E5E5] hover:border-[#0B0B0B]"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                        Invoice
+                      </button>
+                      <a
+                        href={`https://wa.me/88${ord.phone.replace(/\D/g, '').replace(/^88/, '')}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="p-1.5 border border-[#E5E5E5] hover:border-[#0B0B0B]"
+                        title="Chat on WhatsApp"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5" />
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Printable Invoice / Order Detail Modal */}
+      {selectedOrder && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B0B0B]/60">
+          <div className="bg-white border border-[#0B0B0B] max-w-2xl w-full p-6 sm:p-8 space-y-6 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-start justify-between border-b border-[#E5E5E5] pb-4">
+              <div>
+                <p className="text-[11px] tracking-[0.24em] uppercase text-[#767676]">
+                  ORZEN — ORDER INVOICE
+                </p>
+                <h3 className="font-editorial text-2xl font-medium mt-1">
+                  {selectedOrder.orderNumber}
+                </h3>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#0B0B0B] text-xs"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  Print
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedOrder(null)}
+                  className="p-1.5 border border-[#E5E5E5]"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs bg-[#F6F6F4] p-4 border border-[#E5E5E5]">
+              <div className="space-y-1">
+                <p className="font-semibold uppercase tracking-[0.14em]">Customer</p>
+                <p>{selectedOrder.customerName}</p>
+                <p>{selectedOrder.phone}</p>
+                <p>
+                  {selectedOrder.address}, {selectedOrder.area}, {selectedOrder.district}
+                </p>
+                {selectedOrder.notes && <p className="italic">Note: {selectedOrder.notes}</p>}
+              </div>
+              <div className="space-y-1">
+                <p className="font-semibold uppercase tracking-[0.14em]">Payment & Status</p>
+                <p>Channel: {selectedOrder.orderChannel.toUpperCase()}</p>
+                <p>
+                  Method: {selectedOrder.paymentMethod} ({selectedOrder.paymentStatus})
+                </p>
+                {selectedOrder.senderNumber && <p>Sender: {selectedOrder.senderNumber}</p>}
+                {selectedOrder.transactionId && <p>TrxID: {selectedOrder.transactionId}</p>}
+                <p>Order Status: {selectedOrder.orderStatus}</p>
+              </div>
+            </div>
+
+            <div className="divide-y divide-[#E5E5E5] border-t border-b border-[#E5E5E5] text-xs">
+              {selectedOrder.items.map((item, idx) => (
+                <div key={idx} className="py-3 flex justify-between">
+                  <div>
+                    <p className="font-medium">{item.name}</p>
+                    <p className="text-[#767676]">
+                      SKU: {item.sku} · {item.size} / {item.color} × {item.quantity}
+                    </p>
+                  </div>
+                  <p className="font-semibold tabular-nums">
+                    {formatBDT(item.price * item.quantity)}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <div className="text-xs space-y-1.5 tabular-nums max-w-xs ml-auto">
+              <div className="flex justify-between">
+                <span>Subtotal</span>
+                <span>{formatBDT(selectedOrder.subtotal)}</span>
+              </div>
+              {selectedOrder.discountAmount > 0 && (
+                <div className="flex justify-between">
+                  <span>Discount ({selectedOrder.couponCode})</span>
+                  <span>-{formatBDT(selectedOrder.discountAmount)}</span>
+                </div>
+              )}
+              <div className="flex justify-between">
+                <span>Delivery</span>
+                <span>{formatBDT(selectedOrder.deliveryCharge)}</span>
+              </div>
+              <div className="flex justify-between pt-2 border-t border-[#0B0B0B] text-sm font-semibold">
+                <span>Total</span>
+                <span>{formatBDT(selectedOrder.total)}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

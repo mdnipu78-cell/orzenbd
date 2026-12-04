@@ -1,0 +1,196 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isPrimaryAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'mdnipu78@gmail.com';
+    }
+
+    function isAdmin() {
+      return isPrimaryAdmin()
+        || (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidNonEmptyString(val, maxLen) {
+      return val is string && val.size() > 0 && val.size() <= maxLen;
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.size() >= 5 && email.size() <= 160 && email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+    }
+
+    function isValidBdPhone(phone) {
+      return phone is string && phone.size() >= 10 && phone.size() <= 16;
+    }
+
+    function isValidOrderCreate(data) {
+      return data.keys().hasAll([
+          'orderNumber', 'trackingKey', 'customerName', 'phone',
+          'district', 'address', 'items', 'subtotal', 'deliveryCharge',
+          'total', 'paymentMethod', 'paymentStatus', 'orderStatus',
+          'orderChannel', 'stockDeducted'
+        ])
+        && isValidNonEmptyString(data.orderNumber, 40)
+        && isValidNonEmptyString(data.trackingKey, 60)
+        && isValidNonEmptyString(data.customerName, 120)
+        && isValidBdPhone(data.phone)
+        && isValidNonEmptyString(data.district, 80)
+        && isValidNonEmptyString(data.address, 400)
+        && data.items is list
+        && data.items.size() >= 1
+        && data.items.size() <= 50
+        && data.subtotal is number && data.subtotal >= 0
+        && data.deliveryCharge is number && data.deliveryCharge >= 0
+        && data.total is number && data.total >= 0
+        && data.paymentMethod in ['COD', 'bKash', 'Nagad']
+        && data.paymentStatus in ['Pending', 'Verification Pending']
+        && data.orderStatus == 'Pending'
+        && data.orderChannel in ['web', 'whatsapp']
+        && data.stockDeducted == false
+        && (!('customerId' in data) || data.customerId == null || (isSignedIn() && data.customerId == request.auth.uid));
+    }
+
+    function isValidTrackingCreate(data, trackingKey) {
+      return data.keys().hasAll([
+          'orderNumber', 'orderStatus', 'paymentStatus',
+          'paymentMethod', 'total', 'items'
+        ])
+        && isValidNonEmptyString(trackingKey, 60)
+        && isValidNonEmptyString(data.orderNumber, 40)
+        && data.orderStatus == 'Pending'
+        && data.paymentStatus in ['Pending', 'Verification Pending']
+        && data.paymentMethod in ['COD', 'bKash', 'Nagad']
+        && data.total is number && data.total >= 0
+        && data.items is list && data.items.size() >= 1 && data.items.size() <= 50
+        && !('address' in data)
+        && !('email' in data)
+        && !('phone' in data);
+    }
+
+    // 1. Admins allowlist
+    match /admins/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create, update, delete: if isPrimaryAdmin();
+    }
+
+    // 2. Products catalog
+    match /products/{productId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // 3. Categories
+    match /categories/{categoryId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // 4. Orders (strict PII isolation)
+    match /orders/{orderId} {
+      allow get: if isAdmin() || (isSignedIn() && resource.data.customerId == request.auth.uid);
+      allow list: if isAdmin() || (isSignedIn() && resource.data.customerId == request.auth.uid);
+      allow create: if isValidOrderCreate(request.resource.data);
+      allow update, delete: if isAdmin();
+    }
+
+    // 5. Non-PII public order tracking lookup (exact doc get only, no list)
+    match /orderTracking/{trackingKey} {
+      allow get: if isValidNonEmptyString(trackingKey, 60);
+      allow list: if false;
+      allow create: if isValidTrackingCreate(request.resource.data, trackingKey);
+      allow update, delete: if isAdmin();
+    }
+
+    // 6. Customers
+    match /customers/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && isValidEmail(request.resource.data.email);
+      allow update: if (isOwner(uid) && request.resource.data.uid == uid) || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // 7. Customer Carts
+    match /carts/{uid} {
+      allow get, create, update, delete: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+    }
+
+    // 8. Customer Wishlists
+    match /wishlist/{uid} {
+      allow get, create, update, delete: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+    }
+
+    // 9. Product Reviews (moderated)
+    match /reviews/{reviewId} {
+      allow get, list: if resource.data.status == 'approved'
+        || isAdmin()
+        || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if request.resource.data.keys().hasAll([
+          'productId', 'customerName', 'rating', 'comment', 'status'
+        ])
+        && isValidNonEmptyString(request.resource.data.productId, 80)
+        && isValidNonEmptyString(request.resource.data.customerName, 100)
+        && isValidNonEmptyString(request.resource.data.comment, 1200)
+        && request.resource.data.rating is number
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && (isAdmin() || request.resource.data.status == 'pending');
+      allow update, delete: if isAdmin();
+    }
+
+    // 10. Coupons & Discounts
+    match /coupons/{couponId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // 11. Shipping Settings
+    match /shippingSettings/{settingId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // 12. Website Settings & Banners
+    match /websiteSettings/{settingId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // 13. Payment Records (Admin & Checkout audit log)
+    match /paymentRecords/{recordId} {
+      allow get, list: if isAdmin();
+      allow create: if request.resource.data.keys().hasAll([
+          'orderNumber', 'method', 'amount', 'status'
+        ])
+        && isValidNonEmptyString(request.resource.data.orderNumber, 40)
+        && request.resource.data.method in ['COD', 'bKash', 'Nagad']
+        && request.resource.data.amount is number
+        && request.resource.data.amount >= 0
+        && request.resource.data.status in ['Pending', 'Verification Pending'];
+      allow update, delete: if isAdmin();
+    }
+
+    // 14. Newsletter Subscribers
+    match /newsletter/{subscriberId} {
+      allow get, list: if isAdmin();
+      allow create: if request.resource.data.keys().hasAll(['email'])
+        && isValidEmail(request.resource.data.email);
+      allow update, delete: if isAdmin();
+    }
+  }
+}

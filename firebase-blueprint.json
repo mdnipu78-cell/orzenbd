@@ -1,0 +1,263 @@
+{
+  "entities": {
+    "Admin": {
+      "title": "Admin",
+      "description": "Authorized ORZEN administrator record.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["super_admin", "admin"] },
+        "displayName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Men's fashion product with variations, pricing, SKU, and inventory.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "nameBn": { "type": "string" },
+        "slug": { "type": "string" },
+        "description": { "type": "string" },
+        "descriptionBn": { "type": "string" },
+        "category": { "type": "string" },
+        "regularPrice": { "type": "number" },
+        "salePrice": { "type": "number" },
+        "sku": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "draft", "archived"] },
+        "stock": { "type": "integer" },
+        "sizes": { "type": "array", "items": { "type": "string" } },
+        "colors": { "type": "array", "items": { "type": "string" } },
+        "images": { "type": "array", "items": { "type": "string" } },
+        "rating": { "type": "number" },
+        "reviewCount": { "type": "integer" },
+        "salesCount": { "type": "integer" },
+        "isNewArrival": { "type": "boolean" },
+        "isBestSeller": { "type": "boolean" },
+        "isTrending": { "type": "boolean" },
+        "isFeatured": { "type": "boolean" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["name", "slug", "category", "regularPrice", "sku", "status", "stock"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Menswear collection category.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "nameBn": { "type": "string" },
+        "slug": { "type": "string" },
+        "iconKey": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "displayOrder": { "type": "integer" },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["name", "slug", "iconKey", "isActive"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer or guest order from web checkout or WhatsApp.",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string" },
+        "trackingKey": { "type": "string" },
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "district": { "type": "string" },
+        "area": { "type": "string" },
+        "address": { "type": "string" },
+        "notes": { "type": "string" },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "couponCode": { "type": "string" },
+        "deliveryCharge": { "type": "number" },
+        "total": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["COD", "bKash", "Nagad"] },
+        "paymentStatus": { "type": "string", "enum": ["Pending", "Verification Pending", "Paid", "Failed", "Refunded"] },
+        "transactionId": { "type": "string" },
+        "senderNumber": { "type": "string" },
+        "orderStatus": { "type": "string", "enum": ["Pending", "Confirmed", "Processing", "Shipped", "Delivered", "Cancelled"] },
+        "orderChannel": { "type": "string", "enum": ["web", "whatsapp"] },
+        "stockDeducted": { "type": "boolean" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["orderNumber", "trackingKey", "customerName", "phone", "district", "address", "items", "total", "paymentMethod", "paymentStatus", "orderStatus", "orderChannel"]
+    },
+    "OrderTracking": {
+      "title": "OrderTracking",
+      "description": "Non-PII public lookup summary keyed by orderNumber_phoneLast4.",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string" },
+        "orderStatus": { "type": "string" },
+        "paymentStatus": { "type": "string" },
+        "paymentMethod": { "type": "string" },
+        "district": { "type": "string" },
+        "area": { "type": "string" },
+        "total": { "type": "number" },
+        "deliveryCharge": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "orderChannel": { "type": "string" },
+        "items": { "type": "array" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["orderNumber", "orderStatus", "paymentStatus", "total"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Registered customer account profile.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "district": { "type": "string" },
+        "area": { "type": "string" },
+        "address": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["uid", "email"]
+    },
+    "Cart": {
+      "title": "Cart",
+      "description": "Authenticated customer shopping bag.",
+      "type": "object",
+      "properties": {
+        "items": { "type": "array" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["items"]
+    },
+    "Wishlist": {
+      "title": "Wishlist",
+      "description": "Authenticated customer saved product IDs.",
+      "type": "object",
+      "properties": {
+        "productIds": { "type": "array", "items": { "type": "string" } },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["productIds"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Customer product review with star rating and optional image URLs.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string" },
+        "productName": { "type": "string" },
+        "userId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "rating": { "type": "number" },
+        "comment": { "type": "string" },
+        "images": { "type": "array", "items": { "type": "string" } },
+        "status": { "type": "string", "enum": ["pending", "approved", "hidden"] },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["productId", "customerName", "rating", "comment", "status"]
+    },
+    "Coupon": {
+      "title": "Coupon",
+      "description": "Promotional discount coupon.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "discountType": { "type": "string", "enum": ["percent", "fixed"] },
+        "value": { "type": "number" },
+        "minOrderAmount": { "type": "number" },
+        "expiresAt": { "type": "string" },
+        "isActive": { "type": "boolean" },
+        "description": { "type": "string" }
+      },
+      "required": ["code", "discountType", "value", "isActive"]
+    },
+    "ShippingSettings": {
+      "title": "ShippingSettings",
+      "description": "Inside/Outside Dhaka shipping fees and delivery estimates.",
+      "type": "object",
+      "properties": {
+        "insideDhakaCharge": { "type": "number" },
+        "outsideDhakaCharge": { "type": "number" },
+        "freeShippingThreshold": { "type": "number" },
+        "estimatedDaysInside": { "type": "string" },
+        "estimatedDaysOutside": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["insideDhakaCharge", "outsideDhakaCharge"]
+    },
+    "WebsiteSettings": {
+      "title": "WebsiteSettings",
+      "description": "Public storefront configuration, hero banners, WhatsApp number, and public payment instructions.",
+      "type": "object",
+      "properties": {
+        "brandName": { "type": "string" },
+        "tagline": { "type": "string" },
+        "logoUrl": { "type": "string" },
+        "whatsappNumber": { "type": "string" },
+        "supportEmail": { "type": "string" },
+        "supportPhone": { "type": "string" },
+        "storeAddress": { "type": "string" },
+        "heroBanners": { "type": "array" },
+        "specialOffer": { "type": "object" },
+        "paymentConfig": { "type": "object" },
+        "deliveryPolicy": { "type": "string" },
+        "returnPolicy": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["brandName", "tagline", "whatsappNumber"]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Audit log for payment verification and reconciliation.",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string" },
+        "method": { "type": "string", "enum": ["COD", "bKash", "Nagad"] },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["Pending", "Verification Pending", "Verified", "Failed", "Refunded"] },
+        "transactionId": { "type": "string" },
+        "senderNumber": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["orderNumber", "method", "amount", "status"]
+    },
+    "Newsletter": {
+      "title": "Newsletter",
+      "description": "Newsletter subscriber email record.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "language": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["email"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": { "schema": "Admin", "description": "Admin role documents" },
+    "/products/{productId}": { "schema": "Product", "description": "Menswear catalog products" },
+    "/categories/{categoryId}": { "schema": "Category", "description": "Product categories" },
+    "/orders/{orderId}": { "schema": "Order", "description": "Customer and guest orders" },
+    "/orderTracking/{trackingKey}": { "schema": "OrderTracking", "description": "Non-PII order status lookup keyed by orderNumber_phoneLast4" },
+    "/customers/{uid}": { "schema": "Customer", "description": "Customer profiles" },
+    "/carts/{uid}": { "schema": "Cart", "description": "Customer cart" },
+    "/wishlist/{uid}": { "schema": "Wishlist", "description": "Customer wishlist" },
+    "/reviews/{reviewId}": { "schema": "Review", "description": "Customer reviews" },
+    "/coupons/{couponId}": { "schema": "Coupon", "description": "Discount coupons" },
+    "/shippingSettings/{settingId}": { "schema": "ShippingSettings", "description": "Delivery pricing configuration" },
+    "/websiteSettings/{settingId}": { "schema": "WebsiteSettings", "description": "Storefront configuration and banners" },
+    "/paymentRecords/{recordId}": { "schema": "PaymentRecord", "description": "Payment verification records" },
+    "/newsletter/{subscriberId}": { "schema": "Newsletter", "description": "Newsletter subscribers" }
+  }
+}

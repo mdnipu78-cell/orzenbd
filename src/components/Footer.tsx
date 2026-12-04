@@ -1,0 +1,188 @@
+import React, { useState } from 'react';
+import { addDoc, collection } from 'firebase/firestore';
+import { db } from '../lib/firebase';
+import { AppView, Language, WebsiteSettings } from '../types/store';
+import { t } from '../lib/i18n';
+import { OrzenLogo } from './OrzenLogo';
+
+interface FooterProps {
+  language: Language;
+  websiteSettings: WebsiteSettings;
+  onNavigate: (view: AppView, category?: string) => void;
+}
+
+export const Footer: React.FC<FooterProps> = ({
+  language,
+  websiteSettings,
+  onNavigate,
+}) => {
+  const [email, setEmail] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+
+  const handleSubscribe = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleaned)) {
+      setStatusMessage(
+        language === 'bn' ? 'সঠিক ইমেইল দিন।' : 'Please enter a valid email address.'
+      );
+      return;
+    }
+    setSubmitting(true);
+    setStatusMessage(null);
+    try {
+      await addDoc(collection(db, 'newsletter'), {
+        email: cleaned,
+        language,
+        createdAt: new Date().toISOString(),
+      });
+      setEmail('');
+      setStatusMessage(
+        language === 'bn'
+          ? 'ORZEN নিউজলেটারে যুক্ত হওয়ার জন্য ধন্যবাদ।'
+          : 'Welcome to The ORZEN Dispatch.'
+      );
+    } catch {
+      setStatusMessage(
+        language === 'bn' ? 'সাবস্ক্রাইব করা যায়নি।' : 'Unable to subscribe right now.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <footer className="bg-[#0B0B0B] text-[#FFFFFF] border-t border-[#1F1F1F]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12">
+          <div className="lg:col-span-4 space-y-5">
+            <OrzenLogo
+              variant="light"
+              size="md"
+              logoUrl={websiteSettings.logoUrl}
+            />
+            <p className="text-sm text-[#A3A3A3] leading-relaxed max-w-sm">
+              {language === 'bn'
+                ? 'আধুনিক পুরুষদের জন্য সময়াতীত ব্লাক-অ্যান্ড-হোয়াইট টেইলারিং, প্রিমিয়াম পাঞ্জাবি এবং অভিজাত অ্যাক্সেসরিজ।'
+                : 'Contemporary menswear defined by architectural monochrome tailoring, breathable fine fabrics, and quiet confidence.'}
+            </p>
+            <div className="text-xs text-[#A3A3A3] space-y-1">
+              <p>{websiteSettings.storeAddress}</p>
+              <p>
+                {websiteSettings.supportEmail} · {websiteSettings.supportPhone}
+              </p>
+            </div>
+          </div>
+
+          <div className="lg:col-span-2 space-y-4">
+            <h3 className="text-[11px] tracking-[0.22em] uppercase text-[#A3A3A3] font-sans font-semibold">
+              {language === 'bn' ? 'কালেকশন' : 'Collections'}
+            </h3>
+            <ul className="space-y-2.5 text-sm text-[#E5E5E5]">
+              {['Shirts', 'Panjabi', 'Jackets', 'Pants', 'Formal Shoes', 'Watches'].map((cat) => (
+                <li key={cat}>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('shop', cat)}
+                    className="hover:text-white hover:underline underline-offset-4 transition-colors"
+                  >
+                    {cat}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="lg:col-span-2 space-y-4">
+            <h3 className="text-[11px] tracking-[0.22em] uppercase text-[#A3A3A3] font-sans font-semibold">
+              {language === 'bn' ? 'কাস্টমার কেয়ার' : 'Client Care'}
+            </h3>
+            <ul className="space-y-2.5 text-sm text-[#E5E5E5]">
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('track-order')}
+                  className="hover:text-white hover:underline underline-offset-4"
+                >
+                  {t(language, 'trackOrder')}
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('philosophy')}
+                  className="hover:text-white hover:underline underline-offset-4"
+                >
+                  {t(language, 'ourPhilosophy')}
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('wishlist')}
+                  className="hover:text-white hover:underline underline-offset-4"
+                >
+                  {t(language, 'wishlist')}
+                </button>
+              </li>
+              <li>
+                <a
+                  href={`https://wa.me/${websiteSettings.whatsappNumber.replace(/\D/g, '')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-white hover:underline underline-offset-4"
+                >
+                  WhatsApp Concierge
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div className="lg:col-span-4 space-y-4">
+            <h3 className="text-[11px] tracking-[0.22em] uppercase text-[#A3A3A3] font-sans font-semibold">
+              {t(language, 'newsletterTitle')}
+            </h3>
+            <p className="text-sm text-[#A3A3A3] leading-relaxed">
+              {t(language, 'newsletterSubtitle')}
+            </p>
+            <form onSubmit={handleSubscribe} className="flex border border-[#333333] bg-[#141414]">
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="name@domain.com"
+                required
+                className="w-full px-3.5 py-2.5 bg-transparent text-sm text-white placeholder:text-[#767676] focus:outline-none"
+              />
+              <button
+                type="submit"
+                disabled={submitting}
+                className="px-5 py-2.5 bg-[#FFFFFF] text-[#0B0B0B] text-xs tracking-[0.18em] uppercase font-semibold hover:bg-[#E5E5E5] transition-colors shrink-0 disabled:opacity-50"
+              >
+                {submitting ? '...' : t(language, 'subscribe')}
+              </button>
+            </form>
+            {statusMessage && <p className="text-xs text-[#E5E5E5]">{statusMessage}</p>}
+            <p className="text-[11px] text-[#767676]">
+              Payment accepted: Cash on Delivery · bKash · Nagad (BDT ৳)
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-14 pt-8 border-t border-[#1F1F1F] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#767676]">
+          <p>
+            © {new Date().getFullYear()} {websiteSettings.brandName} — {websiteSettings.tagline}. All rights reserved.
+          </p>
+          <button
+            type="button"
+            onClick={() => onNavigate('admin')}
+            className="hover:text-[#FFFFFF] transition-colors tracking-[0.16em] uppercase text-[11px]"
+          >
+            Admin Portal
+          </button>
+        </div>
+      </div>
+    </footer>
+  );
+};
