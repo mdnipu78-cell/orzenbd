@@ -183,11 +183,12 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
       } else {
         setSiteForm({ ...siteForm, logoUrl: url });
       }
-      setNotice('Media uploaded to Firebase Storage. Click Save to apply.');
+      setNotice('Media ready! Click Save below to publish changes.');
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Media upload failed.');
     } finally {
       setSaving(false);
+      e.target.value = '';
     }
   };
 
@@ -624,7 +625,7 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
                       type="file"
                       accept="image/*"
                       onChange={(e) => handleBannerUpload(e, 'hero')}
-                      className="hidden"
+                      className="sr-only"
                     />
                   </label>
                 </div>
@@ -652,7 +653,7 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
                       type="file"
                       accept="video/mp4,video/webm"
                       onChange={(e) => handleBannerUpload(e, 'heroVideo')}
-                      className="hidden"
+                      className="sr-only"
                     />
                   </label>
                 </div>
@@ -730,7 +731,7 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
                     type="file"
                     accept="image/*"
                     onChange={(e) => handleBannerUpload(e, 'offer')}
-                    className="hidden"
+                    className="sr-only"
                   />
                 </label>
               </div>
@@ -802,7 +803,7 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
                   type="file"
                   accept="image/*"
                   onChange={(e) => handleBannerUpload(e, 'logo')}
-                  className="hidden"
+                  className="sr-only"
                 />
               </label>
             </div>

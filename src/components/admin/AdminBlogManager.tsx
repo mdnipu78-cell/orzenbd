@@ -445,7 +445,7 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
                   type="file"
                   accept="video/mp4,video/webm"
                   onChange={handleVideoUpload}
-                  className="hidden"
+                  className="sr-only"
                 />
               </label>
             </div>
@@ -495,7 +495,7 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
                   type="file"
                   accept="image/*"
                   onChange={handleCoverUpload}
-                  className="hidden"
+                  className="sr-only"
                 />
               </label>
             </div>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { IMG_ATELIER } from '../data/defaults';
 
 interface SmartImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
@@ -15,6 +15,11 @@ export const SmartImage: React.FC<SmartImageProps> = ({
   ...rest
 }) => {
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
   const resolvedSrc = !src || failed ? fallbackSrc : src;
 
   return (
