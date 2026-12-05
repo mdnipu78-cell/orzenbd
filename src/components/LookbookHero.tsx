@@ -11,13 +11,14 @@ import {
   X,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { LOOKBOOK_LOOKS } from '../data/defaults';
+import { IMG_HERO, LOOKBOOK_LOOKS } from '../data/defaults';
 import { formatBDT } from '../lib/i18n';
-import { AppView, Language, LookbookOutfit, LookbookPiece, Product } from '../types/store';
+import { AppView, HeroBanner, Language, LookbookOutfit, LookbookPiece, Product } from '../types/store';
 
 interface LookbookHeroProps {
   language: Language;
   products: Product[];
+  heroBanner?: HeroBanner;
   onAddPieceToCart: (product: Product, size: string, color: string) => void;
   onAddFullLookToCart: (items: { product: Product; size: string; color: string }[]) => void;
   onNavigate: (view: AppView, category?: string) => void;
@@ -54,11 +55,19 @@ function pieceToProduct(piece: LookbookPiece, catalog: Product[]): Product {
 export const LookbookHero: React.FC<LookbookHeroProps> = ({
   language,
   products,
+  heroBanner,
   onAddPieceToCart,
   onAddFullLookToCart,
   onNavigate,
 }) => {
-  const looks = LOOKBOOK_LOOKS;
+  const looks = React.useMemo(() => {
+    if (heroBanner?.imageUrl && heroBanner.imageUrl !== IMG_HERO) {
+      return LOOKBOOK_LOOKS.map((lk, idx) =>
+        idx === 1 ? { ...lk, imageUrl: heroBanner.imageUrl } : lk
+      );
+    }
+    return LOOKBOOK_LOOKS;
+  }, [heroBanner?.imageUrl]);
   const [activeIndex, setActiveIndex] = useState(1); // Start with Look 2 centered, flanked by Look 1 & Look 3+
   const [isPaused, setIsPaused] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
@@ -178,8 +187,8 @@ export const LookbookHero: React.FC<LookbookHeroProps> = ({
           <div className="relative z-20 flex items-center justify-between mb-2 sm:mb-4">
             <span className="text-[10px] sm:text-[11px] tracking-[0.26em] uppercase text-[#4B5563] font-medium">
               {language === 'bn'
-                ? 'অরজেন সিগনেচার লুকবুক · ২০২৬'
-                : 'ORZEN SIGNATURE LOOKBOOK'}
+                ? heroBanner?.eyebrowBn || 'অরজেন সিগনেচার লুকবুক · ২০২৬'
+                : heroBanner?.eyebrow || 'ORZEN SIGNATURE LOOKBOOK'}
             </span>
             <button
               type="button"
@@ -287,13 +296,13 @@ export const LookbookHero: React.FC<LookbookHeroProps> = ({
             <div className="lg:col-span-4 space-y-1 text-center lg:text-left">
               <h1 className="font-editorial text-2xl sm:text-3xl lg:text-4xl font-medium text-[#0B0B0B] leading-tight">
                 {language === 'bn'
-                  ? 'পাঁচটি লুক, একটি স্টাইল হাউস।'
-                  : 'Five looks, one atelier.'}
+                  ? heroBanner?.titleBn || 'পাঁচটি লুক, একটি স্টাইল হাউস।'
+                  : heroBanner?.title || 'Five looks, one atelier.'}
               </h1>
               <p className="text-xs sm:text-sm text-[#4B5563]">
                 {language === 'bn'
-                  ? 'স্লাইড করে লুক দেখুন। ক্লিক করে প্রতিটি পোশাক কিনুন।'
-                  : 'Scroll the lineup. Tap a look to shop the pieces.'}
+                  ? heroBanner?.subtitleBn || 'স্লাইড করে লুক দেখুন। ক্লিক করে প্রতিটি পোশাক কিনুন।'
+                  : heroBanner?.subtitle || 'Scroll the lineup. Tap a look to shop the pieces.'}
               </p>
             </div>
 
@@ -350,7 +359,7 @@ export const LookbookHero: React.FC<LookbookHeroProps> = ({
                 onClick={() => openLookModal(activeIndex)}
                 className="px-5 py-2.5 bg-[#0B0B0B] text-white text-[11px] tracking-[0.2em] uppercase font-semibold hover:bg-[#1F1F1F] transition-colors inline-flex items-center gap-2"
               >
-                {language === 'bn' ? 'লুকটি কিনুন' : 'Shop This Look'}
+                {language === 'bn' ? 'লুকটি কিনুন' : heroBanner?.primaryCtaText || 'Shop This Look'}
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
               <button
@@ -358,7 +367,7 @@ export const LookbookHero: React.FC<LookbookHeroProps> = ({
                 onClick={() => onNavigate('shop')}
                 className="px-5 py-2.5 bg-white/85 border border-[#0B0B0B] text-[#0B0B0B] text-[11px] tracking-[0.2em] uppercase font-medium hover:bg-[#0B0B0B] hover:text-white transition-colors"
               >
-                {language === 'bn' ? 'সব কালেকশন' : 'All Collection'}
+                {language === 'bn' ? 'সব কালেকশন' : heroBanner?.secondaryCtaText || 'All Collection'}
               </button>
             </div>
           </div>

@@ -11,14 +11,10 @@ import {
 } from 'firebase/firestore';
 import {
   auth,
-  createUserWithEmailAndPassword,
   db,
   googleProvider,
-  signInWithEmailAndPassword,
   signInWithPopup,
-  signInWithRedirect,
   signOut,
-  updateProfile,
 } from '../lib/firebase';
 import { BD_DISTRICTS, formatBDT } from '../lib/i18n';
 import { CustomerProfile, Language, Order } from '../types/store';
@@ -42,10 +38,6 @@ export const AccountView: React.FC<AccountViewProps> = ({
   onOpenAdmin,
   onTrackOrder,
 }) => {
-  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [fullName, setFullName] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -91,50 +83,19 @@ export const AccountView: React.FC<AccountViewProps> = ({
       await signInWithPopup(auth, googleProvider);
     } catch (err: unknown) {
       const code = (err as { code?: string })?.code || '';
-      if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
-        try {
-          await signInWithRedirect(auth, googleProvider);
-          return;
-        } catch (redirErr: unknown) {
-          setAuthError(
-            redirErr instanceof Error ? redirErr.message : 'Google Sign-In failed.'
-          );
-        }
-      } else if (code === 'auth/unauthorized-domain') {
+      if (code === 'auth/unauthorized-domain') {
         setAuthError(
           language === 'bn'
-            ? 'এই ডোমেইনে Google পপ-আপ চালু নেই। নিচে ইমেইল ও পাসওয়ার্ড দিয়ে লগইন বা অ্যাকাউন্ট তৈরি করুন।'
-            : 'Google popup is not enabled on this domain yet. Please sign in with Email & Password below.'
+            ? `এই ডোমেইন (${window.location.hostname}) এখনো Firebase Authorized Domains-এ যুক্ত নেই।`
+            : `Domain "${window.location.hostname}" is not added to Firebase Authorized Domains yet.`
         );
       } else {
-        setAuthError(err instanceof Error ? err.message : 'Google Sign-In failed.');
+        setAuthError(
+          err instanceof Error
+            ? `${err.message}${code ? ` (${code})` : ''}`
+            : 'Google Sign-In failed.'
+        );
       }
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleEmailAuth = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setAuthError(null);
-    setBusy(true);
-    try {
-      if (authMode === 'login') {
-        await signInWithEmailAndPassword(auth, email.trim(), password);
-      } else {
-        const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
-        if (fullName.trim()) {
-          await updateProfile(cred.user, { displayName: fullName.trim() });
-        }
-        await setDoc(doc(db, 'customers', cred.user.uid), {
-          uid: cred.user.uid,
-          displayName: fullName.trim() || email.split('@')[0],
-          email: email.trim(),
-          createdAt: new Date().toISOString(),
-        });
-      }
-    } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'Authentication failed.');
     } finally {
       setBusy(false);
     }
@@ -177,90 +138,29 @@ export const AccountView: React.FC<AccountViewProps> = ({
               ORZEN CLIENT PORTAL
             </p>
             <h1 className="font-editorial text-3xl font-medium">
-              {authMode === 'login'
-                ? language === 'bn'
-                  ? 'সাইন ইন করুন'
-                  : 'Sign In'
-                : language === 'bn'
-                  ? 'নতুন অ্যাকাউন্ট'
-                  : 'Create Account'}
+              {language === 'bn' ? 'সাইন ইন করুন' : 'Sign In'}
             </h1>
+            <p className="text-xs text-[#5C5C5C] mt-2 leading-relaxed">
+              {language === 'bn'
+                ? 'আপনার অর্ডার ইতিহাস এবং সংরক্ষিত ঠিকানা দেখতে Google দিয়ে সাইন ইন করুন।'
+                : 'Sign in with Google to view your saved delivery profile and order history.'}
+            </p>
           </div>
 
           <button
             type="button"
             disabled={busy}
             onClick={handleGoogleSignIn}
-            className="w-full py-3 bg-[#0B0B0B] text-white text-xs tracking-[0.2em] uppercase font-semibold hover:bg-[#1F1F1F] disabled:opacity-50"
+            className="w-full py-3.5 bg-[#0B0B0B] text-white text-xs tracking-[0.2em] uppercase font-semibold hover:bg-[#1F1F1F] disabled:opacity-50"
           >
-            Continue with Google
+            {busy ? 'Please wait...' : 'Continue with Google'}
           </button>
 
-          <div className="flex items-center gap-3 text-xs text-[#767676]">
-            <div className="h-px flex-1 bg-[#E5E5E5]" />
-            <span>OR</span>
-            <div className="h-px flex-1 bg-[#E5E5E5]" />
-          </div>
-
-          <form onSubmit={handleEmailAuth} className="space-y-4">
-            {authMode === 'register' && (
-              <div>
-                <label className="block text-xs font-medium mb-1">Full Name</label>
-                <input
-                  type="text"
-                  required
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-white border border-[#E5E5E5] text-sm"
-                />
-              </div>
-            )}
-            <div>
-              <label className="block text-xs font-medium mb-1">Email</label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-white border border-[#E5E5E5] text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium mb-1">Password</label>
-              <input
-                type="password"
-                required
-                minLength={6}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-white border border-[#E5E5E5] text-sm"
-              />
-            </div>
-
-            {authError && (
-              <p className="text-xs text-[#0B0B0B] bg-white border border-[#0B0B0B] p-2.5">
-                {authError}
-              </p>
-            )}
-
-            <button
-              type="submit"
-              disabled={busy}
-              className="w-full py-3 border border-[#0B0B0B] bg-white text-[#0B0B0B] text-xs tracking-[0.2em] uppercase font-semibold hover:bg-[#0B0B0B] hover:text-white transition-colors"
-            >
-              {authMode === 'login' ? 'Sign In with Email' : 'Create Account'}
-            </button>
-          </form>
-
-          <button
-            type="button"
-            onClick={() => setAuthMode(authMode === 'login' ? 'register' : 'login')}
-            className="w-full text-center text-xs text-[#5C5C5C] hover:text-[#0B0B0B] underline underline-offset-4"
-          >
-            {authMode === 'login'
-              ? "Don't have an account? Create one"
-              : 'Already registered? Sign In'}
-          </button>
+          {authError && (
+            <p className="text-xs text-[#0B0B0B] bg-white border border-[#0B0B0B] p-2.5">
+              {authError}
+            </p>
+          )}
         </div>
       </div>
     );

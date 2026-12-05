@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { ArrowRight, Check, Copy, Star } from 'lucide-react';
+import { ArrowRight, Check, Copy, Film, Play, Star } from 'lucide-react';
 import { motion } from 'motion/react';
 import {
   AppView,
+  BlogPost,
   Category,
   Language,
   Product,
@@ -21,6 +22,7 @@ interface HomeViewProps {
   products: Product[];
   categories: Category[];
   reviews: ProductReview[];
+  blogPosts: BlogPost[];
   websiteSettings: WebsiteSettings;
   wishlistIds: string[];
   onToggleWishlist: (id: string) => void;
@@ -36,6 +38,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   products,
   categories,
   reviews,
+  blogPosts,
   websiteSettings,
   wishlistIds,
   onToggleWishlist,
@@ -79,6 +82,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       <LookbookHero
         language={language}
         products={products}
+        heroBanner={hero}
         onAddPieceToCart={onAddLookPiece}
         onAddFullLookToCart={onAddFullLook}
         onNavigate={onNavigate}
@@ -393,17 +397,94 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 ? 'ORZEN বিশ্বাস করে সত্যিকারের অভিজাত স্টাইল কোনো অস্থায়ী ট্রেন্ড নয়, বরং নিখুঁত কাটিং, উন্নত কাপড় এবং সময়ের সাথে মানানসই পরিচ্ছন্ন ডিজাইনের সমন্বয়।'
                 : 'Founded in Dhaka, ORZEN is built on architectural restraint: clean lines, honest natural textiles, and monochrome sophistication engineered for the modern South Asian gentleman.'}
             </p>
-            <button
-              type="button"
-              onClick={() => onNavigate('philosophy')}
-              className="inline-flex items-center gap-2 px-6 py-3 border border-[#0B0B0B] text-xs tracking-[0.22em] uppercase hover:bg-[#0B0B0B] hover:text-white transition-colors"
-            >
-              {language === 'bn' ? 'আমাদের দর্শন পড়ুন' : 'Read Our Story'}
-              <ArrowRight className="w-4 h-4" />
-            </button>
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => onNavigate('philosophy')}
+                className="inline-flex items-center gap-2 px-6 py-3 border border-[#0B0B0B] text-xs tracking-[0.22em] uppercase hover:bg-[#0B0B0B] hover:text-white transition-colors"
+              >
+                {language === 'bn' ? 'আমাদের দর্শন পড়ুন' : 'Read Our Story'}
+                <ArrowRight className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('journal')}
+                className="inline-flex items-center gap-2 px-6 py-3 bg-[#0B0B0B] text-white text-xs tracking-[0.22em] uppercase hover:bg-[#1F1F1F] transition-colors"
+              >
+                <Film className="w-4 h-4" />
+                {language === 'bn' ? 'জার্নাল ও ভিডিও' : 'Journal & Films'}
+              </button>
+            </div>
           </div>
         </div>
       </section>
+
+      {/* 8B. ORZEN JOURNAL & VIDEO BLOG PREVIEW */}
+      {blogPosts.filter((p) => p.status === 'published').length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-20">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+            <div>
+              <p className="text-[11px] tracking-[0.24em] uppercase text-[#767676] mb-2">
+                {language === 'bn' ? 'লুকবুক ফিল্ম ও স্টাইল গাইড' : 'ORZEN Editorial Journal'}
+              </p>
+              <h2 className="font-editorial text-3xl sm:text-4xl font-medium">
+                {language === 'bn' ? 'ভিডিও স্টোরি ও ব্লগ' : 'Films & Style Stories'}
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('journal')}
+              className="inline-flex items-center gap-1.5 text-xs tracking-[0.18em] uppercase border-b border-[#0B0B0B] pb-1 self-start sm:self-auto hover:text-[#5C5C5C]"
+            >
+              {language === 'bn' ? 'সবগুলো দেখুন' : 'Explore Journal'}
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {blogPosts
+              .filter((p) => p.status === 'published')
+              .slice(0, 3)
+              .map((post) => {
+                const hasVideo = Boolean(post.videoUrl && post.videoUrl.trim());
+                return (
+                  <button
+                    key={post.id}
+                    type="button"
+                    onClick={() => onNavigate('journal')}
+                    className="group border border-[#E5E5E5] bg-[#FFFFFF] text-left flex flex-col hover:border-[#0B0B0B] transition-colors"
+                  >
+                    <div className="relative aspect-[16/10] w-full bg-[#141414] overflow-hidden">
+                      <SmartImage
+                        src={post.coverImageUrl || IMG_ATELIER}
+                        alt={post.title}
+                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                      />
+                      {hasVideo && (
+                        <div className="absolute inset-0 bg-[#0B0B0B]/25 flex items-center justify-center">
+                          <span className="w-11 h-11 rounded-full bg-white text-[#0B0B0B] flex items-center justify-center shadow-md">
+                            <Play className="w-4 h-4 ml-0.5" />
+                          </span>
+                        </div>
+                      )}
+                      <span className="absolute top-3 left-3 px-2.5 py-1 bg-white/95 text-[#0B0B0B] text-[10px] tracking-[0.16em] uppercase">
+                        {post.category}
+                      </span>
+                    </div>
+                    <div className="p-5 space-y-2">
+                      <h3 className="font-editorial text-xl font-medium leading-snug group-hover:underline underline-offset-4">
+                        {language === 'bn' && post.titleBn ? post.titleBn : post.title}
+                      </h3>
+                      <p className="text-xs text-[#5C5C5C] line-clamp-2 leading-relaxed">
+                        {language === 'bn' && post.excerptBn ? post.excerptBn : post.excerpt}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+          </div>
+        </section>
+      )}
 
       {/* 9. CUSTOMER REVIEWS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">

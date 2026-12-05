@@ -2,9 +2,9 @@ import { initializeApp, getApps } from 'firebase/app';
 import {
   getAuth,
   GoogleAuthProvider,
+  browserLocalPersistence,
+  setPersistence,
   signInWithPopup,
-  signInWithRedirect,
-  getRedirectResult,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   sendEmailVerification,
@@ -29,6 +29,7 @@ import firebaseConfig from '../../firebase-applet-config.json';
 const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 
 export const auth = getAuth(app);
+setPersistence(auth, browserLocalPersistence).catch(() => {});
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
@@ -105,12 +106,59 @@ export async function testFirestoreConnection(): Promise<boolean> {
   }
 }
 
+async function compressImageIfNeeded(file: File): Promise<File> {
+  if (!file.type.startsWith('image/') || file.size <= 1.8 * 1024 * 1024) {
+    return file;
+  }
+  return new Promise((resolve) => {
+    const img = new Image();
+    const objectUrl = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      const maxDim = 1600;
+      let { width, height } = img;
+      if (width > maxDim || height > maxDim) {
+        const ratio = Math.min(maxDim / width, maxDim / height);
+        width = Math.round(width * ratio);
+        height = Math.round(height * ratio);
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        resolve(file);
+        return;
+      }
+      ctx.drawImage(img, 0, 0, width, height);
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) {
+            resolve(file);
+            return;
+          }
+          const baseName = file.name.replace(/\.[^.]+$/, '');
+          resolve(new File([blob], `${baseName}.jpg`, { type: 'image/jpeg' }));
+        },
+        'image/jpeg',
+        0.85
+      );
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(file);
+    };
+    img.src = objectUrl;
+  });
+}
+
 export async function uploadMediaFile(file: File, folder: string): Promise<string> {
-  const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+  const prepared = await compressImageIfNeeded(file);
+  const cleanName = prepared.name.replace(/[^a-zA-Z0-9._-]/g, '_');
   const storagePath = `orzen/${folder}/${Date.now()}_${cleanName}`;
   const storageRef = ref(storage, storagePath);
-  const snap = await uploadBytes(storageRef, file, {
-    contentType: file.type || 'image/jpeg',
+  const snap = await uploadBytes(storageRef, prepared, {
+    contentType: prepared.type || 'image/jpeg',
   });
   return getDownloadURL(snap.ref);
 }
@@ -126,8 +174,6 @@ export async function uploadReviewImageFile(file: File): Promise<string> {
 
 export {
   signInWithPopup,
-  signInWithRedirect,
-  getRedirectResult,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   sendEmailVerification,

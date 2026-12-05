@@ -77,6 +77,20 @@ service cloud.firestore {
         && !('phone' in data);
     }
 
+    function isValidBlogPost(data) {
+      return data.keys().hasAll([
+          'title', 'slug', 'excerpt', 'content', 'category', 'status', 'authorName', 'createdAt'
+        ])
+        && isValidNonEmptyString(data.title, 200)
+        && isValidNonEmptyString(data.slug, 160)
+        && isValidNonEmptyString(data.excerpt, 600)
+        && isValidNonEmptyString(data.content, 20000)
+        && data.category in ['Lookbook Film', 'Style Guide', 'Fabric & Craft', 'Campaign']
+        && data.status in ['published', 'draft']
+        && isValidNonEmptyString(data.authorName, 120)
+        && isValidNonEmptyString(data.createdAt, 60);
+    }
+
     // 1. Admins allowlist
     match /admins/{uid} {
       allow get: if isOwner(uid) || isAdmin();
@@ -191,6 +205,15 @@ service cloud.firestore {
       allow create: if request.resource.data.keys().hasAll(['email'])
         && isValidEmail(request.resource.data.email);
       allow update, delete: if isAdmin();
+    }
+
+    // 15. Journal & Video Blog Posts
+    match /blogPosts/{postId} {
+      allow get, list: if resource.data.status == 'published' || isAdmin();
+      allow create, update: if isAdmin()
+        && isValidNonEmptyString(postId, 120)
+        && isValidBlogPost(request.resource.data);
+      allow delete: if isAdmin();
     }
   }
 }

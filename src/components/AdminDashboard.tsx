@@ -4,10 +4,12 @@ import {
   BarChart3,
   Boxes,
   CreditCard,
+  Film,
   FolderTree,
   Globe,
   Image as ImageIcon,
   LayoutDashboard,
+  LogOut,
   Menu,
   MessageCircle,
   MessageSquareQuote,
@@ -19,19 +21,13 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { User as FirebaseUser } from 'firebase/auth';
+import { GoogleAuthProvider, User as FirebaseUser } from 'firebase/auth';
 import { collection, doc, writeBatch } from 'firebase/firestore';
 import {
   auth,
-  createUserWithEmailAndPassword,
   db,
-  googleProvider,
   PRIMARY_ADMIN_EMAIL,
-  sendEmailVerification,
-  sendPasswordResetEmail,
-  signInWithEmailAndPassword,
   signInWithPopup,
-  signInWithRedirect,
   signOut,
 } from '../lib/firebase';
 import {
@@ -44,6 +40,7 @@ import {
 import {
   AdminSection,
   AdminUserRecord,
+  BlogPost,
   Category,
   Coupon,
   CustomerProfile,
@@ -56,17 +53,28 @@ import {
   WebsiteSettings,
 } from '../types/store';
 import { OrzenLogo } from './OrzenLogo';
+import { PWAInstallButton } from './PWAInstallButton';
+import { OfflineIndicator } from './OfflineIndicator';
 import { AdminOverviewAnalytics } from './admin/AdminOverviewAnalytics';
 import { AdminCatalogInventory } from './admin/AdminCatalogInventory';
 import { AdminOrdersCustomers } from './admin/AdminOrdersCustomers';
 import { AdminSettingsPanel } from './admin/AdminSettingsPanel';
+import { AdminBlogManager } from './admin/AdminBlogManager';
 
 interface AdminDashboardProps {
   language: Language;
+  onToggleLanguage?: (lang: Language) => void;
+  authReady: boolean;
   user: FirebaseUser | null;
   isAdmin: boolean;
+  activeSection: AdminSection;
+  isLoginRoute?: boolean;
+  onSelectSection: (section: AdminSection) => void;
+  onRedirectToLogin: () => void;
   products: Product[];
   hasFirestoreProducts: boolean;
+  blogPosts: BlogPost[];
+  hasFirestoreBlogPosts: boolean;
   categories: Category[];
   orders: Order[];
   customers: CustomerProfile[];
@@ -87,7 +95,7 @@ const SECTIONS: {
   icon: React.FC<{ className?: string }>;
 }[] = [
   { id: 'overview', label: '1. Dashboard Overview', labelBn: '১. ড্যাশবোর্ড', icon: LayoutDashboard },
-  { id: 'analytics', label: '2. Sales Analytics', labelBn: '২. সেলস অ্যানালিটিক্স', icon: BarChart3 },
+  { id: 'analytics', label: '2. Sales & Reports', labelBn: '২. সেলস ও রিপোর্ট', icon: BarChart3 },
   { id: 'products', label: '3. Products Management', labelBn: '৩. প্রোডাক্ট ম্যানেজমেন্ট', icon: Package },
   { id: 'categories', label: '4. Categories Management', labelBn: '৪. ক্যাটাগরি', icon: FolderTree },
   { id: 'orders', label: '5. Orders Management', labelBn: '৫. অর্ডারসমূহ', icon: ShoppingBag },
@@ -101,14 +109,23 @@ const SECTIONS: {
   { id: 'banners', label: '13. Homepage Banners', labelBn: '১৩. হোমপেজ ব্যানার', icon: ImageIcon },
   { id: 'website', label: '14. Website Settings', labelBn: '১৪. ওয়েবসাইট সেটিংস', icon: Globe },
   { id: 'security', label: '15. Admin Profile & Security', labelBn: '১৫. অ্যাডমিন নিরাপত্তা', icon: ShieldCheck },
+  { id: 'blog', label: '16. Journal & Video Blog', labelBn: '১৬. ব্লগ ও ভিডিও পোস্ট', icon: Film },
 ];
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   language,
+  onToggleLanguage,
+  authReady,
   user,
   isAdmin,
+  activeSection,
+  isLoginRoute = false,
+  onSelectSection,
+  onRedirectToLogin,
   products,
   hasFirestoreProducts,
+  blogPosts,
+  hasFirestoreBlogPosts,
   categories,
   orders,
   customers,
@@ -121,15 +138,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onRefresh,
   onExitAdmin,
 }) => {
-  const [activeSection, setActiveSection] = useState<AdminSection>('overview');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [seeding, setSeeding] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [authNotice, setAuthNotice] = useState<string | null>(null);
-  const [adminEmail, setAdminEmail] = useState(PRIMARY_ADMIN_EMAIL);
-  const [adminPassword, setAdminPassword] = useState('');
-  const [emailMode, setEmailMode] = useState<'login' | 'setup'>('login');
 
   const handleSeedStarterData = async () => {
     setSeeding(true);
@@ -158,269 +171,156 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setAuthNotice(null);
     setAuthBusy(true);
     try {
-      await signInWithPopup(auth, googleProvider);
+      const adminProvider = new GoogleAuthProvider();
+      adminProvider.setCustomParameters({
+        login_hint: PRIMARY_ADMIN_EMAIL,
+      });
+      const cred = await signInWithPopup(auth, adminProvider);
+      const signedEmail = cred.user.email?.toLowerCase() || '';
+      if (signedEmail && signedEmail !== PRIMARY_ADMIN_EMAIL.toLowerCase()) {
+        setAuthNotice(
+          `Signed in as ${cred.user.email}. Please sign out and select ${PRIMARY_ADMIN_EMAIL}.`
+        );
+      }
     } catch (err: unknown) {
       const code = (err as { code?: string })?.code || '';
-      if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
-        try {
-          await signInWithRedirect(auth, googleProvider);
-          return;
-        } catch (redirErr: unknown) {
-          setAuthError(
-            redirErr instanceof Error ? redirErr.message : 'Google Sign-In failed.'
-          );
-        }
+      if (code === 'auth/popup-blocked') {
+        setAuthError(
+          language === 'bn'
+            ? 'ব্রাউজারে পপ-আপ ব্লক হয়েছে। Chrome-এ নতুন ট্যাবে খুলে Pop-ups Allow করে আবার চাপ দিন। (auth/popup-blocked)'
+            : 'Browser blocked the Google sign-in popup. Open in a new Chrome tab or allow pop-ups and try again. (auth/popup-blocked)'
+        );
+      } else if (code === 'auth/popup-closed-by-user') {
+        setAuthError(
+          language === 'bn'
+            ? `সাইন-ইন সম্পন্ন না করেই পপ-আপ বন্ধ হয়েছে। আবার চাপ দিয়ে ${PRIMARY_ADMIN_EMAIL} সিলেক্ট করুন।`
+            : `Sign-in popup was closed before completing login. Please try again and choose ${PRIMARY_ADMIN_EMAIL}.`
+        );
       } else if (code === 'auth/unauthorized-domain') {
         setAuthError(
           language === 'bn'
-            ? 'এই ডোমেইনে Google পপ-আপ চালু নেই। নিচে ইমেইল ও পাসওয়ার্ড দিয়ে অথবা সরাসরি প্রিভিউ অ্যাডমিন লিংকে লগইন করুন।'
-            : 'Google Sign-In popup is not authorized on this domain yet. Sign in using verified Email & Password below.'
+            ? `এই ডোমেইনটি (${window.location.hostname}) Firebase Console -> Authentication -> Settings -> Authorized domains-এ যুক্ত করতে হবে। (auth/unauthorized-domain)`
+            : `Domain "${window.location.hostname}" must be listed in Firebase Console -> Authentication -> Settings -> Authorized domains. (auth/unauthorized-domain)`
         );
       } else {
-        setAuthError(err instanceof Error ? err.message : 'Google Sign-In failed.');
-      }
-    } finally {
-      setAuthBusy(false);
-    }
-  };
-
-  const handleEmailAdminSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setAuthError(null);
-    setAuthNotice(null);
-    setAuthBusy(true);
-    const cleanedEmail = adminEmail.trim().toLowerCase();
-    try {
-      if (emailMode === 'login') {
-        const cred = await signInWithEmailAndPassword(auth, cleanedEmail, adminPassword);
-        if (!cred.user.emailVerified) {
-          await sendEmailVerification(cred.user);
-          setAuthNotice(
-            language === 'bn'
-              ? `${cleanedEmail} ঠিকানায় ভেরিফিকেশন লিংক পাঠানো হয়েছে। Gmail ইনবক্স থেকে লিংকে ক্লিক করে "Verify & Refresh" চাপুন।`
-              : `Verification email sent to ${cleanedEmail}. Open Gmail to verify, then click "I Verified — Refresh".`
-          );
-        }
-      } else {
-        const cred = await createUserWithEmailAndPassword(auth, cleanedEmail, adminPassword);
-        await sendEmailVerification(cred.user);
-        setAuthNotice(
-          language === 'bn'
-            ? `অ্যাডমিন পাসওয়ার্ড সেট হয়েছে এবং ${cleanedEmail}-এ ভেরিফিকেশন ইমেইল পাঠানো হয়েছে। Gmail থেকে লিংকে ক্লিক করে রিফ্রেশ করুন।`
-            : `Admin password created & verification email sent to ${cleanedEmail}. Verify via Gmail, then click Refresh.`
-        );
-      }
-    } catch (err: unknown) {
-      const code = (err as { code?: string })?.code || '';
-      if (code === 'auth/email-already-in-use') {
-        setEmailMode('login');
         setAuthError(
-          language === 'bn'
-            ? 'এই ইমেইল আগে থেকেই নিবন্ধিত আছে—উপরে পাসওয়ার্ড দিয়ে Sign In করুন অথবা "Reset Password" ব্যবহার করুন।'
-            : 'This email already has an account. Sign in with your password or click Reset Password.'
+          err instanceof Error
+            ? `${err.message}${code ? ` (${code})` : ''}`
+            : 'Google Sign-In failed.'
         );
-      } else {
-        setAuthError(err instanceof Error ? err.message : 'Authentication failed.');
       }
     } finally {
       setAuthBusy(false);
     }
   };
 
-  if (!user || !isAdmin) {
-    const needsEmailVerify = Boolean(user && user.email === PRIMARY_ADMIN_EMAIL && !user.emailVerified);
+  const handleAdminSignOut = async () => {
+    await signOut(auth);
+    onRedirectToLogin();
+  };
+
+  if (!authReady) {
     return (
-      <div className="min-h-[80vh] flex items-center justify-center p-4 sm:p-6 bg-[#F6F6F4] text-[#0B0B0B]">
-        <div className="max-w-md w-full border border-[#E5E5E5] bg-white p-6 sm:p-8 space-y-5">
+      <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-[#EFF3F2] text-[#0C231F] p-6">
+        <ShieldCheck className="w-7 h-7 animate-pulse text-[#0C231F]" />
+        <p className="text-xs tracking-[0.2em] uppercase text-[#4B635E]">
+          {language === 'bn' ? 'অ্যাডমিন সেশন যাচাই হচ্ছে...' : 'Verifying ORZEN Admin Session...'}
+        </p>
+      </div>
+    );
+  }
+
+  if (!user || !isAdmin || isLoginRoute) {
+    const wrongAccountSignedIn = Boolean(user && !isAdmin);
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4 sm:p-6 bg-[#EFF3F2] text-[#0C231F]">
+        <div className="max-w-md w-full border border-[#DCE6E3] bg-white rounded-3xl p-6 sm:p-8 space-y-5 shadow-sm">
           <div className="text-center space-y-2">
-            <ShieldCheck className="w-8 h-8 mx-auto text-[#0B0B0B]" />
-            <p className="text-[11px] tracking-[0.24em] uppercase text-[#767676]">
-              RESTRICTED ACCESS
+            <div className="w-12 h-12 mx-auto rounded-2xl bg-[#0C231F] text-white flex items-center justify-center">
+              <ShieldCheck className="w-6 h-6" />
+            </div>
+            <p className="text-[11px] tracking-[0.2em] uppercase text-[#5A706B]">
+              Restricted Admin Access
             </p>
-            <h1 className="font-editorial text-3xl font-medium">ORZEN Admin Portal</h1>
+            <h1 className="font-editorial text-3xl font-medium">ORZEN Admin Login</h1>
           </div>
 
-          {needsEmailVerify ? (
-            <div className="space-y-4 border border-[#0B0B0B] bg-[#F6F6F4] p-4 text-left">
-              <p className="text-xs font-semibold text-[#0B0B0B]">
-                {language === 'bn'
-                  ? 'ইমেইল ভেরিফিকেশন বাকি আছে'
-                  : 'Email Verification Required'}
+          {wrongAccountSignedIn && user && (
+            <div className="border border-[#0C231F]/25 bg-[#EFF3F2] rounded-2xl p-4 text-left space-y-2">
+              <p className="text-xs font-semibold text-[#0C231F]">
+                Access Denied: {user.email || 'Current account'} is not an authorized ORZEN Admin
               </p>
-              <p className="text-xs text-[#5C5C5C] leading-relaxed">
-                {language === 'bn'
-                  ? `${user?.email}-এর Gmail ইনবক্সে পাঠানো ভেরিফিকেশন লিংকে ক্লিক করে নিচের বাটনে চাপ দিন:`
-                  : `Click the verification link sent to ${user?.email}, then tap Continue below:`}
+              <p className="text-[11px] text-[#4B635E]">
+                Customer accounts cannot access protected admin pages. Sign out and log in with {PRIMARY_ADMIN_EMAIL} or an authorized admin account.
               </p>
-              <div className="flex flex-col gap-2">
-                <button
-                  type="button"
-                  disabled={authBusy}
-                  onClick={async () => {
-                    if (!user) return;
-                    setAuthBusy(true);
-                    try {
-                      await user.reload();
-                      await user.getIdToken(true);
-                      window.location.reload();
-                    } finally {
-                      setAuthBusy(false);
-                    }
-                  }}
-                  className="w-full py-3 bg-[#0B0B0B] text-white text-xs tracking-[0.18em] uppercase font-semibold"
-                >
-                  {language === 'bn' ? 'ভেরিফাই সম্পন্ন — ড্যাশবোর্ড খুলুন' : 'I Verified — Refresh'}
-                </button>
-                <button
-                  type="button"
-                  disabled={authBusy}
-                  onClick={async () => {
-                    if (!user) return;
-                    setAuthBusy(true);
-                    try {
-                      await sendEmailVerification(user);
-                      setAuthNotice('Verification link re-sent to your Gmail.');
-                    } catch (err) {
-                      setAuthError(err instanceof Error ? err.message : 'Unable to send email.');
-                    } finally {
-                      setAuthBusy(false);
-                    }
-                  }}
-                  className="w-full py-2.5 border border-[#0B0B0B] bg-white text-xs tracking-[0.16em] uppercase"
-                >
-                  Resend Verification Email
-                </button>
-                <button
-                  type="button"
-                  onClick={() => signOut(auth)}
-                  className="w-full py-2 text-xs text-[#5C5C5C] underline"
-                >
-                  Sign Out
-                </button>
-              </div>
-            </div>
-          ) : (
-            <>
-              <p className="text-xs text-[#5C5C5C] leading-relaxed text-center">
-                {language === 'bn'
-                  ? `অ্যাডমিন অ্যাকাউন্ট (${PRIMARY_ADMIN_EMAIL}) দিয়ে Google অথবা ইমেইল-পাসওয়ার্ড ব্যবহার করে প্রবেশ করুন।`
-                  : `Sign in with your verified administrator account (${PRIMARY_ADMIN_EMAIL}) via Google or Email & Password.`}
-              </p>
-
               <button
                 type="button"
-                disabled={authBusy}
-                onClick={handleGoogleAdminLogin}
-                className="w-full py-3.5 bg-[#0B0B0B] text-white text-xs tracking-[0.2em] uppercase font-semibold hover:bg-[#1F1F1F] disabled:opacity-50"
+                onClick={handleAdminSignOut}
+                className="px-4 py-2 rounded-xl bg-[#0C231F] text-white text-[11px] tracking-[0.12em] uppercase"
               >
-                {authBusy ? 'Please wait...' : 'Sign In as Admin with Google'}
+                Sign Out Current Account
               </button>
-
-              <div className="flex items-center gap-3 text-[11px] text-[#767676]">
-                <div className="h-px flex-1 bg-[#E5E5E5]" />
-                <span>OR USE EMAIL & PASSWORD</span>
-                <div className="h-px flex-1 bg-[#E5E5E5]" />
-              </div>
-
-              <form onSubmit={handleEmailAdminSubmit} className="space-y-3 text-left">
-                <div>
-                  <label className="block text-xs font-medium mb-1">Admin Email</label>
-                  <input
-                    type="email"
-                    required
-                    value={adminEmail}
-                    onChange={(e) => setAdminEmail(e.target.value)}
-                    className="w-full px-3 py-2.5 border border-[#E5E5E5] text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium mb-1">Password</label>
-                  <input
-                    type="password"
-                    required
-                    minLength={6}
-                    value={adminPassword}
-                    onChange={(e) => setAdminPassword(e.target.value)}
-                    placeholder="Enter at least 6 characters"
-                    className="w-full px-3 py-2.5 border border-[#E5E5E5] text-sm"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  disabled={authBusy}
-                  className="w-full py-3 border border-[#0B0B0B] bg-white text-[#0B0B0B] text-xs tracking-[0.18em] uppercase font-semibold hover:bg-[#0B0B0B] hover:text-white transition-colors disabled:opacity-50"
-                >
-                  {emailMode === 'login' ? 'Sign In with Email' : 'Create Admin Password'}
-                </button>
-              </form>
-
-              <div className="flex items-center justify-between text-[11px] text-[#5C5C5C]">
-                <button
-                  type="button"
-                  onClick={() => setEmailMode(emailMode === 'login' ? 'setup' : 'login')}
-                  className="underline hover:text-[#0B0B0B]"
-                >
-                  {emailMode === 'login' ? 'First time? Set Password' : 'Already set? Sign In'}
-                </button>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    if (!adminEmail.trim()) return;
-                    setAuthError(null);
-                    try {
-                      await sendPasswordResetEmail(auth, adminEmail.trim());
-                      setAuthNotice(`Password reset email sent to ${adminEmail.trim()}.`);
-                    } catch (err) {
-                      setAuthError(err instanceof Error ? err.message : 'Unable to send reset email.');
-                    }
-                  }}
-                  className="underline hover:text-[#0B0B0B]"
-                >
-                  Reset Password
-                </button>
-              </div>
-            </>
+            </div>
           )}
 
+          <p className="text-xs text-[#4B635E] leading-relaxed text-center">
+            {language === 'bn'
+              ? `অনুমোদিত অ্যাডমিন অ্যাকাউন্ট (${PRIMARY_ADMIN_EMAIL}) দিয়ে লগইন করুন। একবার লগইন করলে রিফ্রেশ করলেও সেশন থাকবে।`
+              : `Sign in with your authorized ORZEN Admin Google account (${PRIMARY_ADMIN_EMAIL}) to manage products, orders, and store settings on this domain.`}
+          </p>
+
+          <button
+            type="button"
+            disabled={authBusy}
+            onClick={handleGoogleAdminLogin}
+            className="w-full py-3.5 rounded-2xl bg-[#0C231F] text-white text-xs tracking-[0.16em] uppercase font-semibold hover:bg-[#143731] transition-colors disabled:opacity-50"
+          >
+            {authBusy ? 'Please wait...' : 'Sign In as Admin with Google'}
+          </button>
+
           {authError && (
-            <div className="border border-[#0B0B0B] bg-[#F6F6F4] p-3 text-xs text-[#0B0B0B] text-left">
+            <div className="border border-[#0C231F]/30 bg-[#EFF3F2] rounded-2xl p-3.5 text-xs text-[#0C231F] text-left">
               {authError}
             </div>
           )}
           {authNotice && (
-            <div className="border border-[#E5E5E5] bg-[#F6F6F4] p-3 text-xs text-[#0B0B0B] text-left">
+            <div className="border border-[#DCE6E3] bg-[#EFF3F2] rounded-2xl p-3.5 text-xs text-[#0C231F] text-left">
               {authNotice}
             </div>
           )}
 
+          <PWAInstallButton language={language} variant="banner" />
+
           <button
             type="button"
             onClick={onExitAdmin}
-            className="w-full py-3 border border-[#E5E5E5] text-xs tracking-[0.18em] uppercase hover:border-[#0B0B0B]"
+            className="w-full py-3 rounded-2xl border border-[#DCE6E3] text-xs tracking-[0.16em] uppercase text-[#4B635E] hover:border-[#0C231F] hover:text-[#0C231F] transition-colors"
           >
             Return to Storefront
           </button>
         </div>
+        <OfflineIndicator language={language} />
       </div>
     );
   }
 
   const currentMeta = SECTIONS.find((s) => s.id === activeSection) || SECTIONS[0];
+  const pendingOrdersCount = orders.filter((o) => o.orderStatus === 'Pending').length;
 
   const SidebarNav = (
-    <div className="flex flex-col h-full bg-[#0B0B0B] text-white">
-      <div className="p-6 border-b border-[#1F1F1F] flex items-center justify-between">
+    <div className="flex flex-col h-full bg-[#0C231F] text-white lg:rounded-3xl overflow-hidden shadow-lg">
+      <div className="p-5 border-b border-white/10 flex items-center justify-between">
         <OrzenLogo variant="light" size="sm" logoUrl={websiteSettings.logoUrl} />
         <button
           type="button"
           onClick={() => setSidebarOpen(false)}
-          className="lg:hidden p-1 text-white"
+          className="lg:hidden p-1.5 rounded-lg text-white hover:bg-white/10"
         >
           <X className="w-5 h-5" />
         </button>
       </div>
 
-      <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-0.5">
+      <nav className="flex-1 overflow-y-auto py-3 px-3 space-y-1">
         {SECTIONS.map((item) => {
           const Icon = item.icon;
           const active = activeSection === item.id;
@@ -429,13 +329,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               key={item.id}
               type="button"
               onClick={() => {
-                setActiveSection(item.id);
+                onSelectSection(item.id);
                 setSidebarOpen(false);
               }}
-              className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-left text-xs transition-colors ${
+              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-xs transition-colors ${
                 active
-                  ? 'bg-white text-[#0B0B0B] font-semibold'
-                  : 'text-[#D4D4D4] hover:bg-[#1F1F1F] hover:text-white'
+                  ? 'bg-white text-[#0C231F] font-semibold shadow-sm'
+                  : 'text-[#C8D9D5] hover:bg-white/10 hover:text-white'
               }`}
             >
               <Icon className="w-4 h-4 shrink-0" />
@@ -447,63 +347,97 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         })}
       </nav>
 
-      <div className="p-4 border-t border-[#1F1F1F]">
+      <div className="p-4 border-t border-white/10 space-y-2">
         <button
           type="button"
           onClick={onExitAdmin}
-          className="w-full py-2.5 border border-white/30 text-xs tracking-[0.18em] uppercase flex items-center justify-center gap-2 hover:bg-white hover:text-[#0B0B0B] transition-colors"
+          className="w-full py-2.5 rounded-xl border border-white/25 text-xs tracking-[0.12em] uppercase flex items-center justify-center gap-2 hover:bg-white hover:text-[#0C231F] transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           Back to Store
+        </button>
+        <button
+          type="button"
+          onClick={handleAdminSignOut}
+          className="w-full py-2 text-[11px] tracking-[0.12em] uppercase text-[#9AB5AE] hover:text-white flex items-center justify-center gap-1.5"
+        >
+          <LogOut className="w-3.5 h-3.5" />
+          Sign Out
         </button>
       </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen bg-[#F6F6F4] text-[#0B0B0B] flex">
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:block w-72 shrink-0 sticky top-0 h-screen">
+    <div className="min-h-screen bg-[#EFF3F2] text-[#0C231F] flex lg:p-4 lg:gap-4">
+      {/* Desktop Floating Emerald Sidebar */}
+      <aside className="hidden lg:block w-68 shrink-0 sticky top-4 h-[calc(100vh-2rem)]">
         {SidebarNav}
       </aside>
 
       {/* Mobile / Tablet Drawer */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="fixed inset-0 bg-black/60" onClick={() => setSidebarOpen(false)} />
+          <div className="fixed inset-0 bg-[#0C231F]/60" onClick={() => setSidebarOpen(false)} />
           <div className="relative w-72 max-w-[85vw] h-full z-10">{SidebarNav}</div>
         </div>
       )}
 
-      {/* Main Content */}
+      {/* Main Workspace */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="bg-white border-b border-[#E5E5E5] px-4 sm:px-8 py-4 flex items-center justify-between gap-4 sticky top-0 z-30">
-          <div className="flex items-center gap-3">
+        <header className="bg-white/95 border-b lg:border border-[#DCE6E3] lg:rounded-2xl px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3 sticky top-0 lg:top-4 z-30">
+          <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 border border-[#E5E5E5]"
+              className="lg:hidden p-2 rounded-xl border border-[#DCE6E3] shrink-0 text-[#0C231F]"
               aria-label="Open admin menu"
             >
               <Menu className="w-4 h-4" />
             </button>
-            <div>
-              <p className="text-[10px] tracking-[0.22em] uppercase text-[#767676]">
-                ORZEN ADMIN SUITE
+            <div className="min-w-0">
+              <p className="text-[10px] tracking-[0.18em] uppercase text-[#5A706B]">
+                ORZEN Workspace
               </p>
-              <h1 className="font-editorial text-xl sm:text-2xl font-medium">
+              <h1 className="font-editorial text-lg sm:text-2xl font-medium text-[#0C231F] truncate">
                 {language === 'bn' ? currentMeta.labelBn : currentMeta.label}
               </h1>
             </div>
           </div>
 
-          <span className="hidden sm:inline text-xs text-[#767676]">{user.email}</span>
+          <div className="flex items-center gap-2 shrink-0">
+            {onToggleLanguage && (
+              <div className="flex items-center border border-[#DCE6E3] rounded-xl overflow-hidden text-[10px] tracking-[0.1em] uppercase">
+                <button
+                  type="button"
+                  onClick={() => onToggleLanguage('en')}
+                  className={`px-2.5 py-1.5 ${
+                    language === 'en' ? 'bg-[#0C231F] text-white font-semibold' : 'text-[#5A706B]'
+                  }`}
+                >
+                  EN
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onToggleLanguage('bn')}
+                  className={`px-2.5 py-1.5 ${
+                    language === 'bn' ? 'bg-[#0C231F] text-white font-semibold' : 'text-[#5A706B]'
+                  }`}
+                >
+                  বাং
+                </button>
+              </div>
+            )}
+            <PWAInstallButton language={language} variant="header" />
+            <span className="hidden md:inline text-xs text-[#5A706B] pl-1">{user.email}</span>
+          </div>
         </header>
 
-        <main className="p-4 sm:p-8 flex-1">
+        <main className="p-4 sm:px-0 sm:py-5 pb-24 lg:pb-6 flex-1">
           {(activeSection === 'overview' || activeSection === 'analytics') && (
             <AdminOverviewAnalytics
               mode={activeSection}
+              language={language}
               orders={orders}
               products={products}
               customers={customers}
@@ -511,7 +445,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               hasFirestoreProducts={hasFirestoreProducts}
               onSeedStarterData={handleSeedStarterData}
               seeding={seeding}
-              onSelectSection={setActiveSection}
+              onSelectSection={onSelectSection}
             />
           )}
 
@@ -556,8 +490,85 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               onRefresh={onRefresh}
             />
           )}
+
+          {activeSection === 'blog' && (
+            <AdminBlogManager
+              language={language}
+              blogPosts={blogPosts}
+              hasFirestorePosts={hasFirestoreBlogPosts}
+              onRefresh={onRefresh}
+            />
+          )}
         </main>
       </div>
+
+      {/* Native-style Mobile App Bottom Tab Bar */}
+      <nav
+        aria-label="Admin mobile quick navigation"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0C231F] text-white border-t border-white/10 grid grid-cols-5 h-16"
+      >
+        <button
+          type="button"
+          onClick={() => onSelectSection('overview')}
+          className={`flex flex-col items-center justify-center gap-1 text-[10px] tracking-[0.04em] ${
+            activeSection === 'overview' ? 'text-white font-semibold' : 'text-[#8EA9A2]'
+          }`}
+        >
+          <LayoutDashboard className="w-4 h-4" />
+          <span>{language === 'bn' ? 'হোম' : 'Home'}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onSelectSection('orders')}
+          className={`relative flex flex-col items-center justify-center gap-1 text-[10px] tracking-[0.04em] ${
+            activeSection === 'orders' ? 'text-white font-semibold' : 'text-[#8EA9A2]'
+          }`}
+        >
+          <div className="relative">
+            <ShoppingBag className="w-4 h-4" />
+            {pendingOrdersCount > 0 && (
+              <span className="absolute -top-1.5 -right-2 min-w-[15px] h-[15px] px-1 bg-[#34D399] text-[#0C231F] rounded-full text-[9px] font-bold flex items-center justify-center tabular-nums">
+                {pendingOrdersCount}
+              </span>
+            )}
+          </div>
+          <span>{language === 'bn' ? 'অর্ডার' : 'Orders'}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onSelectSection('products')}
+          className={`flex flex-col items-center justify-center gap-1 text-[10px] tracking-[0.04em] ${
+            activeSection === 'products' ? 'text-white font-semibold' : 'text-[#8EA9A2]'
+          }`}
+        >
+          <Package className="w-4 h-4" />
+          <span>{language === 'bn' ? 'পণ্য' : 'Products'}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onSelectSection('whatsapp-orders')}
+          className={`flex flex-col items-center justify-center gap-1 text-[10px] tracking-[0.04em] ${
+            activeSection === 'whatsapp-orders' ? 'text-white font-semibold' : 'text-[#8EA9A2]'
+          }`}
+        >
+          <MessageCircle className="w-4 h-4" />
+          <span>{language === 'bn' ? 'হোয়াটসঅ্যাপ' : 'WhatsApp'}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setSidebarOpen(true)}
+          className="flex flex-col items-center justify-center gap-1 text-[10px] tracking-[0.04em] text-[#8EA9A2] hover:text-white"
+        >
+          <Menu className="w-4 h-4" />
+          <span>{language === 'bn' ? 'সব মেনু' : 'Menu'}</span>
+        </button>
+      </nav>
+
+      <OfflineIndicator language={language} />
     </div>
   );
 };

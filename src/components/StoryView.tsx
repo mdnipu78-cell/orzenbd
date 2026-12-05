@@ -57,13 +57,21 @@ export const StoryView: React.FC<StoryViewProps> = ({
             <p className="text-sm text-[#404040] leading-relaxed">{websiteSettings.returnPolicy}</p>
           </div>
         </div>
-        <div className="mt-10 text-center">
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
           <button
             type="button"
             onClick={() => onNavigate('shop')}
             className="inline-flex items-center gap-2 px-7 py-3.5 bg-[#0B0B0B] text-white text-xs tracking-[0.2em] uppercase font-semibold hover:bg-[#1F1F1F]"
           >
             {language === 'bn' ? 'কালেকশন দেখুন' : 'Explore Collection'}
+            <ArrowRight className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('journal')}
+            className="inline-flex items-center gap-2 px-7 py-3.5 border border-[#0B0B0B] text-[#0B0B0B] text-xs tracking-[0.2em] uppercase font-semibold hover:bg-[#0B0B0B] hover:text-white transition-colors"
+          >
+            {language === 'bn' ? 'জার্নাল ও ভিডিও দেখুন' : 'Watch Journal & Films'}
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>

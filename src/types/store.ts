@@ -277,6 +277,7 @@ export type AppView =
   | 'wishlist'
   | 'account'
   | 'philosophy'
+  | 'journal'
   | 'admin';
 
 export type AdminSection =
@@ -294,7 +295,36 @@ export type AdminSection =
   | 'reviews'
   | 'banners'
   | 'website'
+  | 'blog'
   | 'security';
+
+export type BlogCategory =
+  | 'Lookbook Film'
+  | 'Style Guide'
+  | 'Fabric & Craft'
+  | 'Campaign';
+
+export type BlogPostStatus = 'published' | 'draft';
+
+export interface BlogPost {
+  id: string;
+  title: string;
+  titleBn?: string;
+  slug: string;
+  excerpt: string;
+  excerptBn?: string;
+  content: string;
+  contentBn?: string;
+  category: BlogCategory;
+  coverImageUrl?: string;
+  videoUrl?: string;
+  status: BlogPostStatus;
+  featured?: boolean;
+  authorName: string;
+  publishedAt?: string;
+  createdAt: string;
+  updatedAt?: string;
+}
 
 export interface LookbookPiece {
   id: string;

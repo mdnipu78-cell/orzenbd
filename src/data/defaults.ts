@@ -1,4 +1,5 @@
 import {
+  BlogPost,
   Category,
   Coupon,
   LookbookOutfit,
@@ -542,4 +543,68 @@ export const STARTER_COUPONS_SEED: Omit<Coupon, 'id'>[] = [
     description: '10% off orders over ৳2,000',
   },
 ];
+
+export const STARTER_BLOG_SEED: Omit<BlogPost, 'id'>[] = [
+  {
+    title: 'Architectural Restraint: Inside the Dhaka Autumn Lookbook',
+    titleBn: 'আর্কিটেকচারাল মিনিমালিজম: ঢাকা অটাম লুকবুক শুট',
+    slug: 'architectural-restraint-dhaka-autumn-lookbook',
+    excerpt:
+      'A closer look at proportion, structured shoulders, and how obsidian knitwear anchors the season.',
+    excerptBn:
+      'সঠিক ফিট, স্ট্রাকচার্ড শোল্ডার এবং অবসিডিয়ান ব্ল্যাক নিটওয়্যারের সমন্বয়ে এই মৌসুমের লুকবুক গল্প।',
+    content:
+      'Every ORZEN garment begins with silhouette discipline before color ever enters the atelier. For this collection, our pattern makers in Banani worked with heavyweight 120/2 double-twisted poplin, brushed wool suede, and mercerized fine-gauge cotton knitwear.\n\nPair an Obsidian Long-Sleeve Knit Polo with pleated wide-leg trousers for clean vertical balance from boardroom hours to evening dining.',
+    contentBn:
+      'ORZEN-এর প্রতিটি পোশাকের যাত্রা শুরু হয় নিখুঁত প্যাটার্ন ও কাটিংয়ের শৃঙ্খলা দিয়ে। এই কালেকশনে বনানীর স্টুডিওতে ব্যবহার করা হয়েছে ১২০/২ ডাবল-টুইস্টেড পপলিন, ব্রাশড উল সুয়েড এবং ফাইন-গেজ মার্সেরাইজড কটন নিট।\n\nঅফিস কিংবা সন্ধ্যার আয়োজনে পরিপাটি ও অভিজাত উপস্থিতির জন্য অবসিডিয়ান নিট পোলোর সাথে প্লিটেড ওয়াইড-লেগ ট্রাউজার দারুণ মানানসই।',
+    category: 'Campaign',
+    coverImageUrl: IMG_JACKET,
+    status: 'published',
+    featured: true,
+    authorName: 'ORZEN Editorial Studio',
+    publishedAt: '2026-03-10T10:00:00.000Z',
+    createdAt: '2026-03-10T10:00:00.000Z',
+  },
+  {
+    title: 'Egyptian 120/2 Poplin vs. Slub Cotton: Choosing Your Fabric',
+    titleBn: 'ইজিপশিয়ান ১২০/২ পপলিন বনাম স্লাব কটন: সঠিক কাপড় চেনার উপায়',
+    slug: 'egyptian-poplin-vs-slub-cotton-guide',
+    excerpt:
+      'Understanding breathable weave density for Bangladesh humidity without sacrificing crisp collar structure.',
+    excerptBn:
+      'বাংলাদেশের আবহাওয়ায় সারাদিন আরামদায়ক অথচ পরিপাটি থাকতে কোন কাপড় কখন বেছে নেবেন।',
+    content:
+      'Selecting formal shirting and heritage Panjabi fabric in South Asia requires balancing airflow with crisp structure. Double-twisted 120/2 poplin gives a smooth, luminous finish that stays sharp beneath blazers.\n\nMeanwhile, slub-weave textured cotton allows organic micro-ventilation ideal for warm afternoons and festive occasions.',
+    contentBn:
+      'আমাদের আবহাওয়ায় আরাম ও আভিজাত্য—দুইটিই ধরে রাখতে কাপড়ের বুনন বোঝা জরুরি। ডাবল-টুইস্টেড ১২০/২ পপলিন শার্টকে রাখে মসৃণ ও ভাঁজহীন।\n\nঅন্যদিকে স্লাব-কটন টেক্সচার্ড পাঞ্জাবি উৎসব ও নিত্যদিনের ব্যবহারে দেয় স্বাভাবিক বাতাস চলাচল ও স্বস্তি।',
+    category: 'Fabric & Craft',
+    coverImageUrl: IMG_SHIRT,
+    status: 'published',
+    featured: false,
+    authorName: 'ORZEN Atelier',
+    publishedAt: '2026-03-04T10:00:00.000Z',
+    createdAt: '2026-03-04T10:00:00.000Z',
+  },
+  {
+    title: 'Three Ways to Style the Cocoa Loop-Placket Panjabi',
+    titleBn: 'কোকোয়া লুপ-প্ল্যাকেট পাঞ্জাবি স্টাইল করার ৩টি আধুনিক ধাপ',
+    slug: 'three-ways-to-style-cocoa-panjabi',
+    excerpt:
+      'From minimalist ivory pajama tailoring to tonal leather Oxford pairings for evening gatherings.',
+    excerptBn:
+      'আইভরি পায়জামা থেকে শুরু করে ফরমাল ডার্বি বা চেলসি বুটের সাথে পাঞ্জাবি পরার আধুনিক স্টাইল গাইড।',
+    content:
+      'Modern festive dressing moves away from heavy surface embroidery toward tactile weave depth and hardware restraint.\n\n1. Daytime Heritage: Match with slim ivory cotton pajama and minimal leather sandals.\n2. Evening Monochrome: Layer beneath a cropped charcoal wool jacket.\n3. Contemporary Formal: Pair with tailored dark trousers and polished black Derbies.',
+    contentBn:
+      'আধুনিক মেন্সওয়্যারে অতিরিক্ত কারুকাজের বদলে কাপড়ের টেক্সচার ও নিখুঁত কাটিংই আসল আভিজাত্য।\n\n১. দিনের আয়োজন: আইভরি স্লিম পায়জামা ও চামড়ার স্যান্ডেলের সাথে।\n২. সন্ধ্যার স্টাইল: চারকোল ক্রপড জ্যাকেটের নিচে লেয়ারিং।\n৩. কনটেম্পোরারি ফরমাল: ডার্ক টেইলার্ড প্যান্ট ও ব্ল্যাক অক্সফোর্ড জুতার সাথে।',
+    category: 'Style Guide',
+    coverImageUrl: IMG_PANJABI,
+    status: 'published',
+    featured: false,
+    authorName: 'ORZEN Styling Desk',
+    publishedAt: '2026-02-25T10:00:00.000Z',
+    createdAt: '2026-02-25T10:00:00.000Z',
+  },
+];
+
 

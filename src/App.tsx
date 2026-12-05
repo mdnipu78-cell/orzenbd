@@ -9,17 +9,20 @@ import {
   setDoc,
   where,
 } from 'firebase/firestore';
-import { auth, db, getRedirectResult, PRIMARY_ADMIN_EMAIL } from './lib/firebase';
+import { auth, db, PRIMARY_ADMIN_EMAIL } from './lib/firebase';
 import {
   DEFAULT_CATEGORIES,
   DEFAULT_SHIPPING_SETTINGS,
   DEFAULT_WEBSITE_SETTINGS,
+  STARTER_BLOG_SEED,
   STARTER_CATALOG_SEED,
   STARTER_COUPONS_SEED,
 } from './data/defaults';
 import {
+  AdminSection,
   AdminUserRecord,
   AppView,
+  BlogPost,
   CartItem,
   Category,
   Coupon,
@@ -55,6 +58,9 @@ const AccountView = lazy(() =>
   import('./components/AccountView').then((m) => ({ default: m.AccountView }))
 );
 const StoryView = lazy(() => import('./components/StoryView').then((m) => ({ default: m.StoryView })));
+const JournalView = lazy(() =>
+  import('./components/JournalView').then((m) => ({ default: m.JournalView }))
+);
 const AdminDashboard = lazy(() =>
   import('./components/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
 );
@@ -63,10 +69,55 @@ const STORAGE_CART_KEY = 'orzen_cart_v2';
 const STORAGE_WISHLIST_KEY = 'orzen_wishlist_v2';
 const STORAGE_RECENT_KEY = 'orzen_recent_v2';
 
+type AdminRouteTarget = 'login' | AdminSection;
+
+const PATH_TO_ADMIN_TARGET: Record<string, AdminRouteTarget> = {
+  '/admin': 'overview',
+  '/admin/login': 'login',
+  '/admin/dashboard': 'overview',
+  '/admin/reports': 'analytics',
+  '/admin/analytics': 'analytics',
+  '/admin/products': 'products',
+  '/admin/categories': 'categories',
+  '/admin/orders': 'orders',
+  '/admin/whatsapp-orders': 'whatsapp-orders',
+  '/admin/customers': 'customers',
+  '/admin/inventory': 'inventory',
+  '/admin/coupons': 'coupons',
+  '/admin/payments': 'payments',
+  '/admin/shipping': 'shipping',
+  '/admin/reviews': 'reviews',
+  '/admin/banners': 'banners',
+  '/admin/settings': 'website',
+  '/admin/website': 'website',
+  '/admin/blog': 'blog',
+  '/admin/security': 'security',
+};
+
+const ADMIN_SECTION_TO_PATH: Record<AdminSection, string> = {
+  overview: '/admin/dashboard',
+  analytics: '/admin/reports',
+  products: '/admin/products',
+  categories: '/admin/categories',
+  orders: '/admin/orders',
+  'whatsapp-orders': '/admin/whatsapp-orders',
+  customers: '/admin/customers',
+  inventory: '/admin/inventory',
+  coupons: '/admin/coupons',
+  payments: '/admin/payments',
+  shipping: '/admin/shipping',
+  reviews: '/admin/reviews',
+  banners: '/admin/banners',
+  website: '/admin/settings',
+  blog: '/admin/blog',
+  security: '/admin/security',
+};
+
 function resolveRouteFromLocation(): {
   view: AppView;
   category?: string;
   productSlug?: string;
+  adminTarget?: AdminRouteTarget;
 } {
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
   const params = new URLSearchParams(window.location.search);
@@ -81,7 +132,10 @@ function resolveRouteFromLocation(): {
   if (path === '/wishlist') return { view: 'wishlist' };
   if (path === '/account') return { view: 'account' };
   if (path === '/philosophy') return { view: 'philosophy' };
-  if (path === '/admin') return { view: 'admin' };
+  if (path === '/journal') return { view: 'journal' };
+  if (path === '/admin' || path.startsWith('/admin/')) {
+    return { view: 'admin', adminTarget: PATH_TO_ADMIN_TARGET[path] || 'overview' };
+  }
   return { view: 'home' };
 }
 
@@ -90,12 +144,16 @@ export default function App() {
 
   const [language, setLanguage] = useState<Language>('en');
   const [currentView, setCurrentView] = useState<AppView>(initialRoute.view);
+  const [adminTarget, setAdminTarget] = useState<AdminRouteTarget>(
+    initialRoute.adminTarget || 'overview'
+  );
   const [selectedCategory, setSelectedCategory] = useState<string>(initialRoute.category || 'All');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeProductSlug, setActiveProductSlug] = useState<string | undefined>(
     initialRoute.productSlug
   );
 
+  const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState<FirebaseUser | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [customerProfile, setCustomerProfile] = useState<CustomerProfile | null>(null);
@@ -105,6 +163,13 @@ export default function App() {
     STARTER_CATALOG_SEED.map((p, idx) => ({
       id: `preview-${idx + 1}`,
       ...p,
+    }))
+  );
+  const [hasFirestoreBlogPosts, setHasFirestoreBlogPosts] = useState(false);
+  const [blogPosts, setBlogPosts] = useState<BlogPost[]>(() =>
+    STARTER_BLOG_SEED.map((b, idx) => ({
+      id: `starter-blog-${idx + 1}`,
+      ...b,
     }))
   );
   const [categories, setCategories] = useState<Category[]>(DEFAULT_CATEGORIES);
@@ -165,7 +230,12 @@ export default function App() {
   };
 
   const navigate = useCallback(
-    (view: AppView, category?: string, productSlug?: string) => {
+    (
+      view: AppView,
+      category?: string,
+      productSlug?: string,
+      nextAdminTarget?: AdminRouteTarget
+    ) => {
       setCurrentView(view);
       if (category !== undefined) {
         setSelectedCategory(category);
@@ -174,7 +244,11 @@ export default function App() {
         setActiveProductSlug(productSlug);
       }
       let nextUrl = '/';
-      if (view === 'shop') {
+      if (view === 'admin') {
+        const target = nextAdminTarget || 'overview';
+        setAdminTarget(target);
+        nextUrl = target === 'login' ? '/admin/login' : ADMIN_SECTION_TO_PATH[target];
+      } else if (view === 'shop') {
         nextUrl =
           category && category !== 'All'
             ? `/shop?category=${encodeURIComponent(category)}`
@@ -184,7 +258,9 @@ export default function App() {
       } else if (view !== 'home') {
         nextUrl = `/${view}`;
       }
-      window.history.pushState({}, '', nextUrl);
+      if (window.location.pathname + window.location.search !== nextUrl) {
+        window.history.pushState({}, '', nextUrl);
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
     []
@@ -194,6 +270,7 @@ export default function App() {
     const onPop = () => {
       const resolved = resolveRouteFromLocation();
       setCurrentView(resolved.view);
+      if (resolved.adminTarget) setAdminTarget(resolved.adminTarget);
       if (resolved.category) setSelectedCategory(resolved.category);
       if (resolved.productSlug) setActiveProductSlug(resolved.productSlug);
     };
@@ -201,15 +278,28 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
+  // Strict single-domain admin route guard & automatic redirects
+  useEffect(() => {
+    if (!authReady || currentView !== 'admin') return;
+    if ((!user || !isAdmin) && adminTarget !== 'login') {
+      setAdminTarget('login');
+      window.history.replaceState({}, '', '/admin/login');
+    } else if (user && isAdmin && adminTarget === 'login') {
+      setAdminTarget('overview');
+      window.history.replaceState({}, '', '/admin/dashboard');
+    }
+  }, [authReady, currentView, user, isAdmin, adminTarget]);
+
   const loadPublicStoreData = useCallback(async () => {
     try {
-      const [prodSnap, catSnap, coupSnap, shipSnap, siteSnap, revSnap] = await Promise.all([
+      const [prodSnap, catSnap, coupSnap, shipSnap, siteSnap, revSnap, blogSnap] = await Promise.all([
         getDocs(collection(db, 'products')),
         getDocs(collection(db, 'categories')),
         getDocs(collection(db, 'coupons')),
         getDoc(doc(db, 'shippingSettings', 'main')),
         getDoc(doc(db, 'websiteSettings', 'main')),
         getDocs(query(collection(db, 'reviews'), where('status', '==', 'approved'))),
+        getDocs(query(collection(db, 'blogPosts'), where('status', '==', 'published'))).catch(() => null),
       ]);
 
       if (prodSnap.empty) {
@@ -252,6 +342,25 @@ export default function App() {
       setReviews(
         revSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<ProductReview, 'id'>) }))
       );
+
+      if (blogSnap && !blogSnap.empty) {
+        setHasFirestoreBlogPosts(true);
+        setBlogPosts(
+          blogSnap.docs
+            .map((d) => ({ id: d.id, ...(d.data() as Omit<BlogPost, 'id'>) }))
+            .sort((a, b) =>
+              (b.publishedAt || b.createdAt || '').localeCompare(a.publishedAt || a.createdAt || '')
+            )
+        );
+      } else {
+        setHasFirestoreBlogPosts(false);
+        setBlogPosts(
+          STARTER_BLOG_SEED.map((b, idx) => ({
+            id: `starter-blog-${idx + 1}`,
+            ...b,
+          }))
+        );
+      }
     } catch (err) {
       console.error('Public data fetch error:', err);
     }
@@ -259,12 +368,13 @@ export default function App() {
 
   const loadAdminData = useCallback(async () => {
     try {
-      const [ordSnap, custSnap, revSnap, paySnap, admSnap] = await Promise.all([
+      const [ordSnap, custSnap, revSnap, paySnap, admSnap, blogSnap] = await Promise.all([
         getDocs(collection(db, 'orders')),
         getDocs(collection(db, 'customers')),
         getDocs(collection(db, 'reviews')),
         getDocs(collection(db, 'paymentRecords')),
         getDocs(collection(db, 'admins')),
+        getDocs(collection(db, 'blogPosts')).catch(() => null),
       ]);
 
       setOrders(
@@ -286,15 +396,21 @@ export default function App() {
       setAdminRecords(
         admSnap.docs.map((d) => ({ uid: d.id, ...(d.data() as Omit<AdminUserRecord, 'uid'>) }))
       );
+
+      if (blogSnap && !blogSnap.empty) {
+        setHasFirestoreBlogPosts(true);
+        setBlogPosts(
+          blogSnap.docs
+            .map((d) => ({ id: d.id, ...(d.data() as Omit<BlogPost, 'id'>) }))
+            .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''))
+        );
+      }
     } catch (err) {
       console.error('Admin data fetch error:', err);
     }
   }, []);
 
   useEffect(() => {
-    getRedirectResult(auth).catch((err) => {
-      console.warn('Redirect sign-in note:', err?.code || err);
-    });
     loadPublicStoreData();
   }, [loadPublicStoreData]);
 
@@ -304,10 +420,17 @@ export default function App() {
       if (!u) {
         setIsAdmin(false);
         setCustomerProfile(null);
+        setOrders([]);
+        setCustomers([]);
+        setPaymentRecords([]);
+        setAdminRecords([]);
+        setAuthReady(true);
         return;
       }
 
-      const isPrimary = Boolean(u.emailVerified && u.email === PRIMARY_ADMIN_EMAIL);
+      const isPrimary = Boolean(
+        u.emailVerified && u.email?.toLowerCase() === PRIMARY_ADMIN_EMAIL.toLowerCase()
+      );
       let adminFlag = isPrimary;
 
       if (!adminFlag) {
@@ -319,6 +442,13 @@ export default function App() {
         }
       }
       setIsAdmin(adminFlag);
+      if (!adminFlag) {
+        setOrders([]);
+        setCustomers([]);
+        setPaymentRecords([]);
+        setAdminRecords([]);
+      }
+      setAuthReady(true);
 
       try {
         const [profSnap, cartSnap, wishSnap] = await Promise.all([
@@ -498,10 +628,18 @@ export default function App() {
         >
           <AdminDashboard
             language={language}
+            onToggleLanguage={setLanguage}
+            authReady={authReady}
             user={user}
             isAdmin={isAdmin}
+            activeSection={adminTarget === 'login' ? 'overview' : adminTarget}
+            isLoginRoute={adminTarget === 'login'}
+            onSelectSection={(sec) => navigate('admin', undefined, undefined, sec)}
+            onRedirectToLogin={() => navigate('admin', undefined, undefined, 'login')}
             products={products}
             hasFirestoreProducts={hasFirestoreProducts}
+            blogPosts={blogPosts}
+            hasFirestoreBlogPosts={hasFirestoreBlogPosts}
             categories={categories}
             orders={orders}
             customers={customers}
@@ -549,6 +687,7 @@ export default function App() {
                 products={products}
                 categories={categories}
                 reviews={reviews}
+                blogPosts={blogPosts}
                 websiteSettings={websiteSettings}
                 wishlistIds={wishlistIds}
                 onToggleWishlist={handleToggleWishlist}
@@ -644,7 +783,7 @@ export default function App() {
                 isAdmin={isAdmin}
                 customerProfile={customerProfile}
                 onProfileSaved={setCustomerProfile}
-                onOpenAdmin={() => navigate('admin')}
+                onOpenAdmin={() => navigate('admin', undefined, undefined, 'overview')}
                 onTrackOrder={(ordNo, phone) => {
                   setTrackPrefill({ orderNumber: ordNo, phone });
                   navigate('track-order');
@@ -659,13 +798,25 @@ export default function App() {
                 onNavigate={(v) => navigate(v)}
               />
             )}
+
+            {currentView === 'journal' && (
+              <JournalView
+                language={language}
+                posts={blogPosts}
+                onNavigate={(view, cat) => navigate(view, cat)}
+              />
+            )}
             </Suspense>
           </main>
 
           <Footer
             language={language}
             websiteSettings={websiteSettings}
+            isAdmin={isAdmin}
             onNavigate={(view, cat) => navigate(view, cat)}
+            onOpenAdminLogin={() =>
+              navigate('admin', undefined, undefined, isAdmin ? 'overview' : 'login')
+            }
           />
 
           <CartDrawer

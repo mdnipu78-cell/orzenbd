@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Plus, Shield, Trash2, Upload } from 'lucide-react';
 import { addDoc, collection, deleteDoc, doc, setDoc } from 'firebase/firestore';
 import { auth, db, PRIMARY_ADMIN_EMAIL, uploadMediaFile } from '../../lib/firebase';
@@ -32,6 +32,7 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
 }) => {
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // Coupon form
   const [cCode, setCCode] = useState('');
@@ -50,6 +51,18 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
   // Website / Banners / Payment state
   const [siteForm, setSiteForm] = useState<WebsiteSettings>(websiteSettings);
 
+  useEffect(() => {
+    setInsideDhaka(shippingSettings.insideDhakaCharge);
+    setOutsideDhaka(shippingSettings.outsideDhakaCharge);
+    setFreeThreshold(shippingSettings.freeShippingThreshold);
+    setEstInside(shippingSettings.estimatedDaysInside);
+    setEstOutside(shippingSettings.estimatedDaysOutside);
+  }, [shippingSettings]);
+
+  useEffect(() => {
+    setSiteForm(websiteSettings);
+  }, [websiteSettings]);
+
   // New Admin UID
   const [newAdminUid, setNewAdminUid] = useState('');
   const [newAdminEmail, setNewAdminEmail] = useState('');
@@ -57,27 +70,54 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
   const handleCreateCoupon = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!cCode.trim()) return;
-    await addDoc(collection(db, 'coupons'), {
-      code: cCode.trim().toUpperCase(),
-      discountType: cType,
-      value: Number(cVal) || 0,
-      minOrderAmount: Number(cMin) || 0,
-      expiresAt: cExp,
-      isActive: true,
-    });
-    setCCode('');
-    await onRefresh();
+    setErrorMsg(null);
+    setNotice(null);
+    try {
+      await addDoc(collection(db, 'coupons'), {
+        code: cCode.trim().toUpperCase(),
+        discountType: cType,
+        value: Number(cVal) || 0,
+        minOrderAmount: Number(cMin) || 0,
+        expiresAt: cExp,
+        isActive: true,
+      });
+      setCCode('');
+      setNotice('Coupon created.');
+      await onRefresh();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Unable to create coupon.');
+    }
   };
 
   const handleToggleCoupon = async (c: Coupon) => {
-    await setDoc(doc(db, 'coupons', c.id), { ...c, isActive: !c.isActive }, { merge: true });
-    await onRefresh();
+    setErrorMsg(null);
+    setNotice(null);
+    try {
+      await setDoc(doc(db, 'coupons', c.id), { ...c, isActive: !c.isActive }, { merge: true });
+      setNotice(`Coupon ${c.code} ${!c.isActive ? 'activated' : 'paused'}.`);
+      await onRefresh();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Unable to toggle coupon.');
+    }
+  };
+
+  const handleDeleteCoupon = async (couponId: string) => {
+    setErrorMsg(null);
+    setNotice(null);
+    try {
+      await deleteDoc(doc(db, 'coupons', couponId));
+      setNotice('Coupon deleted.');
+      await onRefresh();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Unable to delete coupon.');
+    }
   };
 
   const handleSaveShipping = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     setNotice(null);
+    setErrorMsg(null);
     try {
       await setDoc(doc(db, 'shippingSettings', 'main'), {
         id: 'main',
@@ -90,6 +130,8 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
       });
       setNotice('Shipping settings saved to Firestore.');
       await onRefresh();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Unable to save shipping settings.');
     } finally {
       setSaving(false);
     }
@@ -99,14 +141,17 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
     e.preventDefault();
     setSaving(true);
     setNotice(null);
+    setErrorMsg(null);
     try {
       await setDoc(doc(db, 'websiteSettings', 'main'), {
         ...siteForm,
         id: 'main',
         updatedAt: new Date().toISOString(),
       });
-      setNotice('Website configuration saved.');
+      setNotice('Website configuration saved and live on storefront.');
       await onRefresh();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Unable to save website configuration.');
     } finally {
       setSaving(false);
     }
@@ -119,6 +164,7 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
     setSaving(true);
+    setErrorMsg(null);
     try {
       const url = await uploadMediaFile(file, 'branding');
       if (target === 'hero') {
@@ -138,6 +184,8 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
         setSiteForm({ ...siteForm, logoUrl: url });
       }
       setNotice('Media uploaded to Firebase Storage. Click Save to apply.');
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Media upload failed.');
     } finally {
       setSaving(false);
     }
@@ -146,23 +194,47 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
   const handleAddAdmin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newAdminUid.trim() || !newAdminEmail.trim()) return;
-    await setDoc(doc(db, 'admins', newAdminUid.trim()), {
-      email: newAdminEmail.trim(),
-      role: 'admin',
-      createdAt: new Date().toISOString(),
-    });
-    setNewAdminUid('');
-    setNewAdminEmail('');
-    setNotice('Admin privilege granted.');
-    await onRefresh();
+    setErrorMsg(null);
+    setNotice(null);
+    try {
+      await setDoc(doc(db, 'admins', newAdminUid.trim()), {
+        email: newAdminEmail.trim(),
+        role: 'admin',
+        createdAt: new Date().toISOString(),
+      });
+      setNewAdminUid('');
+      setNewAdminEmail('');
+      setNotice('Admin privilege granted.');
+      await onRefresh();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Unable to authorize admin.');
+    }
+  };
+
+  const handleRevokeAdmin = async (record: AdminUserRecord) => {
+    if (record.email.toLowerCase() === PRIMARY_ADMIN_EMAIL.toLowerCase()) {
+      setErrorMsg('Primary Super Admin cannot be revoked.');
+      return;
+    }
+    setErrorMsg(null);
+    setNotice(null);
+    try {
+      await deleteDoc(doc(db, 'admins', record.uid));
+      setNotice(`Admin access revoked for ${record.email}.`);
+      await onRefresh();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Unable to revoke admin.');
+    }
   };
 
   if (section === 'coupons') {
     return (
       <div className="space-y-6">
+        {notice && <p className="text-xs text-[#0C231F] bg-white border border-[#DCE6E3] rounded-2xl px-4 py-3">{notice}</p>}
+        {errorMsg && <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-2xl px-4 py-3">{errorMsg}</p>}
         <form
           onSubmit={handleCreateCoupon}
-          className="border border-[#E5E5E5] bg-[#F6F6F4] p-6 grid grid-cols-1 sm:grid-cols-5 gap-4 items-end"
+          className="border border-[#DCE6E3] rounded-3xl bg-white p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-6 gap-4 items-end"
         >
           <div>
             <label className="block text-xs font-medium mb-1">Coupon Code</label>
@@ -172,7 +244,7 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
               placeholder="EID15"
               value={cCode}
               onChange={(e) => setCCode(e.target.value)}
-              className="w-full px-3 py-2 bg-white border border-[#E5E5E5] text-sm uppercase"
+              className="w-full px-3 py-2.5 bg-white border border-[#DCE6E3] rounded-xl text-sm uppercase"
             />
           </div>
           <div>
@@ -180,7 +252,7 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
             <select
               value={cType}
               onChange={(e) => setCType(e.target.value as 'percent' | 'fixed')}
-              className="w-full px-3 py-2 bg-white border border-[#E5E5E5] text-sm"
+              className="w-full px-3 py-2.5 bg-white border border-[#DCE6E3] rounded-xl text-sm"
             >
               <option value="percent">Percent (%)</option>
               <option value="fixed">Fixed (৳)</option>
@@ -193,7 +265,7 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
               required
               value={cVal}
               onChange={(e) => setCVal(Number(e.target.value))}
-              className="w-full px-3 py-2 bg-white border border-[#E5E5E5] text-sm"
+              className="w-full px-3 py-2.5 bg-white border border-[#DCE6E3] rounded-xl text-sm"
             />
           </div>
           <div>
@@ -202,24 +274,33 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
               type="number"
               value={cMin}
               onChange={(e) => setCMin(Number(e.target.value))}
-              className="w-full px-3 py-2 bg-white border border-[#E5E5E5] text-sm"
+              className="w-full px-3 py-2.5 bg-white border border-[#DCE6E3] rounded-xl text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium mb-1">Expires On</label>
+            <input
+              type="date"
+              value={cExp}
+              onChange={(e) => setCExp(e.target.value)}
+              className="w-full px-3 py-2.5 bg-white border border-[#DCE6E3] rounded-xl text-sm"
             />
           </div>
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#0B0B0B] text-white text-xs uppercase tracking-[0.16em] font-semibold h-[38px]"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0C231F] text-white text-xs uppercase tracking-[0.16em] font-semibold min-h-[42px]"
           >
             <Plus className="w-4 h-4" />
             Add Coupon
           </button>
         </form>
 
-        <div className="border border-[#E5E5E5] bg-white divide-y divide-[#E5E5E5]">
+        <div className="border border-[#DCE6E3] rounded-2xl bg-white divide-y divide-[#DCE6E3]">
           {coupons.map((c) => (
-            <div key={c.id} className="p-4 flex items-center justify-between text-xs">
+            <div key={c.id} className="p-4 flex items-center justify-between gap-3 text-xs">
               <div>
                 <p className="font-semibold text-sm">{c.code}</p>
-                <p className="text-[#767676]">
+                <p className="text-[#5A706B]">
                   {c.discountType === 'percent' ? `${c.value}% off` : `${formatBDT(c.value)} off`} · Min{' '}
                   {formatBDT(c.minOrderAmount)} · Exp {c.expiresAt || 'None'}
                 </p>
@@ -228,19 +309,17 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
                 <button
                   type="button"
                   onClick={() => handleToggleCoupon(c)}
-                  className={`px-3 py-1.5 border ${
-                    c.isActive ? 'bg-[#0B0B0B] text-white border-[#0B0B0B]' : 'border-[#E5E5E5]'
+                  className={`px-3 py-1.5 rounded-lg border ${
+                    c.isActive ? 'bg-[#0C231F] text-white border-[#0C231F]' : 'border-[#DCE6E3]'
                   }`}
                 >
                   {c.isActive ? 'Active' : 'Paused'}
                 </button>
                 <button
                   type="button"
-                  onClick={async () => {
-                    await deleteDoc(doc(db, 'coupons', c.id));
-                    await onRefresh();
-                  }}
-                  className="p-1.5 border border-[#E5E5E5]"
+                  onClick={() => handleDeleteCoupon(c.id)}
+                  className="p-1.5 rounded-lg border border-[#DCE6E3] text-red-600"
+                  aria-label="Delete coupon"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -305,11 +384,12 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
             />
           </div>
         </div>
-        {notice && <p className="text-xs text-[#0B0B0B]">{notice}</p>}
+        {notice && <p className="text-xs text-[#0C231F] font-medium">{notice}</p>}
+        {errorMsg && <p className="text-xs text-red-700">{errorMsg}</p>}
         <button
           type="submit"
           disabled={saving}
-          className="px-6 py-3 bg-[#0B0B0B] text-white text-xs tracking-[0.2em] uppercase font-semibold"
+          className="px-6 py-3 rounded-xl bg-[#0C231F] text-white text-xs tracking-[0.2em] uppercase font-semibold"
         >
           {saving ? 'Saving...' : 'Save Shipping Rules'}
         </button>
@@ -415,11 +495,12 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
             />
           </div>
 
-          {notice && <p className="text-xs text-[#0B0B0B]">{notice}</p>}
+          {notice && <p className="text-xs text-[#0C231F] font-medium">{notice}</p>}
+          {errorMsg && <p className="text-xs text-red-700">{errorMsg}</p>}
           <button
             type="submit"
             disabled={saving}
-            className="px-6 py-3 bg-[#0B0B0B] text-white text-xs tracking-[0.2em] uppercase font-semibold"
+            className="px-6 py-3 rounded-xl bg-[#0C231F] text-white text-xs tracking-[0.2em] uppercase font-semibold"
           >
             Save Payment Settings
           </button>
@@ -481,7 +562,7 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
                     next[0] = { ...hero, eyebrow: e.target.value };
                     setSiteForm({ ...siteForm, heroBanners: next });
                   }}
-                  className="w-full px-3 py-2 border border-[#E5E5E5] text-sm"
+                  className="w-full px-3 py-2 border border-[#DCE6E3] rounded-xl text-sm"
                 />
               </div>
               <div>
@@ -494,7 +575,7 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
                     next[0] = { ...hero, title: e.target.value };
                     setSiteForm({ ...siteForm, heroBanners: next });
                   }}
-                  className="w-full px-3 py-2 border border-[#E5E5E5] text-sm"
+                  className="w-full px-3 py-2 border border-[#DCE6E3] rounded-xl text-sm"
                 />
               </div>
               <div>
@@ -507,10 +588,23 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
                     next[0] = { ...hero, titleBn: e.target.value };
                     setSiteForm({ ...siteForm, heroBanners: next });
                   }}
-                  className="w-full px-3 py-2 border border-[#E5E5E5] text-sm"
+                  className="w-full px-3 py-2 border border-[#DCE6E3] rounded-xl text-sm"
                 />
               </div>
               <div>
+                <label className="block text-xs font-medium mb-1">Subtitle (EN)</label>
+                <input
+                  type="text"
+                  value={hero.subtitle}
+                  onChange={(e) => {
+                    const next = [...siteForm.heroBanners];
+                    next[0] = { ...hero, subtitle: e.target.value };
+                    setSiteForm({ ...siteForm, heroBanners: next });
+                  }}
+                  className="w-full px-3 py-2 border border-[#DCE6E3] rounded-xl text-sm"
+                />
+              </div>
+              <div className="sm:col-span-2">
                 <label className="block text-xs font-medium mb-1">Hero Image URL / Upload</label>
                 <div className="flex gap-2">
                   <input
@@ -521,9 +615,9 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
                       next[0] = { ...hero, imageUrl: e.target.value };
                       setSiteForm({ ...siteForm, heroBanners: next });
                     }}
-                    className="w-full px-3 py-2 border border-[#E5E5E5] text-xs"
+                    className="w-full px-3 py-2 border border-[#DCE6E3] rounded-xl text-xs"
                   />
-                  <label className="px-3 py-2 border border-[#0B0B0B] text-xs cursor-pointer inline-flex items-center gap-1 shrink-0">
+                  <label className="px-3.5 py-2 border border-[#0C231F] rounded-xl text-xs cursor-pointer inline-flex items-center gap-1 shrink-0">
                     <Upload className="w-3.5 h-3.5" />
                     Upload
                     <input
@@ -549,9 +643,9 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
                       next[0] = { ...hero, videoUrl: e.target.value };
                       setSiteForm({ ...siteForm, heroBanners: next });
                     }}
-                    className="w-full px-3 py-2 border border-[#E5E5E5] text-xs"
+                    className="w-full px-3 py-2 border border-[#DCE6E3] rounded-xl text-xs"
                   />
-                  <label className="px-3 py-2 border border-[#0B0B0B] text-xs cursor-pointer inline-flex items-center gap-1 shrink-0">
+                  <label className="px-3.5 py-2 border border-[#0C231F] rounded-xl text-xs cursor-pointer inline-flex items-center gap-1 shrink-0">
                     <Upload className="w-3.5 h-3.5" />
                     Video
                     <input
@@ -568,12 +662,27 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
         )}
 
         <div className="space-y-4">
-          <h3 className="text-xs tracking-[0.2em] uppercase font-semibold">
-            Special Offers Banner
-          </h3>
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs tracking-[0.2em] uppercase font-semibold">
+              Special Offers Banner
+            </h3>
+            <label className="inline-flex items-center gap-2 text-xs">
+              <input
+                type="checkbox"
+                checked={siteForm.specialOffer.enabled}
+                onChange={(e) =>
+                  setSiteForm({
+                    ...siteForm,
+                    specialOffer: { ...siteForm.specialOffer, enabled: e.target.checked },
+                  })
+                }
+              />
+              Show Banner on Homepage
+            </label>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium mb-1">Offer Title</label>
+              <label className="block text-xs font-medium mb-1">Offer Title (EN)</label>
               <input
                 type="text"
                 value={siteForm.specialOffer.title}
@@ -583,7 +692,7 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
                     specialOffer: { ...siteForm.specialOffer, title: e.target.value },
                   })
                 }
-                className="w-full px-3 py-2 border border-[#E5E5E5] text-sm"
+                className="w-full px-3 py-2 border border-[#DCE6E3] rounded-xl text-sm"
               />
             </div>
             <div>
@@ -597,19 +706,46 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
                     specialOffer: { ...siteForm.specialOffer, couponCode: e.target.value },
                   })
                 }
-                className="w-full px-3 py-2 border border-[#E5E5E5] text-sm uppercase"
+                className="w-full px-3 py-2 border border-[#DCE6E3] rounded-xl text-sm uppercase"
               />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-medium mb-1">Offer Banner Image</label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={siteForm.specialOffer.imageUrl}
+                  onChange={(e) =>
+                    setSiteForm({
+                      ...siteForm,
+                      specialOffer: { ...siteForm.specialOffer, imageUrl: e.target.value },
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-[#DCE6E3] rounded-xl text-xs"
+                />
+                <label className="px-3.5 py-2 border border-[#0C231F] rounded-xl text-xs cursor-pointer inline-flex items-center gap-1 shrink-0">
+                  <Upload className="w-3.5 h-3.5" />
+                  Upload
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => handleBannerUpload(e, 'offer')}
+                    className="hidden"
+                  />
+                </label>
+              </div>
             </div>
           </div>
         </div>
 
-        {notice && <p className="text-xs text-[#0B0B0B]">{notice}</p>}
+        {notice && <p className="text-xs text-[#0C231F] font-medium">{notice}</p>}
+        {errorMsg && <p className="text-xs text-red-700">{errorMsg}</p>}
         <button
           type="submit"
           disabled={saving}
-          className="px-6 py-3 bg-[#0B0B0B] text-white text-xs tracking-[0.2em] uppercase font-semibold"
+          className="px-6 py-3 rounded-xl bg-[#0C231F] text-white text-xs tracking-[0.18em] uppercase font-semibold"
         >
-          Save Banners
+          {saving ? 'Saving...' : 'Save Banners'}
         </button>
       </form>
     );
@@ -699,11 +835,12 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
             className="w-full px-3 py-2 border border-[#E5E5E5] text-sm"
           />
         </div>
-        {notice && <p className="text-xs text-[#0B0B0B]">{notice}</p>}
+        {notice && <p className="text-xs text-[#0C231F] font-medium">{notice}</p>}
+        {errorMsg && <p className="text-xs text-red-700">{errorMsg}</p>}
         <button
           type="submit"
           disabled={saving}
-          className="px-6 py-3 bg-[#0B0B0B] text-white text-xs tracking-[0.2em] uppercase font-semibold"
+          className="px-6 py-3 rounded-xl bg-[#0C231F] text-white text-xs tracking-[0.2em] uppercase font-semibold"
         >
           Save Website Settings
         </button>
@@ -756,25 +893,41 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
             className="px-3 py-2 bg-white border border-[#E5E5E5] text-sm"
           />
         </div>
-        {notice && <p className="text-xs text-[#0B0B0B]">{notice}</p>}
+        {notice && <p className="text-xs text-[#0C231F] font-medium">{notice}</p>}
+        {errorMsg && <p className="text-xs text-red-700">{errorMsg}</p>}
         <button
           type="submit"
-          className="px-5 py-2.5 bg-[#0B0B0B] text-white text-xs tracking-[0.18em] uppercase font-semibold"
+          className="px-5 py-2.5 rounded-xl bg-[#0C231F] text-white text-xs tracking-[0.16em] uppercase font-semibold"
         >
           Grant Admin Role
         </button>
       </form>
 
-      <div className="border border-[#E5E5E5] bg-white divide-y divide-[#E5E5E5]">
-        {adminRecords.map((a) => (
-          <div key={a.uid} className="p-4 flex items-center justify-between text-xs">
-            <div>
-              <p className="font-semibold">{a.email}</p>
-              <p className="text-[#767676]">UID: {a.uid}</p>
+      <div className="border border-[#DCE6E3] rounded-2xl bg-white divide-y divide-[#DCE6E3]">
+        {adminRecords.map((a) => {
+          const isPrimary = a.email.toLowerCase() === PRIMARY_ADMIN_EMAIL.toLowerCase();
+          return (
+            <div key={a.uid} className="p-4 flex items-center justify-between gap-3 text-xs">
+              <div className="min-w-0">
+                <p className="font-semibold truncate">{a.email}</p>
+                <p className="text-[#5A706B] truncate">UID: {a.uid}</p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="uppercase tracking-[0.16em]">{a.role}</span>
+                {!isPrimary && a.uid !== auth.currentUser?.uid && (
+                  <button
+                    type="button"
+                    onClick={() => handleRevokeAdmin(a)}
+                    className="p-1.5 rounded-lg border border-[#DCE6E3] text-red-600 hover:bg-red-50"
+                    aria-label="Revoke admin access"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
             </div>
-            <span className="uppercase tracking-[0.16em]">{a.role}</span>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

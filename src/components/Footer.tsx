@@ -8,13 +8,17 @@ import { OrzenLogo } from './OrzenLogo';
 interface FooterProps {
   language: Language;
   websiteSettings: WebsiteSettings;
+  isAdmin?: boolean;
   onNavigate: (view: AppView, category?: string) => void;
+  onOpenAdminLogin: () => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
   language,
   websiteSettings,
+  isAdmin = false,
   onNavigate,
+  onOpenAdminLogin,
 }) => {
   const [email, setEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -111,6 +115,15 @@ export const Footer: React.FC<FooterProps> = ({
               <li>
                 <button
                   type="button"
+                  onClick={() => onNavigate('journal')}
+                  className="hover:text-white hover:underline underline-offset-4"
+                >
+                  {t(language, 'journal')}
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
                   onClick={() => onNavigate('philosophy')}
                   className="hover:text-white hover:underline underline-offset-4"
                 >
@@ -135,6 +148,21 @@ export const Footer: React.FC<FooterProps> = ({
                 >
                   WhatsApp Concierge
                 </a>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={onOpenAdminLogin}
+                  className="hover:text-white hover:underline underline-offset-4 text-[#D4D4D4]"
+                >
+                  {isAdmin
+                    ? language === 'bn'
+                      ? 'অ্যাডমিন ড্যাশবোর্ড'
+                      : 'Admin Dashboard'
+                    : language === 'bn'
+                    ? 'অ্যাডমিন লগইন'
+                    : 'Admin Login'}
+                </button>
               </li>
             </ul>
           </div>
@@ -174,9 +202,18 @@ export const Footer: React.FC<FooterProps> = ({
           <p>
             © {new Date().getFullYear()} {websiteSettings.brandName} — {websiteSettings.tagline}. All rights reserved.
           </p>
-          <p className="tracking-[0.16em] uppercase text-[11px] text-[#A3A3A3]">
-            Nationwide Delivery · Bangladesh
-          </p>
+          <div className="flex items-center gap-5">
+            <p className="tracking-[0.16em] uppercase text-[11px] text-[#A3A3A3]">
+              Nationwide Delivery · Bangladesh
+            </p>
+            <button
+              type="button"
+              onClick={onOpenAdminLogin}
+              className="text-[11px] tracking-[0.16em] uppercase text-[#A3A3A3] hover:text-white underline-offset-4 hover:underline transition-colors"
+            >
+              {isAdmin ? 'Admin Dashboard' : 'Admin Login'}
+            </button>
+          </div>
         </div>
       </div>
     </footer>

@@ -242,6 +242,30 @@
         "createdAt": { "type": "string" }
       },
       "required": ["email"]
+    },
+    "BlogPost": {
+      "title": "BlogPost",
+      "description": "Editorial lookbook film, video story, and style journal post.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "titleBn": { "type": "string" },
+        "slug": { "type": "string" },
+        "excerpt": { "type": "string" },
+        "excerptBn": { "type": "string" },
+        "content": { "type": "string" },
+        "contentBn": { "type": "string" },
+        "category": { "type": "string", "enum": ["Lookbook Film", "Style Guide", "Fabric & Craft", "Campaign"] },
+        "coverImageUrl": { "type": "string" },
+        "videoUrl": { "type": "string" },
+        "status": { "type": "string", "enum": ["published", "draft"] },
+        "featured": { "type": "boolean" },
+        "authorName": { "type": "string" },
+        "publishedAt": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["title", "slug", "excerpt", "content", "category", "status", "authorName", "createdAt"]
     }
   },
   "firestore": {
@@ -258,6 +282,7 @@
     "/shippingSettings/{settingId}": { "schema": "ShippingSettings", "description": "Delivery pricing configuration" },
     "/websiteSettings/{settingId}": { "schema": "WebsiteSettings", "description": "Storefront configuration and banners" },
     "/paymentRecords/{recordId}": { "schema": "PaymentRecord", "description": "Payment verification records" },
-    "/newsletter/{subscriberId}": { "schema": "Newsletter", "description": "Newsletter subscribers" }
+    "/newsletter/{subscriberId}": { "schema": "Newsletter", "description": "Newsletter subscribers" },
+    "/blogPosts/{postId}": { "schema": "BlogPost", "description": "Editorial journal and video blog posts" }
   }
 }

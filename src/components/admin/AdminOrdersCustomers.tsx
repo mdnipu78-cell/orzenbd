@@ -184,6 +184,7 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
   };
 
   const handlePaymentStatusUpdate = async (order: Order, nextPayStatus: PaymentStatus) => {
+    setTxError(null);
     setUpdatingId(order.id);
     try {
       const now = new Date().toISOString();
@@ -198,79 +199,124 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
         });
       }
       await onRefresh();
+    } catch (err) {
+      setTxError(err instanceof Error ? err.message : 'Payment status update failed.');
     } finally {
       setUpdatingId(null);
     }
   };
 
   const handleReviewStatus = async (review: ProductReview, status: 'approved' | 'hidden') => {
-    await updateDoc(doc(db, 'reviews', review.id), { status });
-    const prod = products.find((p) => p.id === review.productId);
-    if (prod) {
-      const approvedForProd = reviews.filter(
-        (r) =>
-          r.productId === prod.id &&
-          (r.id === review.id ? status === 'approved' : r.status === 'approved')
-      );
-      const avg =
-        approvedForProd.length > 0
-          ? approvedForProd.reduce((s, r) => s + r.rating, 0) / approvedForProd.length
-          : prod.rating;
-      await updateDoc(doc(db, 'products', prod.id), {
-        rating: Number(avg.toFixed(1)),
-        reviewCount: approvedForProd.length,
-      });
+    setTxError(null);
+    try {
+      await updateDoc(doc(db, 'reviews', review.id), { status });
+      const prod = products.find((p) => p.id === review.productId);
+      if (prod) {
+        const approvedForProd = reviews.filter(
+          (r) =>
+            r.productId === prod.id &&
+            (r.id === review.id ? status === 'approved' : r.status === 'approved')
+        );
+        const avg =
+          approvedForProd.length > 0
+            ? approvedForProd.reduce((s, r) => s + r.rating, 0) / approvedForProd.length
+            : prod.rating;
+        await updateDoc(doc(db, 'products', prod.id), {
+          rating: Number(avg.toFixed(1)),
+          reviewCount: approvedForProd.length,
+        });
+      }
+      await onRefresh();
+    } catch (err) {
+      setTxError(err instanceof Error ? err.message : 'Failed to update review.');
     }
-    await onRefresh();
   };
 
   const handleDeleteReview = async (id: string) => {
-    await deleteDoc(doc(db, 'reviews', id));
-    await onRefresh();
+    setTxError(null);
+    try {
+      await deleteDoc(doc(db, 'reviews', id));
+      await onRefresh();
+    } catch (err) {
+      setTxError(err instanceof Error ? err.message : 'Failed to delete review.');
+    }
   };
 
   if (section === 'customers') {
     return (
-      <div className="border border-[#E5E5E5] bg-white overflow-x-auto">
-        <table className="w-full text-left border-collapse">
-          <thead>
-            <tr className="border-b border-[#E5E5E5] bg-[#F6F6F4] text-[11px] tracking-[0.18em] uppercase text-[#5C5C5C]">
-              <th className="p-4">Customer</th>
-              <th className="p-4">Phone</th>
-              <th className="p-4">District</th>
-              <th className="p-4">Type</th>
-              <th className="p-4">Orders</th>
-              <th className="p-4">Total Spend</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[#E5E5E5] text-sm">
-            {customerSummaries.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="p-8 text-center text-[#767676]">
-                  No customer records yet.
-                </td>
-              </tr>
-            ) : (
-              customerSummaries.map((c, idx) => (
-                <tr key={idx}>
-                  <td className="p-4">
-                    <p className="font-medium">{c.name}</p>
-                    <p className="text-xs text-[#767676]">{c.email}</p>
-                  </td>
-                  <td className="p-4 text-xs tabular-nums">{c.phone}</td>
-                  <td className="p-4 text-xs">{c.district}</td>
-                  <td className="p-4 text-xs uppercase">
+      <div className="space-y-3">
+        <div className="grid grid-cols-1 gap-3 md:hidden">
+          {customerSummaries.length === 0 ? (
+            <div className="rounded-2xl border border-[#DCE6E3] bg-white p-8 text-center text-sm text-[#5A706B]">
+              No customer records yet.
+            </div>
+          ) : (
+            customerSummaries.map((c, idx) => (
+              <div
+                key={`cust-mob-${idx}`}
+                className="rounded-2xl border border-[#DCE6E3] bg-white p-4 space-y-1.5"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-medium text-sm text-[#0C231F] truncate">{c.name}</p>
+                    <p className="text-xs text-[#5A706B] truncate">{c.email}</p>
+                  </div>
+                  <span className="px-2 py-0.5 rounded-lg bg-[#EFF3F2] text-[10px] uppercase text-[#0C231F] shrink-0">
                     {c.registered ? 'Registered' : 'Guest'}
-                  </td>
-                  <td className="p-4 text-xs tabular-nums">{c.orders}</td>
-                  <td className="p-4 text-xs font-semibold tabular-nums">
-                    {formatBDT(c.spent)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-xs text-[#5A706B] pt-1">
+                  <span>{c.phone} · {c.district}</span>
+                  <span className="font-semibold text-[#0C231F] tabular-nums">
+                    {c.orders} orders · {formatBDT(c.spent)}
+                  </span>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        <div className="hidden md:block border border-[#DCE6E3] rounded-2xl bg-white overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-[#DCE6E3] bg-[#EFF3F2]/60 text-[11px] tracking-[0.18em] uppercase text-[#5A706B]">
+                <th className="p-4">Customer</th>
+                <th className="p-4">Phone</th>
+                <th className="p-4">District</th>
+                <th className="p-4">Type</th>
+                <th className="p-4">Orders</th>
+                <th className="p-4">Total Spend</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#DCE6E3] text-sm">
+              {customerSummaries.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="p-8 text-center text-[#5A706B]">
+                    No customer records yet.
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              ) : (
+                customerSummaries.map((c, idx) => (
+                  <tr key={idx}>
+                    <td className="p-4">
+                      <p className="font-medium">{c.name}</p>
+                      <p className="text-xs text-[#5A706B]">{c.email}</p>
+                    </td>
+                    <td className="p-4 text-xs tabular-nums">{c.phone}</td>
+                    <td className="p-4 text-xs">{c.district}</td>
+                    <td className="p-4 text-xs uppercase">
+                      {c.registered ? 'Registered' : 'Guest'}
+                    </td>
+                    <td className="p-4 text-xs tabular-nums">{c.orders}</td>
+                    <td className="p-4 text-xs font-semibold tabular-nums">
+                      {formatBDT(c.spent)}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     );
   }
@@ -371,10 +417,97 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
         </div>
       )}
 
-      <div className="border border-[#E5E5E5] bg-white overflow-x-auto">
+      {/* Mobile Order Cards for Android Chrome */}
+      <div className="grid grid-cols-1 gap-3 md:hidden">
+        {visibleOrders.length === 0 ? (
+          <div className="rounded-2xl border border-[#DCE6E3] bg-white p-8 text-center text-sm text-[#5A706B]">
+            No orders in this view.
+          </div>
+        ) : (
+          visibleOrders.map((ord) => (
+            <div
+              key={`mob-ord-${ord.id}`}
+              className="rounded-2xl border border-[#DCE6E3] bg-white p-4 space-y-3"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="font-semibold text-sm text-[#0C231F] tabular-nums flex items-center gap-1.5">
+                    {ord.orderNumber}
+                    {ord.orderChannel === 'whatsapp' && (
+                      <MessageCircle className="w-3.5 h-3.5 text-[#134E44]" />
+                    )}
+                  </p>
+                  <p className="text-xs text-[#5A706B]">
+                    {ord.customerName} · {ord.phone}
+                  </p>
+                  <p className="text-[11px] text-[#5A706B]">
+                    {ord.district} · {new Date(ord.createdAt).toLocaleDateString()}
+                  </p>
+                </div>
+                <p className="font-semibold text-sm text-[#0C231F] tabular-nums">
+                  {formatBDT(ord.total)}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <select
+                  disabled={updatingId === ord.id}
+                  value={ord.orderStatus}
+                  onChange={(e) =>
+                    handleOrderStatusUpdate(ord, e.target.value as OrderStatus)
+                  }
+                  className="px-2.5 py-2 rounded-xl border border-[#0C231F] bg-white text-xs font-medium"
+                >
+                  {ORDER_STATUSES.map((os) => (
+                    <option key={os} value={os}>
+                      {os}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  disabled={updatingId === ord.id}
+                  value={ord.paymentStatus}
+                  onChange={(e) =>
+                    handlePaymentStatusUpdate(ord, e.target.value as PaymentStatus)
+                  }
+                  className="px-2.5 py-2 rounded-xl border border-[#DCE6E3] bg-white text-xs"
+                >
+                  {PAYMENT_STATUSES.map((ps) => (
+                    <option key={ps} value={ps}>
+                      {ps}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setSelectedOrder(ord)}
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-xl border border-[#DCE6E3] text-xs font-medium text-[#0C231F]"
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  Invoice
+                </button>
+                <a
+                  href={`https://wa.me/88${ord.phone.replace(/\D/g, '').replace(/^88/, '')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-4 py-2 rounded-xl bg-[#0C231F] text-white text-xs font-medium inline-flex items-center gap-1.5"
+                >
+                  <MessageCircle className="w-3.5 h-3.5" />
+                  WhatsApp
+                </a>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      <div className="hidden md:block border border-[#DCE6E3] rounded-2xl bg-white overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-[#E5E5E5] bg-[#F6F6F4] text-[11px] tracking-[0.18em] uppercase text-[#5C5C5C]">
+            <tr className="border-b border-[#DCE6E3] bg-[#EFF3F2]/60 text-[11px] tracking-[0.18em] uppercase text-[#5A706B]">
               <th className="p-4">Order</th>
               <th className="p-4">Customer & Location</th>
               <th className="p-4">Total</th>

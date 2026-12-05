@@ -48,6 +48,7 @@ export const Header: React.FC<HeaderProps> = ({
   const navItems: { label: string; view: AppView }[] = [
     { label: t(language, 'home'), view: 'home' },
     { label: t(language, 'shop'), view: 'shop' },
+    { label: t(language, 'journal'), view: 'journal' },
     { label: t(language, 'trackOrder'), view: 'track-order' },
     { label: t(language, 'philosophy'), view: 'philosophy' },
   ];
