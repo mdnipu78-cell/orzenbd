@@ -50,6 +50,8 @@ export interface Product {
   stock: number;
   sizes: string[];
   colors: string[];
+  colorImages?: Record<string, string>;
+  colorHexes?: Record<string, string>;
   images: string[];
   rating: number;
   reviewCount: number;

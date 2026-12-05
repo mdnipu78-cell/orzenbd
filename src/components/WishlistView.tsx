@@ -9,8 +9,8 @@ interface WishlistViewProps {
   products: Product[];
   wishlistIds: string[];
   onToggleWishlist: (id: string) => void;
-  onSelectProduct: (p: Product) => void;
-  onQuickAdd: (p: Product) => void;
+  onSelectProduct: (p: Product, initialColor?: string) => void;
+  onQuickAdd: (p: Product, color?: string) => void;
   onExploreShop: () => void;
 }
 

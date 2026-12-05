@@ -11,6 +11,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { addDoc, collection } from 'firebase/firestore';
+import { isLightHexColor, resolveColorHex } from '../lib/colors';
 import { auth, db, uploadReviewImageFile } from '../lib/firebase';
 import { formatBDT, t } from '../lib/i18n';
 import {
@@ -24,6 +25,7 @@ import { SmartImage } from './SmartImage';
 
 interface ProductDetailViewProps {
   product: Product;
+  initialColor?: string;
   language: Language;
   allProducts: Product[];
   reviews: ProductReview[];
@@ -40,13 +42,14 @@ interface ProductDetailViewProps {
     color: string,
     quantity: number
   ) => void;
-  onSelectProduct: (p: Product) => void;
-  onQuickAdd: (p: Product) => void;
+  onSelectProduct: (p: Product, initialColor?: string) => void;
+  onQuickAdd: (p: Product, color?: string) => void;
   onReviewSubmitted: (review: ProductReview) => void;
 }
 
 export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
   product,
+  initialColor,
   language,
   allProducts,
   reviews,
@@ -63,8 +66,12 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
   onReviewSubmitted,
 }) => {
   const [activeImgIdx, setActiveImgIdx] = useState(0);
+  const [manualGalleryImg, setManualGalleryImg] = useState<string | null>(null);
   const [selectedSize, setSelectedSize] = useState(product.sizes?.[0] || 'M');
-  const [selectedColor, setSelectedColor] = useState(product.colors?.[0] || 'Obsidian Black');
+  const [selectedColor, setSelectedColor] = useState(
+    (initialColor && product.colors?.includes(initialColor) ? initialColor : product.colors?.[0]) ||
+      'Obsidian Black'
+  );
   const [quantity, setQuantity] = useState(1);
 
   const [reviewerName, setReviewerName] = useState(auth.currentUser?.displayName || '');
@@ -77,11 +84,16 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
 
   useEffect(() => {
     setActiveImgIdx(0);
+    setManualGalleryImg(null);
     setSelectedSize(product.sizes?.[0] || 'Standard');
-    setSelectedColor(product.colors?.[0] || 'Black');
+    const resolvedColor =
+      initialColor && product.colors?.includes(initialColor)
+        ? initialColor
+        : product.colors?.[0] || 'Standard';
+    setSelectedColor(resolvedColor);
     setQuantity(1);
     document.title = `${product.name} | ORZEN — THE ART OF STYLE`;
-  }, [product]);
+  }, [product, initialColor]);
 
   const effectivePrice =
     product.salePrice && product.salePrice > 0 && product.salePrice < product.regularPrice
@@ -214,25 +226,41 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
         <div className="lg:col-span-7 space-y-4">
           <div className="aspect-[3/4] w-full bg-[#F6F6F4] border border-[#E5E5E5] overflow-hidden">
             <SmartImage
-              src={product.images?.[activeImgIdx] || product.images?.[0]}
+              src={
+                manualGalleryImg ||
+                (selectedColor && product.colorImages?.[selectedColor]) ||
+                product.images?.[activeImgIdx] ||
+                product.images?.[0]
+              }
               alt={product.name}
               className="w-full h-full object-cover"
             />
           </div>
           {product.images && product.images.length > 1 && (
             <div className="grid grid-cols-4 sm:grid-cols-5 gap-3">
-              {product.images.map((img, i) => (
-                <button
-                  key={`${img}-${i}`}
-                  type="button"
-                  onClick={() => setActiveImgIdx(i)}
-                  className={`aspect-[3/4] border overflow-hidden ${
-                    activeImgIdx === i ? 'border-[#0B0B0B] ring-1 ring-[#0B0B0B]' : 'border-[#E5E5E5]'
-                  }`}
-                >
-                  <SmartImage src={img} alt={`${product.name} ${i + 1}`} className="w-full h-full object-cover" />
-                </button>
-              ))}
+              {product.images.map((img, i) => {
+                const currentlyShown =
+                  manualGalleryImg ||
+                  (selectedColor && product.colorImages?.[selectedColor]) ||
+                  product.images?.[activeImgIdx] ||
+                  product.images?.[0];
+                const isActiveThumb = currentlyShown === img && (manualGalleryImg ? activeImgIdx === i : true);
+                return (
+                  <button
+                    key={`${img}-${i}`}
+                    type="button"
+                    onClick={() => {
+                      setActiveImgIdx(i);
+                      setManualGalleryImg(img);
+                    }}
+                    className={`aspect-[3/4] border overflow-hidden ${
+                      isActiveThumb ? 'border-[#0B0B0B] ring-1 ring-[#0B0B0B]' : 'border-[#E5E5E5]'
+                    }`}
+                  >
+                    <SmartImage src={img} alt={`${product.name} ${i + 1}`} className="w-full h-full object-cover" />
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>
@@ -275,24 +303,53 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
 
           {product.colors && product.colors.length > 0 && (
             <div>
-              <p className="text-xs tracking-[0.18em] uppercase font-semibold mb-2.5">
-                {language === 'bn' ? 'রং' : 'Color'}: <span className="font-normal text-[#5C5C5C]">{selectedColor}</span>
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {product.colors.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => setSelectedColor(c)}
-                    className={`px-4 py-2 text-xs border transition-colors ${
-                      selectedColor === c
-                        ? 'bg-[#0B0B0B] text-white border-[#0B0B0B]'
-                        : 'bg-white text-[#0B0B0B] border-[#E5E5E5] hover:border-[#0B0B0B]'
-                    }`}
-                  >
-                    {c}
-                  </button>
-                ))}
+              <div className="flex items-center justify-between gap-2 mb-2.5">
+                <p className="text-xs tracking-[0.18em] uppercase font-semibold">
+                  {language === 'bn' ? 'রং / কালার' : 'Color'}:{' '}
+                  <span className="font-normal text-[#0B0B0B]">{selectedColor}</span>
+                </p>
+                {product.colors.length > 1 && (
+                  <span className="text-[11px] text-[#767676]">
+                    {language === 'bn'
+                      ? `${product.colors.length}টি কালার আছে`
+                      : `${product.colors.length} colors available`}
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-2.5">
+                {product.colors.map((c) => {
+                  const hex = resolveColorHex(c, product.colorHexes);
+                  const light = isLightHexColor(hex);
+                  const isActive = selectedColor === c;
+                  return (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => {
+                        setSelectedColor(c);
+                        setManualGalleryImg(null);
+                        const mapped = product.colorImages?.[c];
+                        if (mapped && product.images) {
+                          const idx = product.images.indexOf(mapped);
+                          if (idx >= 0) setActiveImgIdx(idx);
+                        }
+                      }}
+                      className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs border transition-all ${
+                        isActive
+                          ? 'bg-[#0B0B0B] text-white border-[#0B0B0B] ring-1 ring-[#0B0B0B] ring-offset-1 font-medium'
+                          : 'bg-white text-[#0B0B0B] border-[#E5E5E5] hover:border-[#0B0B0B]'
+                      }`}
+                    >
+                      <span
+                        className={`w-4 h-4 rounded-full shrink-0 border ${
+                          light ? 'border-[#BDBDBD]' : isActive ? 'border-white/50' : 'border-transparent'
+                        }`}
+                        style={{ backgroundColor: hex }}
+                      />
+                      <span>{c}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}

@@ -26,8 +26,8 @@ interface HomeViewProps {
   websiteSettings: WebsiteSettings;
   wishlistIds: string[];
   onToggleWishlist: (id: string) => void;
-  onSelectProduct: (product: Product) => void;
-  onQuickAdd: (product: Product) => void;
+  onSelectProduct: (product: Product, initialColor?: string) => void;
+  onQuickAdd: (product: Product, color?: string) => void;
   onAddLookPiece: (product: Product, size: string, color: string) => void;
   onAddFullLook: (items: { product: Product; size: string; color: string }[]) => void;
   onNavigate: (view: AppView, category?: string) => void;

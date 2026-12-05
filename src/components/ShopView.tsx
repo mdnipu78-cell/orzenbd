@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { SlidersHorizontal, X } from 'lucide-react';
+import { isLightHexColor, resolveColorHex } from '../lib/colors';
 import { Category, Language, Product } from '../types/store';
 import { formatBDT, t } from '../lib/i18n';
 import { ProductCard } from './ProductCard';
@@ -15,8 +16,8 @@ interface ShopViewProps {
   wishlistIds: string[];
   recentlyViewedIds: string[];
   onToggleWishlist: (id: string) => void;
-  onSelectProduct: (product: Product) => void;
-  onQuickAdd: (product: Product) => void;
+  onSelectProduct: (product: Product, initialColor?: string) => void;
+  onQuickAdd: (product: Product, color?: string) => void;
 }
 
 type SortOption = 'popular' | 'newest' | 'price_asc' | 'price_desc';
@@ -185,20 +186,30 @@ export const ShopView: React.FC<ShopViewProps> = ({
             {language === 'bn' ? 'রং' : 'Color'}
           </h3>
           <div className="flex flex-wrap gap-1.5">
-            {allColors.map((col) => (
-              <button
-                key={col}
-                type="button"
-                onClick={() => setSelectedColor(selectedColor === col ? '' : col)}
-                className={`px-2.5 py-1 text-xs border transition-colors ${
-                  selectedColor === col
-                    ? 'bg-[#0B0B0B] text-white border-[#0B0B0B]'
-                    : 'bg-white text-[#0B0B0B] border-[#E5E5E5] hover:border-[#0B0B0B]'
-                }`}
-              >
-                {col}
-              </button>
-            ))}
+            {allColors.map((col) => {
+              const hex = resolveColorHex(col);
+              const light = isLightHexColor(hex);
+              return (
+                <button
+                  key={col}
+                  type="button"
+                  onClick={() => setSelectedColor(selectedColor === col ? '' : col)}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs border transition-colors ${
+                    selectedColor === col
+                      ? 'bg-[#0B0B0B] text-white border-[#0B0B0B]'
+                      : 'bg-white text-[#0B0B0B] border-[#E5E5E5] hover:border-[#0B0B0B]'
+                  }`}
+                >
+                  <span
+                    className={`w-3 h-3 rounded-full shrink-0 border ${
+                      light ? 'border-[#BDBDBD]' : 'border-transparent'
+                    }`}
+                    style={{ backgroundColor: hex }}
+                  />
+                  {col}
+                </button>
+              );
+            })}
           </div>
         </div>
       )}

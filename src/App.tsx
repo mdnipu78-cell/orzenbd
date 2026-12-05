@@ -152,6 +152,9 @@ export default function App() {
   const [activeProductSlug, setActiveProductSlug] = useState<string | undefined>(
     initialRoute.productSlug
   );
+  const [activeProductInitialColor, setActiveProductInitialColor] = useState<string | undefined>(
+    undefined
+  );
 
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState<FirebaseUser | null>(null);
@@ -498,7 +501,8 @@ export default function App() {
     }
   }, [wishlistIds, user]);
 
-  const handleSelectProduct = (product: Product) => {
+  const handleSelectProduct = (product: Product, initialColor?: string) => {
+    setActiveProductInitialColor(initialColor);
     setRecentlyViewedIds((prev) => {
       const next = [product.id, ...prev.filter((id) => id !== product.id)].slice(0, 8);
       localStorage.setItem(STORAGE_RECENT_KEY, JSON.stringify(next));
@@ -551,7 +555,7 @@ export default function App() {
           sku: product.sku,
           price: unitPrice,
           regularPrice: product.regularPrice,
-          image: product.images?.[0] || '',
+          image: (chosenColor && product.colorImages?.[chosenColor]) || product.images?.[0] || '',
           size: chosenSize,
           color: chosenColor,
           quantity,
@@ -692,7 +696,7 @@ export default function App() {
                 wishlistIds={wishlistIds}
                 onToggleWishlist={handleToggleWishlist}
                 onSelectProduct={handleSelectProduct}
-                onQuickAdd={(p) => handleAddToCart(p)}
+                onQuickAdd={(p, color) => handleAddToCart(p, undefined, color)}
                 onAddLookPiece={(p, size, color) => handleAddToCart(p, size, color, 1, false)}
                 onAddFullLook={handleAddFullLook}
                 onNavigate={(view, cat) => navigate(view, cat)}
@@ -712,13 +716,14 @@ export default function App() {
                 recentlyViewedIds={recentlyViewedIds}
                 onToggleWishlist={handleToggleWishlist}
                 onSelectProduct={handleSelectProduct}
-                onQuickAdd={(p) => handleAddToCart(p)}
+                onQuickAdd={(p, color) => handleAddToCart(p, undefined, color)}
               />
             )}
 
             {currentView === 'product' && activeProduct && (
               <ProductDetailView
                 product={activeProduct}
+                initialColor={activeProductInitialColor}
                 language={language}
                 allProducts={products}
                 reviews={reviews}
@@ -731,7 +736,7 @@ export default function App() {
                 onBuyNow={handleBuyNow}
                 onWhatsAppDirectOrder={handleWhatsAppDirectOrder}
                 onSelectProduct={handleSelectProduct}
-                onQuickAdd={(p) => handleAddToCart(p)}
+                onQuickAdd={(p, color) => handleAddToCart(p, undefined, color)}
                 onReviewSubmitted={(rev) => setReviews((prev) => [rev, ...prev])}
               />
             )}
@@ -771,7 +776,7 @@ export default function App() {
                 wishlistIds={wishlistIds}
                 onToggleWishlist={handleToggleWishlist}
                 onSelectProduct={handleSelectProduct}
-                onQuickAdd={(p) => handleAddToCart(p)}
+                onQuickAdd={(p, color) => handleAddToCart(p, undefined, color)}
                 onExploreShop={() => navigate('shop')}
               />
             )}

@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Edit2, Minus, Plus, Trash2, Upload, X } from 'lucide-react';
+import { Check, CheckCircle2, Edit2, Minus, Palette, Plus, Trash2, Upload, X } from 'lucide-react';
 import { addDoc, collection, deleteDoc, doc, setDoc, updateDoc } from 'firebase/firestore';
+import { MENSWEAR_COLOR_PRESETS, isLightHexColor, resolveColorHex } from '../../lib/colors';
 import { db, uploadMediaFile } from '../../lib/firebase';
 import { formatBDT } from '../../lib/i18n';
 import { Category, CategoryIconKey, Product, ProductStatus } from '../../types/store';
 import { CategoryLineIcon } from '../CategoryIcons';
 import { SmartImage } from '../SmartImage';
+
+const QUICK_SIZES = ['S', 'M', 'L', 'XL', 'XXL', '30', '32', '34', '36'];
 
 interface AdminCatalogInventoryProps {
   section: 'products' | 'categories' | 'inventory';
@@ -49,7 +52,12 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
   const [pStock, setPStock] = useState(10);
   const [pStatus, setPStatus] = useState<ProductStatus>('active');
   const [pSizes, setPSizes] = useState('S, M, L, XL');
-  const [pColors, setPColors] = useState('Obsidian Black, Ivory');
+  const [pColorList, setPColorList] = useState<string[]>(['Obsidian Black', 'Ivory']);
+  const [pColorHexes, setPColorHexes] = useState<Record<string, string>>({});
+  const [pColorImages, setPColorImages] = useState<Record<string, string>>({});
+  const [customColorName, setCustomColorName] = useState('');
+  const [customColorHex, setCustomColorHex] = useState('#1B2A4A');
+  const [uploadingColorImg, setUploadingColorImg] = useState<string | null>(null);
   const [pDesc, setPDesc] = useState('');
   const [pImagesText, setPImagesText] = useState('');
   const [pNewArrival, setPNewArrival] = useState(true);
@@ -78,17 +86,36 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
     setPStock(20);
     setPStatus('active');
     setPSizes('S, M, L, XL');
-    setPColors('Obsidian Black, Ivory');
+    setPColorList(['Obsidian Black', 'Ivory']);
+    setPColorHexes({
+      'Obsidian Black': '#111111',
+      Ivory: '#F3EFE6',
+    });
+    setPColorImages({});
+    setCustomColorName('');
+    setCustomColorHex('#1B2A4A');
     setPDesc('');
     setPImagesText('');
     setPNewArrival(true);
     setPBestSeller(false);
     setPTrending(false);
     setPFeatured(false);
+    setNotice(null);
+    setErrorMsg(null);
     setShowProdForm(true);
   };
 
   const openEditProduct = (p: Product) => {
+    const initialColors = Array.isArray(p.colors)
+      ? p.colors.map((c) => c.trim()).filter(Boolean)
+      : [];
+    const initialHexes: Record<string, string> = { ...(p.colorHexes || {}) };
+    initialColors.forEach((c) => {
+      if (!initialHexes[c]) {
+        initialHexes[c] = resolveColorHex(c);
+      }
+    });
+
     setEditingProdId(p.id);
     setPName(p.name);
     setPNameBn(p.nameBn || '');
@@ -99,14 +126,105 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
     setPStock(p.stock);
     setPStatus(p.status);
     setPSizes(p.sizes.join(', '));
-    setPColors(p.colors.join(', '));
+    setPColorList(initialColors);
+    setPColorHexes(initialHexes);
+    setPColorImages({ ...(p.colorImages || {}) });
+    setCustomColorName('');
+    setCustomColorHex('#1B2A4A');
     setPDesc(p.description);
     setPImagesText(p.images.join('\n'));
     setPNewArrival(Boolean(p.isNewArrival));
     setPBestSeller(Boolean(p.isBestSeller));
     setPTrending(Boolean(p.isTrending));
     setPFeatured(Boolean(p.isFeatured));
+    setNotice(null);
+    setErrorMsg(null);
     setShowProdForm(true);
+  };
+
+  const togglePresetColor = (name: string, hex: string) => {
+    const existing = pColorList.find((c) => c.toLowerCase() === name.toLowerCase());
+    if (existing) {
+      setPColorList((prev) => prev.filter((c) => c !== existing));
+      setPColorImages((prev) => {
+        const next = { ...prev };
+        delete next[existing];
+        return next;
+      });
+    } else {
+      setPColorList((prev) => [...prev, name]);
+      setPColorHexes((prev) => ({ ...prev, [name]: hex }));
+    }
+  };
+
+  const handleAddCustomColor = () => {
+    const trimmed = customColorName.trim();
+    if (!trimmed) return;
+    const duplicate = pColorList.find((c) => c.toLowerCase() === trimmed.toLowerCase());
+    if (duplicate) {
+      setPColorHexes((prev) => ({ ...prev, [duplicate]: customColorHex }));
+      setCustomColorName('');
+      return;
+    }
+    setPColorList((prev) => [...prev, trimmed]);
+    setPColorHexes((prev) => ({ ...prev, [trimmed]: customColorHex }));
+    setCustomColorName('');
+  };
+
+  const handleRemoveColor = (colorName: string) => {
+    setPColorList((prev) => prev.filter((c) => c !== colorName));
+    setPColorImages((prev) => {
+      const next = { ...prev };
+      delete next[colorName];
+      return next;
+    });
+    setPColorHexes((prev) => {
+      const next = { ...prev };
+      delete next[colorName];
+      return next;
+    });
+  };
+
+  const handleColorPhotoUpload = async (
+    colorName: string,
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingColorImg(colorName);
+    setErrorMsg(null);
+    setNotice(null);
+    try {
+      const url = await uploadMediaFile(file, 'products');
+      setPColorImages((prev) => ({ ...prev, [colorName]: url }));
+      setPImagesText((prev) => {
+        const existing = prev
+          .split('\n')
+          .map((u) => u.trim())
+          .filter(Boolean);
+        return existing.includes(url) ? existing.join('\n') : [...existing, url].join('\n');
+      });
+      setNotice(`Photo linked to color "${colorName}". Tap "Save & Publish Product" to save.`);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? `Color photo upload failed: ${err.message}`
+          : 'Could not upload color photo.'
+      );
+    } finally {
+      setUploadingColorImg(null);
+      e.target.value = '';
+    }
+  };
+
+  const toggleQuickSize = (sz: string) => {
+    const current = pSizes
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const exists = current.includes(sz);
+    const next = exists ? current.filter((s) => s !== sz) : [...current, sz];
+    setPSizes(next.join(', '));
   };
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -145,6 +263,14 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/(^-|-$)/g, '');
+      const cleanColors = pColorList.map((c) => c.trim()).filter(Boolean);
+      const cleanColorHexes: Record<string, string> = {};
+      const cleanColorImages: Record<string, string> = {};
+      cleanColors.forEach((c) => {
+        if (pColorHexes[c]) cleanColorHexes[c] = pColorHexes[c];
+        if (pColorImages[c]?.trim()) cleanColorImages[c] = pColorImages[c].trim();
+      });
+
       const payload = {
         name: pName.trim(),
         nameBn: pNameBn.trim(),
@@ -160,10 +286,9 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
           .split(',')
           .map((s) => s.trim())
           .filter(Boolean),
-        colors: pColors
-          .split(',')
-          .map((c) => c.trim())
-          .filter(Boolean),
+        colors: cleanColors,
+        colorHexes: cleanColorHexes,
+        colorImages: cleanColorImages,
         images: pImagesText
           .split('\n')
           .map((u) => u.trim())
@@ -679,25 +804,204 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-medium mb-1">Sizes (comma separated)</label>
+          <div className="space-y-2.5">
+            <label className="block text-xs font-medium">
+              Sizes / সাইজ (comma separated or tap below)
+            </label>
+            <input
+              type="text"
+              value={pSizes}
+              onChange={(e) => setPSizes(e.target.value)}
+              className="w-full px-3 py-2.5 bg-white border border-[#DCE6E3] rounded-xl text-sm"
+            />
+            <div className="flex flex-wrap gap-1.5">
+              {QUICK_SIZES.map((sz) => {
+                const active = pSizes
+                  .split(',')
+                  .map((s) => s.trim())
+                  .includes(sz);
+                return (
+                  <button
+                    key={sz}
+                    type="button"
+                    onClick={() => toggleQuickSize(sz)}
+                    className={`px-3 py-1.5 rounded-lg text-xs border transition-colors ${
+                      active
+                        ? 'bg-[#0C231F] text-white border-[#0C231F] font-semibold'
+                        : 'bg-white text-[#0C231F] border-[#DCE6E3]'
+                    }`}
+                  >
+                    {sz}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Color Options & Per-Color Photo Linking */}
+          <div className="space-y-4 bg-[#EFF3F2]/60 border border-[#DCE6E3] rounded-2xl p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Palette className="w-4 h-4 text-[#0C231F]" />
+                <label className="text-xs font-semibold text-[#0C231F]">
+                  Color Options & Photo Linking (কালার অপশন সেট করুন)
+                </label>
+              </div>
+              <span className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-white border border-[#DCE6E3] text-[#0C231F]">
+                {pColorList.length} selected
+              </span>
+            </div>
+
+            <p className="text-[11px] text-[#5A706B]">
+              ট্যাপ করে কালার বেছে নিন অথবা নিচে নিজের মতো কালারের নাম লিখুন। চাইলে প্রতিটি কালারের সাথে আলাদা শার্টের ছবিও লিংক করতে পারবেন।
+            </p>
+
+            {/* Quick Menswear Preset Color Chips */}
+            <div className="flex flex-wrap gap-2">
+              {MENSWEAR_COLOR_PRESETS.map((preset) => {
+                const isSelected = pColorList.some(
+                  (c) => c.toLowerCase() === preset.name.toLowerCase()
+                );
+                const light = isLightHexColor(preset.hex);
+                return (
+                  <button
+                    key={preset.name}
+                    type="button"
+                    onClick={() => togglePresetColor(preset.name, preset.hex)}
+                    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs border transition-colors ${
+                      isSelected
+                        ? 'bg-[#0C231F] text-white border-[#0C231F] font-medium'
+                        : 'bg-white text-[#0C231F] border-[#DCE6E3] hover:border-[#0C231F]'
+                    }`}
+                  >
+                    <span
+                      className={`w-3.5 h-3.5 rounded-full shrink-0 border ${
+                        light ? 'border-[#999999]' : 'border-white/40'
+                      }`}
+                      style={{ backgroundColor: preset.hex }}
+                    />
+                    <span>{preset.name}</span>
+                    {isSelected && <Check className="w-3 h-3" />}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Custom Color Adder */}
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <input
+                type="color"
+                value={customColorHex}
+                onChange={(e) => setCustomColorHex(e.target.value)}
+                className="w-11 h-10 p-1 bg-white border border-[#DCE6E3] rounded-xl cursor-pointer shrink-0"
+                aria-label="Pick custom color shade"
+              />
               <input
                 type="text"
-                value={pSizes}
-                onChange={(e) => setPSizes(e.target.value)}
-                className="w-full px-3 py-2.5 bg-white border border-[#DCE6E3] rounded-xl text-sm"
+                placeholder="Custom color name (e.g. Bottle Green, Ash Grey, কফি)"
+                value={customColorName}
+                onChange={(e) => setCustomColorName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleAddCustomColor();
+                  }
+                }}
+                className="flex-1 min-w-[180px] px-3 py-2.5 bg-white border border-[#DCE6E3] rounded-xl text-xs"
               />
+              <button
+                type="button"
+                onClick={handleAddCustomColor}
+                className="px-4 py-2.5 rounded-xl bg-[#0C231F] text-white text-xs font-semibold hover:bg-[#143731] shrink-0"
+              >
+                + Add Color
+              </button>
             </div>
-            <div>
-              <label className="block text-xs font-medium mb-1">Colors (comma separated)</label>
-              <input
-                type="text"
-                value={pColors}
-                onChange={(e) => setPColors(e.target.value)}
-                className="w-full px-3 py-2.5 bg-white border border-[#DCE6E3] rounded-xl text-sm"
-              />
-            </div>
+
+            {/* Selected Colors with Color-to-Photo Linking */}
+            {pColorList.length > 0 && (
+              <div className="space-y-2 pt-1">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5A706B]">
+                  Active Colors on This Product ({pColorList.length})
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {pColorList.map((col) => {
+                    const hex = resolveColorHex(col, pColorHexes);
+                    const linkedImg = pColorImages[col] || '';
+                    return (
+                      <div
+                        key={`sel-col-${col}`}
+                        className="bg-white border border-[#DCE6E3] rounded-xl p-3 flex flex-col gap-2.5"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <input
+                              type="color"
+                              value={hex}
+                              onChange={(e) =>
+                                setPColorHexes((prev) => ({ ...prev, [col]: e.target.value }))
+                              }
+                              className="w-7 h-7 p-0.5 rounded-lg border border-[#DCE6E3] bg-white cursor-pointer shrink-0"
+                              aria-label={`Edit swatch color for ${col}`}
+                            />
+                            <span className="text-xs font-semibold text-[#0C231F] truncate">
+                              {col}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveColor(col)}
+                            className="p-1 text-[#5A706B] hover:text-red-600"
+                            aria-label={`Remove ${col}`}
+                          >
+                            <X className="w-4 h-4" />
+                          </button>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          {linkedImg && (
+                            <SmartImage
+                              src={linkedImg}
+                              alt={col}
+                              className="w-9 h-10 rounded-lg object-cover border border-[#DCE6E3] shrink-0"
+                            />
+                          )}
+                          <select
+                            value={linkedImg}
+                            onChange={(e) =>
+                              setPColorImages((prev) => ({
+                                ...prev,
+                                [col]: e.target.value,
+                              }))
+                            }
+                            className="flex-1 min-w-0 px-2.5 py-2 bg-[#EFF3F2]/50 border border-[#DCE6E3] rounded-lg text-[11px]"
+                            aria-label={`Link uploaded photo for ${col}`}
+                          >
+                            <option value="">Default product photo</option>
+                            {parsedImageList.map((imgUrl, idx) => (
+                              <option key={`opt-${col}-${idx}`} value={imgUrl}>
+                                Gallery Photo #{idx + 1}
+                              </option>
+                            ))}
+                          </select>
+
+                          <label className="relative inline-flex items-center gap-1 px-2.5 py-2 rounded-lg border border-[#0C231F] text-[#0C231F] text-[11px] font-semibold cursor-pointer hover:bg-[#0C231F] hover:text-white shrink-0">
+                            <Upload className="w-3 h-3" />
+                            <span>{uploadingColorImg === col ? '...' : 'Photo'}</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={(e) => handleColorPhotoUpload(col, e)}
+                              className="sr-only"
+                            />
+                          </label>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
 
           <div>
@@ -744,11 +1048,21 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
                 {parsedImageList.map((imgUrl, idx) => (
                   <div key={`thumb-${idx}-${imgUrl.slice(0, 32)}`} className="relative w-20 h-24 rounded-xl overflow-hidden border border-[#DCE6E3] bg-white">
                     <SmartImage src={imgUrl} alt={`Product ${idx + 1}`} className="w-full h-full object-cover" />
+                    <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-[#0B0B0B]/80 text-white text-[9px] font-semibold">
+                      #{idx + 1}
+                    </span>
                     <button
                       type="button"
                       onClick={() => {
                         const filtered = parsedImageList.filter((_, i) => i !== idx);
                         setPImagesText(filtered.join('\n'));
+                        setPColorImages((prev) => {
+                          const next = { ...prev };
+                          Object.keys(next).forEach((k) => {
+                            if (next[k] === imgUrl) delete next[k];
+                          });
+                          return next;
+                        });
                       }}
                       className="absolute top-1 right-1 w-6 h-6 rounded-full bg-[#0B0B0B]/85 text-white flex items-center justify-center"
                       aria-label="Remove image"
@@ -790,7 +1104,7 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
 
           <button
             type="submit"
-            disabled={saving || uploadingImg}
+            disabled={saving || uploadingImg || Boolean(uploadingColorImg)}
             className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#0C231F] text-white text-xs tracking-[0.18em] uppercase font-semibold disabled:opacity-50"
           >
             {saving ? 'Saving...' : 'Save & Publish Product'}

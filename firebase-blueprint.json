@@ -30,6 +30,8 @@
         "stock": { "type": "integer" },
         "sizes": { "type": "array", "items": { "type": "string" } },
         "colors": { "type": "array", "items": { "type": "string" } },
+        "colorImages": { "type": "object" },
+        "colorHexes": { "type": "object" },
         "images": { "type": "array", "items": { "type": "string" } },
         "rating": { "type": "number" },
         "reviewCount": { "type": "integer" },
