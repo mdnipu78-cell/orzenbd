@@ -339,7 +339,42 @@ export default function App() {
       }
 
       if (siteSnap.exists()) {
-        setWebsiteSettings({ id: siteSnap.id, ...(siteSnap.data() as Omit<WebsiteSettings, 'id'>) });
+        const storedSite = siteSnap.data() as Omit<WebsiteSettings, 'id'>;
+        setWebsiteSettings({
+          ...DEFAULT_WEBSITE_SETTINGS,
+          ...storedSite,
+          id: siteSnap.id,
+          whatsappNumber:
+            !storedSite.whatsappNumber || storedSite.whatsappNumber === '8801700000000'
+              ? DEFAULT_WEBSITE_SETTINGS.whatsappNumber
+              : storedSite.whatsappNumber,
+          supportPhone:
+            !storedSite.supportPhone || storedSite.supportPhone === '+880 1700-000000'
+              ? DEFAULT_WEBSITE_SETTINGS.supportPhone
+              : storedSite.supportPhone,
+          storeAddress:
+            storedSite.storeAddress === 'House 42, Road 11, Banani, Dhaka 1213, Bangladesh'
+              ? DEFAULT_WEBSITE_SETTINGS.storeAddress
+              : storedSite.storeAddress ?? DEFAULT_WEBSITE_SETTINGS.storeAddress,
+          socialLinks: {
+            ...DEFAULT_WEBSITE_SETTINGS.socialLinks,
+            ...(storedSite.socialLinks || {}),
+          },
+          paymentConfig: {
+            ...DEFAULT_WEBSITE_SETTINGS.paymentConfig,
+            ...(storedSite.paymentConfig || {}),
+            bkashNumber:
+              !storedSite.paymentConfig?.bkashNumber ||
+              storedSite.paymentConfig.bkashNumber === '01700-000000'
+                ? DEFAULT_WEBSITE_SETTINGS.paymentConfig.bkashNumber
+                : storedSite.paymentConfig.bkashNumber,
+            nagadNumber:
+              !storedSite.paymentConfig?.nagadNumber ||
+              storedSite.paymentConfig.nagadNumber === '01700-000000'
+                ? DEFAULT_WEBSITE_SETTINGS.paymentConfig.nagadNumber
+                : storedSite.paymentConfig.nagadNumber,
+          },
+        });
       }
 
       setReviews(

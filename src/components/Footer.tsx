@@ -1,9 +1,29 @@
 import React, { useState } from 'react';
+import { Facebook, Instagram, MessageCircle, Youtube } from 'lucide-react';
 import { addDoc, collection } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { AppView, Language, WebsiteSettings } from '../types/store';
 import { t } from '../lib/i18n';
 import { OrzenLogo } from './OrzenLogo';
+
+function normalizeSocialUrl(
+  raw?: string,
+  platform?: 'facebook' | 'instagram' | 'tiktok' | 'youtube'
+): string | null {
+  const trimmed = raw?.trim();
+  if (!trimmed) return null;
+  if (/^(javascript|data|vbscript):/i.test(trimmed)) return null;
+  if (trimmed.startsWith('@')) {
+    const handle = trimmed.slice(1);
+    if (!handle) return null;
+    if (platform === 'facebook') return `https://facebook.com/${handle}`;
+    if (platform === 'instagram') return `https://instagram.com/${handle}`;
+    if (platform === 'tiktok') return `https://www.tiktok.com/@${handle}`;
+    if (platform === 'youtube') return `https://www.youtube.com/@${handle}`;
+  }
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
+}
 
 interface FooterProps {
   language: Language;
@@ -72,11 +92,98 @@ export const Footer: React.FC<FooterProps> = ({
                 : 'Contemporary menswear defined by architectural monochrome tailoring, breathable fine fabrics, and quiet confidence.'}
             </p>
             <div className="text-xs text-[#A3A3A3] space-y-1">
-              <p>{websiteSettings.storeAddress}</p>
+              {websiteSettings.storeAddress?.trim() && (
+                <p>{websiteSettings.storeAddress}</p>
+              )}
               <p>
                 {websiteSettings.supportEmail} · {websiteSettings.supportPhone}
               </p>
             </div>
+
+            {(() => {
+              const waDigits = websiteSettings.whatsappNumber.replace(/\D/g, '');
+              const fbUrl = normalizeSocialUrl(websiteSettings.socialLinks?.facebook, 'facebook');
+              const igUrl = normalizeSocialUrl(websiteSettings.socialLinks?.instagram, 'instagram');
+              const ttUrl = normalizeSocialUrl(websiteSettings.socialLinks?.tiktok, 'tiktok');
+              const ytUrl = normalizeSocialUrl(websiteSettings.socialLinks?.youtube, 'youtube');
+              const hasAnySocial = Boolean(waDigits || fbUrl || igUrl || ttUrl || ytUrl);
+              if (!hasAnySocial) return null;
+              return (
+                <div className="pt-1 flex flex-wrap items-center gap-2.5">
+                  {waDigits && (
+                    <a
+                      href={`https://wa.me/${waDigits}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="WhatsApp"
+                      title="WhatsApp"
+                      className="w-9 h-9 rounded-full border border-[#333333] text-[#E5E5E5] hover:bg-[#FFFFFF] hover:text-[#0B0B0B] hover:border-[#FFFFFF] transition-colors inline-flex items-center justify-center"
+                    >
+                      <MessageCircle className="w-4 h-4" />
+                    </a>
+                  )}
+                  {fbUrl && (
+                    <a
+                      href={fbUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Facebook"
+                      title="Facebook"
+                      className="w-9 h-9 rounded-full border border-[#333333] text-[#E5E5E5] hover:bg-[#FFFFFF] hover:text-[#0B0B0B] hover:border-[#FFFFFF] transition-colors inline-flex items-center justify-center"
+                    >
+                      <Facebook className="w-4 h-4" />
+                    </a>
+                  )}
+                  {igUrl && (
+                    <a
+                      href={igUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Instagram"
+                      title="Instagram"
+                      className="w-9 h-9 rounded-full border border-[#333333] text-[#E5E5E5] hover:bg-[#FFFFFF] hover:text-[#0B0B0B] hover:border-[#FFFFFF] transition-colors inline-flex items-center justify-center"
+                    >
+                      <Instagram className="w-4 h-4" />
+                    </a>
+                  )}
+                  {ttUrl && (
+                    <a
+                      href={ttUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="TikTok"
+                      title="TikTok"
+                      className="w-9 h-9 rounded-full border border-[#333333] text-[#E5E5E5] hover:bg-[#FFFFFF] hover:text-[#0B0B0B] hover:border-[#FFFFFF] transition-colors inline-flex items-center justify-center"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.9"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="w-4 h-4"
+                        aria-hidden="true"
+                      >
+                        <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
+                      </svg>
+                    </a>
+                  )}
+                  {ytUrl && (
+                    <a
+                      href={ytUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="YouTube"
+                      title="YouTube"
+                      className="w-9 h-9 rounded-full border border-[#333333] text-[#E5E5E5] hover:bg-[#FFFFFF] hover:text-[#0B0B0B] hover:border-[#FFFFFF] transition-colors inline-flex items-center justify-center"
+                    >
+                      <Youtube className="w-4 h-4" />
+                    </a>
+                  )}
+                </div>
+              );
+            })()}
           </div>
 
           <div className="lg:col-span-2 space-y-4">

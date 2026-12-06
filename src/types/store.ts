@@ -225,6 +225,13 @@ export interface PaymentGatewayConfig {
   paymentInstructions: string;
 }
 
+export interface SocialLinks {
+  facebook?: string;
+  instagram?: string;
+  tiktok?: string;
+  youtube?: string;
+}
+
 export interface WebsiteSettings {
   id: string;
   brandName: string;
@@ -234,6 +241,7 @@ export interface WebsiteSettings {
   supportEmail: string;
   supportPhone: string;
   storeAddress: string;
+  socialLinks?: SocialLinks;
   heroBanners: HeroBanner[];
   specialOffer: {
     enabled: boolean;

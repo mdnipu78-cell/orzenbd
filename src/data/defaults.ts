@@ -318,10 +318,16 @@ export const DEFAULT_WEBSITE_SETTINGS: WebsiteSettings = {
   id: 'main',
   brandName: 'ORZEN',
   tagline: 'THE ART OF STYLE',
-  whatsappNumber: '8801700000000',
+  whatsappNumber: '8801973974335',
   supportEmail: 'concierge@orzen.com.bd',
-  supportPhone: '+880 1700-000000',
-  storeAddress: 'House 42, Road 11, Banani, Dhaka 1213, Bangladesh',
+  supportPhone: '01973974335',
+  storeAddress: 'Adhunik Tower, Block Dha, Pallabi, Mirpur 12, Dhaka, Bangladesh',
+  socialLinks: {
+    facebook: '',
+    instagram: '',
+    tiktok: '',
+    youtube: '',
+  },
   heroBanners: [
     {
       id: 'hero-1',
@@ -349,10 +355,10 @@ export const DEFAULT_WEBSITE_SETTINGS: WebsiteSettings = {
   paymentConfig: {
     codEnabled: true,
     bkashEnabled: true,
-    bkashNumber: '01700-000000',
+    bkashNumber: '01973974335',
     bkashMode: 'manual_verification',
     nagadEnabled: true,
-    nagadNumber: '01700-000000',
+    nagadNumber: '01973974335',
     nagadMode: 'manual_verification',
     paymentInstructions:
       'For bKash or Nagad, send the total payable amount via Send Money / Payment to the official ORZEN merchant number and enter your Transaction ID below. Admin or Cloud Function verification confirms payment before dispatch.',
