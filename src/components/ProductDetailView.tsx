@@ -92,7 +92,6 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
         : product.colors?.[0] || 'Standard';
     setSelectedColor(resolvedColor);
     setQuantity(1);
-    document.title = `${product.name} | ORZEN — THE ART OF STYLE`;
   }, [product, initialColor]);
 
   const effectivePrice =

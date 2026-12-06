@@ -223,6 +223,8 @@
         "supportPhone": { "type": "string" },
         "storeAddress": { "type": "string" },
         "socialLinks": { "type": "object" },
+        "seoConfig": { "type": "object" },
+        "trackingConfig": { "type": "object" },
         "heroBanners": { "type": "array" },
         "specialOffer": { "type": "object" },
         "paymentConfig": { "type": "object" },

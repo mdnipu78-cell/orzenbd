@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, Shield, Trash2, Truck, Upload } from 'lucide-react';
+import { LineChart, Plus, Shield, Trash2, Truck, Upload } from 'lucide-react';
 import { addDoc, collection, deleteDoc, doc, setDoc } from 'firebase/firestore';
+import { isValidGa4Id, isValidMetaPixelId } from '../../lib/analytics';
 import { COURIER_PARTNERS } from '../../lib/couriers';
 import { auth, db, PRIMARY_ADMIN_EMAIL, uploadMediaFile } from '../../lib/firebase';
 import { formatBDT } from '../../lib/i18n';
@@ -984,6 +985,157 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
             </div>
           </div>
         </div>
+
+        {/* SEO & Customer Tracking (Meta Pixel & Google Analytics 4) */}
+        <div className="border border-[#DCE6E3] bg-[#EFF3F2]/50 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start gap-2.5">
+              <LineChart className="w-4 h-4 text-[#0C231F] mt-0.5 shrink-0" />
+              <div>
+                <p className="text-xs font-semibold text-[#0C231F]">
+                  SEO &amp; Customer Tracker (এসইও এবং Meta Pixel / Google Analytics)
+                </p>
+                <p className="text-[11px] text-[#5A706B] leading-relaxed mt-0.5">
+                  On-page SEO, OpenGraph, Schema.org, robots.txt এবং sitemap.xml আগে থেকেই চালু আছে। Facebook Ads বা কাস্টমার ভিজিট ট্র্যাক করতে আপনার Meta Pixel ID ও Google Analytics 4 (GA4) ID এখানে বসিয়ে Save করুন।
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2 text-[11px]">
+            <span className="px-2.5 py-1 rounded-lg bg-[#0C231F] text-white font-medium">
+              Technical SEO &amp; Sitemap: চালু আছে
+            </span>
+            <span
+              className={`px-2.5 py-1 rounded-lg border font-medium ${
+                isValidMetaPixelId(siteForm.trackingConfig?.metaPixelId)
+                  ? 'bg-[#0C231F] text-white border-[#0C231F]'
+                  : 'bg-white text-[#5A706B] border-[#DCE6E3]'
+              }`}
+            >
+              Meta Pixel:{' '}
+              {isValidMetaPixelId(siteForm.trackingConfig?.metaPixelId)
+                ? 'Active'
+                : 'ID বসালে চালু হবে'}
+            </span>
+            <span
+              className={`px-2.5 py-1 rounded-lg border font-medium ${
+                isValidGa4Id(siteForm.trackingConfig?.googleAnalyticsId)
+                  ? 'bg-[#0C231F] text-white border-[#0C231F]'
+                  : 'bg-white text-[#5A706B] border-[#DCE6E3]'
+              }`}
+            >
+              Google Analytics (GA4):{' '}
+              {isValidGa4Id(siteForm.trackingConfig?.googleAnalyticsId)
+                ? 'Active'
+                : 'ID বসালে চালু হবে'}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-medium mb-1">
+                Meta / Facebook Pixel ID (শুধু সংখ্যা)
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. 123456789012345"
+                value={siteForm.trackingConfig?.metaPixelId || ''}
+                onChange={(e) =>
+                  setSiteForm({
+                    ...siteForm,
+                    trackingConfig: {
+                      ...(siteForm.trackingConfig || {}),
+                      metaPixelId: e.target.value,
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 bg-white border border-[#DCE6E3] rounded-xl text-xs"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium mb-1">
+                Google Analytics 4 ID (GA4)
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. G-XXXXXXXXXX"
+                value={siteForm.trackingConfig?.googleAnalyticsId || ''}
+                onChange={(e) =>
+                  setSiteForm({
+                    ...siteForm,
+                    trackingConfig: {
+                      ...(siteForm.trackingConfig || {}),
+                      googleAnalyticsId: e.target.value,
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 bg-white border border-[#DCE6E3] rounded-xl text-xs uppercase"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-medium mb-1">
+                Google Search Console Verification Code (ঐচ্ছিক)
+              </label>
+              <input
+                type="text"
+                placeholder="Google Search Console-এর verification content কোড"
+                value={siteForm.seoConfig?.googleSiteVerification || ''}
+                onChange={(e) =>
+                  setSiteForm({
+                    ...siteForm,
+                    seoConfig: {
+                      ...(siteForm.seoConfig || {}),
+                      googleSiteVerification: e.target.value,
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 bg-white border border-[#DCE6E3] rounded-xl text-xs"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-medium mb-1">
+                Homepage SEO Title (Google সার্চ টাইটেল)
+              </label>
+              <input
+                type="text"
+                placeholder="ORZEN — THE ART OF STYLE | Luxury Menswear Bangladesh"
+                value={siteForm.seoConfig?.metaTitle || ''}
+                onChange={(e) =>
+                  setSiteForm({
+                    ...siteForm,
+                    seoConfig: {
+                      ...(siteForm.seoConfig || {}),
+                      metaTitle: e.target.value,
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 bg-white border border-[#DCE6E3] rounded-xl text-xs"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-medium mb-1">
+                Homepage SEO Description (Google ও Facebook প্রিভিউ বিবরণ)
+              </label>
+              <textarea
+                rows={2}
+                placeholder="Shop tailored shirts, panjabi, outerwear, footwear & monochrome menswear in Bangladesh."
+                value={siteForm.seoConfig?.metaDescription || ''}
+                onChange={(e) =>
+                  setSiteForm({
+                    ...siteForm,
+                    seoConfig: {
+                      ...(siteForm.seoConfig || {}),
+                      metaDescription: e.target.value,
+                    },
+                  })
+                }
+                className="w-full px-3 py-2 bg-white border border-[#DCE6E3] rounded-xl text-xs"
+              />
+            </div>
+          </div>
+        </div>
+
         <div>
           <label className="block text-xs font-medium mb-1">Delivery Policy</label>
           <textarea

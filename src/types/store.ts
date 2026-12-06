@@ -254,6 +254,18 @@ export interface SocialLinks {
   youtube?: string;
 }
 
+export interface SeoConfig {
+  metaTitle?: string;
+  metaDescription?: string;
+  keywords?: string;
+  googleSiteVerification?: string;
+}
+
+export interface TrackingConfig {
+  metaPixelId?: string;
+  googleAnalyticsId?: string;
+}
+
 export interface WebsiteSettings {
   id: string;
   brandName: string;
@@ -264,6 +276,8 @@ export interface WebsiteSettings {
   supportPhone: string;
   storeAddress: string;
   socialLinks?: SocialLinks;
+  seoConfig?: SeoConfig;
+  trackingConfig?: TrackingConfig;
   heroBanners: HeroBanner[];
   specialOffer: {
     enabled: boolean;

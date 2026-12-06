@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
   ExternalLink,
@@ -7,6 +7,7 @@ import {
   Tag,
 } from 'lucide-react';
 import { collection, doc, writeBatch } from 'firebase/firestore';
+import { trackInitiateCheckoutEvent, trackPurchaseEvent } from '../lib/analytics';
 import { auth, db } from '../lib/firebase';
 import {
   BD_DISTRICTS,
@@ -103,6 +104,14 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
   }, [district, subtotal, discountAmount, shippingSettings]);
 
   const total = Math.max(0, subtotal - discountAmount + deliveryCharge);
+  const checkoutTrackedRef = useRef(false);
+
+  useEffect(() => {
+    if (!checkoutTrackedRef.current && items.length > 0 && !placedOrder) {
+      checkoutTrackedRef.current = true;
+      trackInitiateCheckoutEvent(items, total);
+    }
+  }, [items, total, placedOrder]);
 
   const handleApplyCoupon = () => {
     const code = couponInput.trim().toUpperCase();
@@ -279,6 +288,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
       await batch.commit();
 
       const fullOrder: Order = { id: orderDocRef.id, ...orderPayload };
+      trackPurchaseEvent(fullOrder);
       if (channel === 'whatsapp') {
         setWhatsappUrl(buildWhatsappLink(fullOrder));
       }

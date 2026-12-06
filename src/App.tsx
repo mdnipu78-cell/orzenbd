@@ -9,6 +9,13 @@ import {
   setDoc,
   where,
 } from 'firebase/firestore';
+import {
+  applyPageSeo,
+  initCustomerTrackers,
+  trackAddToCartEvent,
+  trackPageView,
+  trackViewProduct,
+} from './lib/analytics';
 import { auth, db, PRIMARY_ADMIN_EMAIL } from './lib/firebase';
 import {
   DEFAULT_CATEGORIES,
@@ -372,6 +379,14 @@ export default function App() {
             ...DEFAULT_WEBSITE_SETTINGS.socialLinks,
             ...(storedSite.socialLinks || {}),
           },
+          seoConfig: {
+            ...DEFAULT_WEBSITE_SETTINGS.seoConfig,
+            ...(storedSite.seoConfig || {}),
+          },
+          trackingConfig: {
+            ...DEFAULT_WEBSITE_SETTINGS.trackingConfig,
+            ...(storedSite.trackingConfig || {}),
+          },
           paymentConfig: {
             ...DEFAULT_WEBSITE_SETTINGS.paymentConfig,
             ...(storedSite.paymentConfig || {}),
@@ -566,6 +581,7 @@ export default function App() {
 
   const handleSelectProduct = (product: Product, initialColor?: string) => {
     setActiveProductInitialColor(initialColor);
+    trackViewProduct(product);
     setRecentlyViewedIds((prev) => {
       const next = [product.id, ...prev.filter((id) => id !== product.id)].slice(0, 8);
       localStorage.setItem(STORAGE_RECENT_KEY, JSON.stringify(next));
@@ -627,6 +643,7 @@ export default function App() {
       ];
     });
     if (openBag) setBagOpen(true);
+    trackAddToCartEvent(product, quantity, `${chosenSize} / ${chosenColor}`);
     showToast(
       language === 'bn' ? `${product.name} ব্যাগে যোগ হয়েছে` : `${product.name} added to bag`
     );
@@ -675,6 +692,77 @@ export default function App() {
 
   const activeProduct =
     products.find((p) => p.slug === activeProductSlug) || products[0];
+
+  useEffect(() => {
+    if (currentView === 'admin') return;
+    initCustomerTrackers(websiteSettings.trackingConfig);
+  }, [currentView, websiteSettings.trackingConfig]);
+
+  useEffect(() => {
+    if (currentView === 'admin') {
+      document.title = 'ORZEN Admin Workspace';
+      return;
+    }
+
+    const baseTitle =
+      websiteSettings.seoConfig?.metaTitle?.trim() ||
+      'ORZEN — THE ART OF STYLE | Luxury Menswear Bangladesh';
+    const baseDesc =
+      websiteSettings.seoConfig?.metaDescription?.trim() ||
+      'Shop tailored shirts, panjabi, outerwear, footwear & monochrome menswear in Bangladesh. Cash on Delivery, bKash & Nagad nationwide.';
+    const heroImg = websiteSettings.heroBanners?.[0]?.imageUrl;
+    const verification = websiteSettings.seoConfig?.googleSiteVerification;
+
+    let title = baseTitle;
+    let description = baseDesc;
+    let imageUrl = heroImg;
+    let path = '/';
+
+    if (currentView === 'shop') {
+      const catLabel = selectedCategory && selectedCategory !== 'All' ? `${selectedCategory} Collection` : 'All Collections';
+      title = `${catLabel} | ORZEN`;
+      description = `Browse ${catLabel} at ORZEN — tailored menswear, panjabi, outerwear & accessories delivered across Bangladesh.`;
+      path = selectedCategory && selectedCategory !== 'All' ? `/shop?category=${encodeURIComponent(selectedCategory)}` : '/shop';
+    } else if (currentView === 'product' && activeProduct) {
+      title = `${activeProduct.name} | ORZEN`;
+      description = (activeProduct.description || baseDesc).slice(0, 158);
+      imageUrl = activeProduct.images?.[0] || heroImg;
+      path = `/product/${encodeURIComponent(activeProduct.slug)}`;
+    } else if (currentView === 'journal') {
+      title = 'Editorial Lookbook & Style Journal | ORZEN';
+      description = 'Explore ORZEN lookbook films, tailoring stories, and fabric craft guides from Dhaka.';
+      path = '/journal';
+    } else if (currentView === 'philosophy') {
+      title = 'Our Atelier Story & Craft | ORZEN';
+      description = 'Discover ORZEN — architectural monochrome menswear tailored in Dhaka with nationwide delivery across Bangladesh.';
+      path = '/philosophy';
+    } else if (currentView === 'track-order') {
+      title = 'Track Your Order Live | ORZEN';
+      description = 'Check live order status and courier tracking details for your ORZEN shipment.';
+      path = '/track-order';
+    } else if (currentView === 'checkout') {
+      title = 'Express Checkout | ORZEN';
+      description = 'Complete your ORZEN menswear order with Cash on Delivery, bKash, or Nagad.';
+      path = '/checkout';
+    } else if (currentView === 'wishlist') {
+      title = 'Saved Wishlist | ORZEN';
+      description = 'Your saved luxury menswear pieces at ORZEN.';
+      path = '/wishlist';
+    } else if (currentView === 'account') {
+      title = 'Client Account & Order History | ORZEN';
+      description = 'Manage your saved delivery address and track ORZEN orders.';
+      path = '/account';
+    }
+
+    applyPageSeo({
+      title,
+      description,
+      path,
+      imageUrl,
+      googleSiteVerification: verification,
+    });
+    trackPageView(path, title);
+  }, [currentView, selectedCategory, activeProduct, websiteSettings]);
 
   const handleRefreshAll = async () => {
     await loadPublicStoreData();

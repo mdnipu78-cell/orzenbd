@@ -330,6 +330,18 @@ export const DEFAULT_WEBSITE_SETTINGS: WebsiteSettings = {
     tiktok: '',
     youtube: '',
   },
+  seoConfig: {
+    metaTitle: "ORZEN — THE ART OF STYLE | Luxury Menswear Bangladesh",
+    metaDescription:
+      'Shop tailored shirts, panjabi, outerwear, footwear & monochrome menswear in Bangladesh. Cash on Delivery, bKash & Nagad nationwide.',
+    keywords:
+      "ORZEN, men's fashion Bangladesh, tailored shirts, panjabi, luxury menswear Dhaka, monochrome fashion",
+    googleSiteVerification: '',
+  },
+  trackingConfig: {
+    metaPixelId: '',
+    googleAnalyticsId: '',
+  },
   heroBanners: [
     {
       id: 'hero-1',
