@@ -186,6 +186,7 @@ export default function App() {
   const [websiteSettings, setWebsiteSettings] = useState<WebsiteSettings>(
     DEFAULT_WEBSITE_SETTINGS
   );
+  const [needsSitePlaceholderSync, setNeedsSitePlaceholderSync] = useState(false);
 
   // Admin collections
   const [orders, setOrders] = useState<Order[]>([]);
@@ -340,7 +341,18 @@ export default function App() {
 
       if (siteSnap.exists()) {
         const storedSite = siteSnap.data() as Omit<WebsiteSettings, 'id'>;
-        setWebsiteSettings({
+        const hasLegacyPlaceholders =
+          !storedSite.whatsappNumber ||
+          storedSite.whatsappNumber === '8801700000000' ||
+          !storedSite.supportPhone ||
+          storedSite.supportPhone === '+880 1700-000000' ||
+          storedSite.storeAddress === 'House 42, Road 11, Banani, Dhaka 1213, Bangladesh' ||
+          !storedSite.paymentConfig?.bkashNumber ||
+          storedSite.paymentConfig.bkashNumber === '01700-000000' ||
+          !storedSite.paymentConfig?.nagadNumber ||
+          storedSite.paymentConfig.nagadNumber === '01700-000000';
+
+        const normalizedSite: WebsiteSettings = {
           ...DEFAULT_WEBSITE_SETTINGS,
           ...storedSite,
           id: siteSnap.id,
@@ -374,7 +386,9 @@ export default function App() {
                 ? DEFAULT_WEBSITE_SETTINGS.paymentConfig.nagadNumber
                 : storedSite.paymentConfig.nagadNumber,
           },
-        });
+        };
+        setWebsiteSettings(normalizedSite);
+        setNeedsSitePlaceholderSync(hasLegacyPlaceholders);
       }
 
       setReviews(
@@ -447,6 +461,20 @@ export default function App() {
       console.error('Admin data fetch error:', err);
     }
   }, []);
+
+  useEffect(() => {
+    if (!isAdmin || !needsSitePlaceholderSync) return;
+    setNeedsSitePlaceholderSync(false);
+    setDoc(
+      doc(db, 'websiteSettings', 'main'),
+      {
+        ...websiteSettings,
+        id: 'main',
+        updatedAt: new Date().toISOString(),
+      },
+      { merge: true }
+    ).catch(() => {});
+  }, [isAdmin, needsSitePlaceholderSync, websiteSettings]);
 
   useEffect(() => {
     loadPublicStoreData();
