@@ -10,6 +10,15 @@ export type OrderStatus =
 
 export type PaymentMethod = 'COD' | 'bKash' | 'Nagad';
 
+export type CourierPartnerId =
+  | 'steadfast'
+  | 'pathao'
+  | 'redx'
+  | 'sundarban'
+  | 'sa-paribahan'
+  | 'own-rider'
+  | 'custom';
+
 export type PaymentStatus =
   | 'Pending'
   | 'Verification Pending'
@@ -126,6 +135,12 @@ export interface Order {
   orderStatus: OrderStatus;
   orderChannel: 'web' | 'whatsapp';
   stockDeducted: boolean;
+  courierCode?: CourierPartnerId | string;
+  courierName?: string;
+  courierTrackingId?: string;
+  courierTrackingUrl?: string;
+  courierDispatchedAt?: string;
+  courierNote?: string;
   createdAt: string;
   updatedAt?: string;
 }
@@ -141,6 +156,11 @@ export interface OrderTrackingRecord {
   deliveryCharge: number;
   discountAmount?: number;
   orderChannel: 'web' | 'whatsapp';
+  courierCode?: CourierPartnerId | string;
+  courierName?: string;
+  courierTrackingId?: string;
+  courierTrackingUrl?: string;
+  courierDispatchedAt?: string;
   items: {
     name: string;
     size: string;
@@ -195,6 +215,8 @@ export interface ShippingSettings {
   freeShippingThreshold: number;
   estimatedDaysInside: string;
   estimatedDaysOutside: string;
+  defaultCourier?: CourierPartnerId | string;
+  enabledCouriers?: string[];
   updatedAt?: string;
 }
 

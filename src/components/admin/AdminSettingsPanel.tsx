@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, Shield, Trash2, Upload } from 'lucide-react';
+import { Plus, Shield, Trash2, Truck, Upload } from 'lucide-react';
 import { addDoc, collection, deleteDoc, doc, setDoc } from 'firebase/firestore';
+import { COURIER_PARTNERS } from '../../lib/couriers';
 import { auth, db, PRIMARY_ADMIN_EMAIL, uploadMediaFile } from '../../lib/firebase';
 import { formatBDT } from '../../lib/i18n';
 import {
@@ -41,12 +42,20 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
   const [cMin, setCMin] = useState(1500);
   const [cExp, setCExp] = useState('2027-12-31');
 
-  // Shipping form
+  // Shipping & Courier form
   const [insideDhaka, setInsideDhaka] = useState(shippingSettings.insideDhakaCharge);
   const [outsideDhaka, setOutsideDhaka] = useState(shippingSettings.outsideDhakaCharge);
   const [freeThreshold, setFreeThreshold] = useState(shippingSettings.freeShippingThreshold);
   const [estInside, setEstInside] = useState(shippingSettings.estimatedDaysInside);
   const [estOutside, setEstOutside] = useState(shippingSettings.estimatedDaysOutside);
+  const [defaultCourier, setDefaultCourier] = useState(
+    shippingSettings.defaultCourier || 'steadfast'
+  );
+  const [enabledCouriers, setEnabledCouriers] = useState<string[]>(
+    shippingSettings.enabledCouriers && shippingSettings.enabledCouriers.length > 0
+      ? shippingSettings.enabledCouriers
+      : ['steadfast', 'pathao', 'redx', 'sundarban', 'own-rider']
+  );
 
   // Website / Banners / Payment state
   const [siteForm, setSiteForm] = useState<WebsiteSettings>(websiteSettings);
@@ -57,6 +66,12 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
     setFreeThreshold(shippingSettings.freeShippingThreshold);
     setEstInside(shippingSettings.estimatedDaysInside);
     setEstOutside(shippingSettings.estimatedDaysOutside);
+    setDefaultCourier(shippingSettings.defaultCourier || 'steadfast');
+    setEnabledCouriers(
+      shippingSettings.enabledCouriers && shippingSettings.enabledCouriers.length > 0
+        ? shippingSettings.enabledCouriers
+        : ['steadfast', 'pathao', 'redx', 'sundarban', 'own-rider']
+    );
   }, [shippingSettings]);
 
   useEffect(() => {
@@ -126,9 +141,11 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
         freeShippingThreshold: Number(freeThreshold) || 0,
         estimatedDaysInside: estInside,
         estimatedDaysOutside: estOutside,
+        defaultCourier,
+        enabledCouriers,
         updatedAt: new Date().toISOString(),
       });
-      setNotice('Shipping settings saved to Firestore.');
+      setNotice('Shipping & courier settings saved to Firestore.');
       await onRefresh();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Unable to save shipping settings.');
@@ -333,10 +350,16 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
   }
 
   if (section === 'shipping') {
+    const toggleCourier = (id: string) => {
+      setEnabledCouriers((prev) =>
+        prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+      );
+    };
+
     return (
       <form
         onSubmit={handleSaveShipping}
-        className="border border-[#E5E5E5] bg-white p-6 sm:p-8 max-w-2xl space-y-5"
+        className="border border-[#DCE6E3] rounded-3xl bg-white p-6 sm:p-8 max-w-3xl space-y-6"
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
@@ -345,7 +368,7 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
               type="number"
               value={insideDhaka}
               onChange={(e) => setInsideDhaka(Number(e.target.value))}
-              className="w-full px-3 py-2 border border-[#E5E5E5] text-sm"
+              className="w-full px-3 py-2 border border-[#DCE6E3] rounded-xl text-sm"
             />
           </div>
           <div>
@@ -354,7 +377,7 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
               type="number"
               value={outsideDhaka}
               onChange={(e) => setOutsideDhaka(Number(e.target.value))}
-              className="w-full px-3 py-2 border border-[#E5E5E5] text-sm"
+              className="w-full px-3 py-2 border border-[#DCE6E3] rounded-xl text-sm"
             />
           </div>
           <div>
@@ -363,7 +386,7 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
               type="number"
               value={freeThreshold}
               onChange={(e) => setFreeThreshold(Number(e.target.value))}
-              className="w-full px-3 py-2 border border-[#E5E5E5] text-sm"
+              className="w-full px-3 py-2 border border-[#DCE6E3] rounded-xl text-sm"
             />
           </div>
           <div>
@@ -372,7 +395,7 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
               type="text"
               value={estInside}
               onChange={(e) => setEstInside(e.target.value)}
-              className="w-full px-3 py-2 border border-[#E5E5E5] text-sm"
+              className="w-full px-3 py-2 border border-[#DCE6E3] rounded-xl text-sm"
             />
           </div>
           <div className="sm:col-span-2">
@@ -381,10 +404,77 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
               type="text"
               value={estOutside}
               onChange={(e) => setEstOutside(e.target.value)}
-              className="w-full px-3 py-2 border border-[#E5E5E5] text-sm"
+              className="w-full px-3 py-2 border border-[#DCE6E3] rounded-xl text-sm"
             />
           </div>
         </div>
+
+        <div className="border border-[#DCE6E3] bg-[#EFF3F2]/60 rounded-2xl p-5 space-y-4">
+          <div className="flex items-start gap-2.5">
+            <Truck className="w-4 h-4 text-[#0C231F] mt-0.5 shrink-0" />
+            <div>
+              <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0C231F]">
+                Courier Partners (কুরিয়ার ডিসপ্যাচ সেটআপ)
+              </h3>
+              <p className="text-[11px] text-[#5A706B] mt-0.5 leading-relaxed">
+                অর্ডার ম্যানেজমেন্ট থেকে কোন কোন কুরিয়ারে পার্সেল পাঠাবেন তা সিলেক্ট করুন। কাস্টমার ওয়েবসাইট থেকে পার্সেলের লাইভ ট্র্যাকিং লিংক ও হোয়াটসঅ্যাপ নোটিফিকেশন পাবেন।
+              </p>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium mb-1.5">
+              Default Courier (প্রাইমারি কুরিয়ার)
+            </label>
+            <select
+              value={defaultCourier}
+              onChange={(e) => setDefaultCourier(e.target.value)}
+              className="w-full sm:w-80 px-3 py-2.5 bg-white border border-[#DCE6E3] rounded-xl text-sm"
+            >
+              {COURIER_PARTNERS.map((cp) => (
+                <option key={cp.id} value={cp.id}>
+                  {cp.name} ({cp.nameBn})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <p className="text-xs font-medium mb-2">Active Courier Services in Dispatch Panel</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {COURIER_PARTNERS.map((cp) => {
+                const checked = enabledCouriers.includes(cp.id);
+                return (
+                  <label
+                    key={cp.id}
+                    className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-xs cursor-pointer transition-colors ${
+                      checked
+                        ? 'bg-white border-[#0C231F] text-[#0C231F] font-medium'
+                        : 'bg-white/60 border-[#DCE6E3] text-[#5A706B]'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleCourier(cp.id)}
+                      />
+                      <span>
+                        {cp.name}{' '}
+                        <span className="text-[11px] text-[#5A706B]">· {cp.nameBn}</span>
+                      </span>
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+
+          <p className="text-[11px] text-[#4B635E] leading-relaxed border-t border-[#DCE6E3] pt-3">
+            নিরাপত্তার জন্য Steadfast/Pathao/RedX মার্চেন্ট API Key ওভার-দ্যা-ব্রাউজার (Netlify static build)-এ রাখা হয় না। অর্ডার পেজ থেকে ১ ক্লিকে কাস্টমারের নাম-ঠিকানা-COD কপি করে কুরিয়ার পোর্টালে বুকিং দিন, তারপর CN/Tracking নম্বর বসালেই কাস্টমার লাইভ ট্র্যাকিং লিংক ও WhatsApp মেসেজ পেয়ে যাবেন।
+          </p>
+        </div>
+
         {notice && <p className="text-xs text-[#0C231F] font-medium">{notice}</p>}
         {errorMsg && <p className="text-xs text-red-700">{errorMsg}</p>}
         <button
@@ -392,7 +482,7 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
           disabled={saving}
           className="px-6 py-3 rounded-xl bg-[#0C231F] text-white text-xs tracking-[0.2em] uppercase font-semibold"
         >
-          {saving ? 'Saving...' : 'Save Shipping Rules'}
+          {saving ? 'Saving...' : 'Save Shipping & Courier Rules'}
         </button>
       </form>
     );

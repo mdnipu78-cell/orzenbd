@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { User as FirebaseUser } from 'firebase/auth';
-import { LogOut, ShieldCheck } from 'lucide-react';
+import { ExternalLink, LogOut, ShieldCheck, Truck } from 'lucide-react';
 import {
   collection,
   doc,
@@ -16,6 +16,7 @@ import {
   signInWithPopup,
   signOut,
 } from '../lib/firebase';
+import { resolveCourierTrackingUrl } from '../lib/couriers';
 import { BD_DISTRICTS, formatBDT } from '../lib/i18n';
 import { CustomerProfile, Language, Order } from '../types/store';
 
@@ -282,33 +283,64 @@ export const AccountView: React.FC<AccountViewProps> = ({
                 : 'No orders placed under this account yet.'}
             </div>
           ) : (
-            myOrders.map((ord) => (
-              <div key={ord.id} className="border border-[#E5E5E5] p-5 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <p className="text-sm font-semibold tabular-nums">{ord.orderNumber}</p>
-                    <p className="text-xs text-[#767676]">
-                      {new Date(ord.createdAt).toLocaleDateString()} · {ord.paymentMethod} ({ord.paymentStatus})
-                    </p>
+            myOrders.map((ord) => {
+              const courierLiveUrl = resolveCourierTrackingUrl(
+                ord.courierCode,
+                ord.courierTrackingId,
+                ord.courierTrackingUrl
+              );
+              return (
+                <div key={ord.id} className="border border-[#E5E5E5] p-5 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <p className="text-sm font-semibold tabular-nums">{ord.orderNumber}</p>
+                      <p className="text-xs text-[#767676]">
+                        {new Date(ord.createdAt).toLocaleDateString()} · {ord.paymentMethod} ({ord.paymentStatus})
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <span className="inline-block px-2.5 py-1 bg-[#0B0B0B] text-white text-[10px] tracking-[0.16em] uppercase">
+                        {ord.orderStatus}
+                      </span>
+                      <p className="text-sm font-semibold tabular-nums mt-1">
+                        {formatBDT(ord.total)}
+                      </p>
+                    </div>
                   </div>
-                  <div className="text-right">
-                    <span className="inline-block px-2.5 py-1 bg-[#0B0B0B] text-white text-[10px] tracking-[0.16em] uppercase">
-                      {ord.orderStatus}
-                    </span>
-                    <p className="text-sm font-semibold tabular-nums mt-1">
-                      {formatBDT(ord.total)}
-                    </p>
-                  </div>
+                  {(ord.courierName || ord.courierTrackingId) && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 bg-[#F6F6F4] border border-[#E5E5E5] px-3 py-2 text-xs">
+                      <span className="inline-flex items-center gap-1.5 text-[#1F1F1F]">
+                        <Truck className="w-3.5 h-3.5" />
+                        <span className="font-medium">{ord.courierName || 'Courier'}</span>
+                        {ord.courierTrackingId && (
+                          <span className="text-[#5C5C5C] tabular-nums">
+                            · CN: {ord.courierTrackingId}
+                          </span>
+                        )}
+                      </span>
+                      {courierLiveUrl && (
+                        <a
+                          href={courierLiveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 font-semibold underline underline-offset-4"
+                        >
+                          Live Track
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      )}
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => onTrackOrder(ord.orderNumber, ord.phone)}
+                    className="text-xs tracking-[0.16em] uppercase underline underline-offset-4"
+                  >
+                    Track Shipment →
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => onTrackOrder(ord.orderNumber, ord.phone)}
-                  className="text-xs tracking-[0.16em] uppercase underline underline-offset-4"
-                >
-                  Track Shipment →
-                </button>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
       </div>

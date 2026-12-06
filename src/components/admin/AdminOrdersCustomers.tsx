@@ -1,13 +1,15 @@
 import React, { useMemo, useState } from 'react';
 import {
   Check,
+  Copy,
+  ExternalLink,
   Eye,
   EyeOff,
-  FileText,
   MessageCircle,
   Printer,
   Star,
   Trash2,
+  Truck,
   X,
 } from 'lucide-react';
 import {
@@ -16,6 +18,13 @@ import {
   runTransaction,
   updateDoc,
 } from 'firebase/firestore';
+import {
+  COURIER_PARTNERS,
+  buildCourierBookingCopyText,
+  buildCustomerCourierWhatsAppUrl,
+  getCourierPartner,
+  resolveCourierTrackingUrl,
+} from '../../lib/couriers';
 import { db } from '../../lib/firebase';
 import { formatBDT } from '../../lib/i18n';
 import {
@@ -25,6 +34,8 @@ import {
   PaymentStatus,
   Product,
   ProductReview,
+  ShippingSettings,
+  WebsiteSettings,
 } from '../../types/store';
 
 interface AdminOrdersCustomersProps {
@@ -33,6 +44,8 @@ interface AdminOrdersCustomersProps {
   products: Product[];
   customers: CustomerProfile[];
   reviews: ProductReview[];
+  shippingSettings?: ShippingSettings;
+  websiteSettings?: WebsiteSettings;
   onRefresh: () => Promise<void>;
 }
 
@@ -59,12 +72,170 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
   products,
   customers,
   reviews,
+  shippingSettings,
+  websiteSettings,
   onRefresh,
 }) => {
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [dispatchOrder, setDispatchOrder] = useState<Order | null>(null);
+  const [courierCode, setCourierCode] = useState<string>('steadfast');
+  const [customCourierName, setCustomCourierName] = useState<string>('');
+  const [courierTrackingId, setCourierTrackingId] = useState<string>('');
+  const [courierTrackingUrl, setCourierTrackingUrl] = useState<string>('');
+  const [courierNote, setCourierNote] = useState<string>('');
+  const [markShipped, setMarkShipped] = useState<boolean>(true);
+  const [copiedParcel, setCopiedParcel] = useState<boolean>(false);
+  const [savingDispatch, setSavingDispatch] = useState<boolean>(false);
+  const [dispatchNotice, setDispatchNotice] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [txError, setTxError] = useState<string | null>(null);
+
+  const availableCouriers = useMemo(() => {
+    const enabled = shippingSettings?.enabledCouriers;
+    if (!enabled || enabled.length === 0) return COURIER_PARTNERS;
+    const filtered = COURIER_PARTNERS.filter(
+      (c) => enabled.includes(c.id) || c.id === 'custom'
+    );
+    return filtered.length > 0 ? filtered : COURIER_PARTNERS;
+  }, [shippingSettings]);
+
+  const openDispatchModal = (ord: Order) => {
+    const defaultCode =
+      ord.courierCode ||
+      shippingSettings?.defaultCourier ||
+      availableCouriers[0]?.id ||
+      'steadfast';
+    const knownPartner = getCourierPartner(defaultCode);
+    setDispatchOrder(ord);
+    setCourierCode(knownPartner ? defaultCode : 'custom');
+    setCustomCourierName(
+      !knownPartner ? ord.courierName || '' : defaultCode === 'custom' ? ord.courierName || '' : ''
+    );
+    setCourierTrackingId(ord.courierTrackingId || '');
+    setCourierTrackingUrl(ord.courierTrackingUrl || '');
+    setCourierNote(ord.courierNote || '');
+    setMarkShipped(['Pending', 'Confirmed', 'Processing'].includes(ord.orderStatus));
+    setCopiedParcel(false);
+    setDispatchNotice(null);
+    setTxError(null);
+  };
+
+  const handleCopyParcelInfo = async (ord: Order) => {
+    const text = buildCourierBookingCopyText(ord);
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedParcel(true);
+      window.setTimeout(() => setCopiedParcel(false), 2500);
+    } catch {
+      setDispatchNotice(text);
+    }
+  };
+
+  const handleSaveCourierDispatch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!dispatchOrder) return;
+    setSavingDispatch(true);
+    setTxError(null);
+    setDispatchNotice(null);
+
+    const partner = getCourierPartner(courierCode);
+    const resolvedName =
+      courierCode === 'custom'
+        ? customCourierName.trim() || 'Courier Partner'
+        : partner?.name || 'Courier Partner';
+    const trimmedTrackingId = courierTrackingId.trim();
+    const resolvedUrl = resolveCourierTrackingUrl(
+      courierCode,
+      trimmedTrackingId,
+      courierTrackingUrl
+    );
+    const nextOrderStatus: OrderStatus = markShipped
+      ? 'Shipped'
+      : dispatchOrder.orderStatus;
+
+    try {
+      const shouldDeductStock =
+        !dispatchOrder.stockDeducted &&
+        ['Confirmed', 'Processing', 'Shipped', 'Delivered'].includes(nextOrderStatus);
+
+      const dispatchedAt = dispatchOrder.courierDispatchedAt || new Date().toISOString();
+
+      await runTransaction(db, async (tx) => {
+        const orderRef = doc(db, 'orders', dispatchOrder.id);
+        const orderSnap = await tx.get(orderRef);
+        if (!orderSnap.exists()) throw new Error('Order not found');
+        const liveOrder = orderSnap.data() as Order;
+
+        let deductedNow = Boolean(liveOrder.stockDeducted);
+        if (shouldDeductStock && !liveOrder.stockDeducted) {
+          for (const item of liveOrder.items) {
+            if (!item.productId) continue;
+            const prodRef = doc(db, 'products', item.productId);
+            const prodSnap = await tx.get(prodRef);
+            if (prodSnap.exists()) {
+              const pData = prodSnap.data() as Product;
+              const nextStock = Math.max(0, (pData.stock || 0) - item.quantity);
+              tx.update(prodRef, {
+                stock: nextStock,
+                salesCount: (pData.salesCount || 0) + item.quantity,
+                updatedAt: new Date().toISOString(),
+              });
+            }
+          }
+          deductedNow = true;
+        }
+
+        const now = new Date().toISOString();
+        tx.update(orderRef, {
+          courierCode,
+          courierName: resolvedName,
+          courierTrackingId: trimmedTrackingId,
+          courierTrackingUrl: resolvedUrl,
+          courierNote: courierNote.trim(),
+          courierDispatchedAt: dispatchedAt,
+          orderStatus: nextOrderStatus,
+          stockDeducted: deductedNow,
+          updatedAt: now,
+        });
+
+        if (liveOrder.trackingKey) {
+          tx.set(
+            doc(db, 'orderTracking', liveOrder.trackingKey),
+            {
+              courierCode,
+              courierName: resolvedName,
+              courierTrackingId: trimmedTrackingId,
+              courierTrackingUrl: resolvedUrl,
+              courierDispatchedAt: dispatchedAt,
+              orderStatus: nextOrderStatus,
+              updatedAt: now,
+            },
+            { merge: true }
+          );
+        }
+      });
+
+      setDispatchOrder({
+        ...dispatchOrder,
+        courierCode,
+        courierName: resolvedName,
+        courierTrackingId: trimmedTrackingId,
+        courierTrackingUrl: resolvedUrl,
+        courierNote: courierNote.trim(),
+        courierDispatchedAt: dispatchedAt,
+        orderStatus: nextOrderStatus,
+      });
+      setDispatchNotice(
+        `Saved! ${resolvedName}${trimmedTrackingId ? ` (CN: ${trimmedTrackingId})` : ''} updated.`
+      );
+      await onRefresh();
+    } catch (err) {
+      setTxError(err instanceof Error ? err.message : 'Unable to save courier dispatch.');
+    } finally {
+      setSavingDispatch(false);
+    }
+  };
 
   const visibleOrders = useMemo(() => {
     const base =
@@ -480,11 +651,29 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
                 </select>
               </div>
 
+              {(ord.courierName || ord.courierTrackingId) && (
+                <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#EFF3F2] text-[11px] text-[#0C231F]">
+                  <span className="inline-flex items-center gap-1.5 font-medium truncate">
+                    <Truck className="w-3.5 h-3.5 shrink-0" />
+                    {ord.courierName || 'Courier'}
+                    {ord.courierTrackingId ? ` · ${ord.courierTrackingId}` : ''}
+                  </span>
+                </div>
+              )}
+
               <div className="flex items-center gap-2 pt-1">
                 <button
                   type="button"
+                  onClick={() => openDispatchModal(ord)}
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-[#0C231F] text-white text-xs font-medium"
+                >
+                  <Truck className="w-3.5 h-3.5" />
+                  Courier
+                </button>
+                <button
+                  type="button"
                   onClick={() => setSelectedOrder(ord)}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-xl border border-[#DCE6E3] text-xs font-medium text-[#0C231F]"
+                  className="px-3.5 py-2 rounded-xl border border-[#DCE6E3] text-xs font-medium text-[#0C231F] inline-flex items-center gap-1"
                 >
                   <Eye className="w-3.5 h-3.5" />
                   Invoice
@@ -493,10 +682,10 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
                   href={`https://wa.me/88${ord.phone.replace(/\D/g, '').replace(/^88/, '')}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-4 py-2 rounded-xl bg-[#0C231F] text-white text-xs font-medium inline-flex items-center gap-1.5"
+                  className="px-3 py-2 rounded-xl border border-[#DCE6E3] text-[#0C231F] text-xs font-medium inline-flex items-center gap-1"
+                  aria-label="WhatsApp customer"
                 >
                   <MessageCircle className="w-3.5 h-3.5" />
-                  WhatsApp
                 </a>
               </div>
             </div>
@@ -581,12 +770,27 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
                         </option>
                       ))}
                     </select>
+                    {ord.courierName && (
+                      <p className="text-[11px] text-[#0C231F] font-medium mt-1 flex items-center gap-1">
+                        <Truck className="w-3 h-3" />
+                        {ord.courierName}
+                        {ord.courierTrackingId ? ` (${ord.courierTrackingId})` : ''}
+                      </p>
+                    )}
                     {ord.stockDeducted && (
-                      <p className="text-[10px] text-[#767676] mt-1">Stock synced</p>
+                      <p className="text-[10px] text-[#767676] mt-0.5">Stock synced</p>
                     )}
                   </td>
                   <td className="p-4 text-right">
                     <div className="inline-flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => openDispatchModal(ord)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#0C231F] text-white text-xs hover:bg-[#143731]"
+                      >
+                        <Truck className="w-3.5 h-3.5" />
+                        Courier
+                      </button>
                       <button
                         type="button"
                         onClick={() => setSelectedOrder(ord)}
@@ -613,20 +817,237 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
         </table>
       </div>
 
-      {/* Printable Invoice / Order Detail Modal */}
+      {/* Courier Dispatch Modal */}
+      {dispatchOrder && (() => {
+        const partner = getCourierPartner(courierCode);
+        const currentCourierName =
+          courierCode === 'custom'
+            ? customCourierName.trim() || 'Courier Partner'
+            : partner?.name || 'Courier Partner';
+        const previewLiveUrl = resolveCourierTrackingUrl(
+          courierCode,
+          courierTrackingId,
+          courierTrackingUrl
+        );
+        const codCollect =
+          dispatchOrder.paymentStatus === 'Paid'
+            ? 0
+            : Math.max(0, Math.round(dispatchOrder.total || 0));
+
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0C231F]/65">
+            <div className="bg-white border border-[#DCE6E3] rounded-3xl max-w-xl w-full p-6 sm:p-7 space-y-5 max-h-[92vh] overflow-y-auto shadow-xl">
+              <div className="flex items-start justify-between border-b border-[#DCE6E3] pb-4">
+                <div>
+                  <p className="text-[11px] tracking-[0.2em] uppercase text-[#5A706B]">
+                    COURIER DISPATCH · {dispatchOrder.orderNumber}
+                  </p>
+                  <h3 className="font-editorial text-2xl font-medium text-[#0C231F] mt-0.5">
+                    {dispatchOrder.customerName}
+                  </h3>
+                  <p className="text-xs text-[#5A706B]">
+                    {dispatchOrder.phone} · {dispatchOrder.area ? `${dispatchOrder.area}, ` : ''}
+                    {dispatchOrder.district} · Collect:{' '}
+                    <span className="font-semibold text-[#0C231F]">{formatBDT(codCollect)}</span>
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDispatchOrder(null)}
+                  className="p-2 rounded-xl border border-[#DCE6E3] text-[#0C231F]"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Quick Parcel Booking Helper */}
+              <div className="rounded-2xl bg-[#EFF3F2] border border-[#DCE6E3] p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-semibold text-[#0C231F]">
+                    Step 1: পার্সেল বুকিং (Steadfast / Pathao / RedX)
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleCopyParcelInfo(dispatchOrder)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0C231F] text-white text-xs font-medium"
+                  >
+                    {copiedParcel ? (
+                      <>
+                        <Check className="w-3.5 h-3.5" />
+                        Copied Parcel Info!
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        Copy Name, Address & COD
+                      </>
+                    )}
+                  </button>
+                  {partner?.portalUrl && (
+                    <a
+                      href={partner.portalUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#0C231F] bg-white text-[#0C231F] text-xs font-medium"
+                    >
+                      Open {partner.name}
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  )}
+                </div>
+              </div>
+
+              {/* Step 2: Save Tracking / CN */}
+              <form onSubmit={handleSaveCourierDispatch} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-medium mb-1">
+                    Courier Partner (কুরিয়ার বেছে নিন)
+                  </label>
+                  <select
+                    value={courierCode}
+                    onChange={(e) => setCourierCode(e.target.value)}
+                    className="w-full px-3 py-2.5 border border-[#DCE6E3] rounded-xl text-sm bg-white"
+                  >
+                    {availableCouriers.map((cp) => (
+                      <option key={cp.id} value={cp.id}>
+                        {cp.name} ({cp.nameBn})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {courierCode === 'custom' && (
+                  <div>
+                    <label className="block text-xs font-medium mb-1">Courier Name</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. Paperfly / eCourier / Janani"
+                      value={customCourierName}
+                      onChange={(e) => setCustomCourierName(e.target.value)}
+                      className="w-full px-3 py-2 border border-[#DCE6E3] rounded-xl text-sm"
+                    />
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-xs font-medium mb-1">
+                    Consignment / Tracking ID (রসিদ বা CN নম্বর)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder={partner?.trackingHint || 'Enter CN / Tracking ID'}
+                    value={courierTrackingId}
+                    onChange={(e) => setCourierTrackingId(e.target.value)}
+                    className="w-full px-3 py-2.5 border border-[#DCE6E3] rounded-xl text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium mb-1">
+                    Custom Tracking Link (ঐচ্ছিক — খালি রাখলে অটো তৈরি হবে)
+                  </label>
+                  <input
+                    type="url"
+                    placeholder={previewLiveUrl || 'https://...'}
+                    value={courierTrackingUrl}
+                    onChange={(e) => setCourierTrackingUrl(e.target.value)}
+                    className="w-full px-3 py-2 border border-[#DCE6E3] rounded-xl text-xs"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium mb-1">
+                    Internal Dispatch / Rider Note (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Hub Mirpur 12 · Handed over 5 PM"
+                    value={courierNote}
+                    onChange={(e) => setCourierNote(e.target.value)}
+                    className="w-full px-3 py-2 border border-[#DCE6E3] rounded-xl text-xs"
+                  />
+                </div>
+
+                <label className="flex items-center gap-2 text-xs text-[#0C231F]">
+                  <input
+                    type="checkbox"
+                    checked={markShipped}
+                    onChange={(e) => setMarkShipped(e.target.checked)}
+                  />
+                  Mark Order Status as &quot;Shipped&quot; &amp; sync stock inventory
+                </label>
+
+                {dispatchNotice && (
+                  <p className="text-xs text-[#0C231F] bg-[#EFF3F2] border border-[#DCE6E3] rounded-xl p-3 font-medium whitespace-pre-wrap">
+                    {dispatchNotice}
+                  </p>
+                )}
+                {txError && (
+                  <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl p-3">
+                    {txError}
+                  </p>
+                )}
+
+                <div className="flex flex-wrap items-center gap-2 pt-2">
+                  <button
+                    type="submit"
+                    disabled={savingDispatch}
+                    className="flex-1 min-w-[160px] py-3 rounded-xl bg-[#0C231F] text-white text-xs tracking-[0.16em] uppercase font-semibold disabled:opacity-50"
+                  >
+                    {savingDispatch ? 'Saving...' : 'Save Courier Dispatch'}
+                  </button>
+                  <a
+                    href={buildCustomerCourierWhatsAppUrl(
+                      dispatchOrder,
+                      currentCourierName,
+                      courierTrackingId.trim(),
+                      previewLiveUrl
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl border border-[#0C231F] text-[#0C231F] text-xs font-semibold"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    Send WhatsApp Tracking
+                  </a>
+                </div>
+              </form>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* Printable Invoice / Shipping Label Modal */}
       {selectedOrder && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B0B0B]/60">
           <div className="bg-white border border-[#0B0B0B] max-w-2xl w-full p-6 sm:p-8 space-y-6 max-h-[90vh] overflow-y-auto">
             <div className="flex items-start justify-between border-b border-[#E5E5E5] pb-4">
               <div>
                 <p className="text-[11px] tracking-[0.24em] uppercase text-[#767676]">
-                  ORZEN — ORDER INVOICE
+                  ORZEN — ORDER INVOICE & PARCEL SLIP
                 </p>
                 <h3 className="font-editorial text-2xl font-medium mt-1">
                   {selectedOrder.orderNumber}
                 </h3>
+                <p className="text-[11px] text-[#5C5C5C] mt-1">
+                  From: {websiteSettings?.brandName || 'ORZEN'} ·{' '}
+                  {websiteSettings?.supportPhone || '01973974335'} ·{' '}
+                  {websiteSettings?.storeAddress ||
+                    'Adhunik Tower, Block Dha, Pallabi, Mirpur 12, Dhaka'}
+                </p>
               </div>
               <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => openDispatchModal(selectedOrder)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0C231F] text-white text-xs"
+                >
+                  <Truck className="w-3.5 h-3.5" />
+                  Courier
+                </button>
                 <button
                   type="button"
                   onClick={() => window.print()}
@@ -647,7 +1068,7 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs bg-[#F6F6F4] p-4 border border-[#E5E5E5]">
               <div className="space-y-1">
-                <p className="font-semibold uppercase tracking-[0.14em]">Customer</p>
+                <p className="font-semibold uppercase tracking-[0.14em]">Deliver To</p>
                 <p>{selectedOrder.customerName}</p>
                 <p>{selectedOrder.phone}</p>
                 <p>
@@ -656,11 +1077,25 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
                 {selectedOrder.notes && <p className="italic">Note: {selectedOrder.notes}</p>}
               </div>
               <div className="space-y-1">
-                <p className="font-semibold uppercase tracking-[0.14em]">Payment & Status</p>
+                <p className="font-semibold uppercase tracking-[0.14em]">Payment & Courier</p>
                 <p>Channel: {selectedOrder.orderChannel.toUpperCase()}</p>
                 <p>
                   Method: {selectedOrder.paymentMethod} ({selectedOrder.paymentStatus})
                 </p>
+                <p className="font-semibold">
+                  COD Payable:{' '}
+                  {selectedOrder.paymentStatus === 'Paid'
+                    ? '৳0 (Paid)'
+                    : formatBDT(selectedOrder.total)}
+                </p>
+                {selectedOrder.courierName && (
+                  <p>
+                    Courier: {selectedOrder.courierName}
+                    {selectedOrder.courierTrackingId
+                      ? ` · CN: ${selectedOrder.courierTrackingId}`
+                      : ''}
+                  </p>
+                )}
                 {selectedOrder.senderNumber && <p>Sender: {selectedOrder.senderNumber}</p>}
                 {selectedOrder.transactionId && <p>TrxID: {selectedOrder.transactionId}</p>}
                 <p>Order Status: {selectedOrder.orderStatus}</p>

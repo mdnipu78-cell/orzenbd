@@ -88,6 +88,12 @@
         "orderStatus": { "type": "string", "enum": ["Pending", "Confirmed", "Processing", "Shipped", "Delivered", "Cancelled"] },
         "orderChannel": { "type": "string", "enum": ["web", "whatsapp"] },
         "stockDeducted": { "type": "boolean" },
+        "courierCode": { "type": "string" },
+        "courierName": { "type": "string" },
+        "courierTrackingId": { "type": "string" },
+        "courierTrackingUrl": { "type": "string" },
+        "courierDispatchedAt": { "type": "string" },
+        "courierNote": { "type": "string" },
         "createdAt": { "type": "string" },
         "updatedAt": { "type": "string" }
       },
@@ -108,6 +114,11 @@
         "deliveryCharge": { "type": "number" },
         "discountAmount": { "type": "number" },
         "orderChannel": { "type": "string" },
+        "courierCode": { "type": "string" },
+        "courierName": { "type": "string" },
+        "courierTrackingId": { "type": "string" },
+        "courierTrackingUrl": { "type": "string" },
+        "courierDispatchedAt": { "type": "string" },
         "items": { "type": "array" },
         "createdAt": { "type": "string" },
         "updatedAt": { "type": "string" }
@@ -193,6 +204,8 @@
         "freeShippingThreshold": { "type": "number" },
         "estimatedDaysInside": { "type": "string" },
         "estimatedDaysOutside": { "type": "string" },
+        "defaultCourier": { "type": "string" },
+        "enabledCouriers": { "type": "array", "items": { "type": "string" } },
         "updatedAt": { "type": "string" }
       },
       "required": ["insideDhakaCharge", "outsideDhakaCharge"]

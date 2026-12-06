@@ -312,6 +312,8 @@ export const DEFAULT_SHIPPING_SETTINGS: ShippingSettings = {
   freeShippingThreshold: 6000,
   estimatedDaysInside: '24–48 Hours',
   estimatedDaysOutside: '2–4 Business Days',
+  defaultCourier: 'steadfast',
+  enabledCouriers: ['steadfast', 'pathao', 'redx', 'sundarban', 'own-rider'],
 };
 
 export const DEFAULT_WEBSITE_SETTINGS: WebsiteSettings = {

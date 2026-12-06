@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { PackageSearch, Search } from 'lucide-react';
+import { ExternalLink, PackageSearch, Search, Truck } from 'lucide-react';
 import { doc, getDoc } from 'firebase/firestore';
+import { resolveCourierTrackingUrl } from '../lib/couriers';
 import { db } from '../lib/firebase';
 import { buildTrackingKey, formatBDT, isValidBdPhone, t } from '../lib/i18n';
 import { Language, OrderStatus, OrderTrackingRecord } from '../types/store';
@@ -178,6 +179,52 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
               })}
             </div>
           )}
+
+          {(result.courierName || result.courierTrackingId) && (() => {
+            const liveUrl = resolveCourierTrackingUrl(
+              result.courierCode,
+              result.courierTrackingId,
+              result.courierTrackingUrl
+            );
+            return (
+              <div className="border border-[#0B0B0B] bg-[#F6F6F4] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-start gap-3">
+                  <Truck className="w-5 h-5 text-[#0B0B0B] mt-0.5 shrink-0" />
+                  <div className="space-y-1 text-xs">
+                    <p className="text-[10px] tracking-[0.2em] uppercase text-[#767676] font-semibold">
+                      {language === 'bn' ? 'কুরিয়ার ডিসপ্যাচ তথ্য' : 'Courier Dispatch Details'}
+                    </p>
+                    <p className="text-sm font-semibold text-[#0B0B0B]">
+                      {result.courierName || 'Courier Partner'}
+                    </p>
+                    {result.courierTrackingId && (
+                      <p className="text-[#1F1F1F] tabular-nums">
+                        {language === 'bn' ? 'ট্র্যাকিং / CN নম্বর:' : 'Consignment / CN:'}{' '}
+                        <span className="font-semibold">{result.courierTrackingId}</span>
+                      </p>
+                    )}
+                    {result.courierDispatchedAt && (
+                      <p className="text-[11px] text-[#767676]">
+                        {language === 'bn' ? 'হ্যান্ডওভার:' : 'Dispatched:'}{' '}
+                        {new Date(result.courierDispatchedAt).toLocaleDateString()}
+                      </p>
+                    )}
+                  </div>
+                </div>
+                {liveUrl && (
+                  <a
+                    href={liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#0B0B0B] text-white text-xs tracking-[0.16em] uppercase font-semibold hover:bg-[#1F1F1F] shrink-0"
+                  >
+                    <span>{language === 'bn' ? 'লাইভ কুরিয়ার ট্র্যাকিং' : 'Track Parcel Live'}</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                )}
+              </div>
+            );
+          })()}
 
           <div className="space-y-3">
             <h3 className="text-[11px] tracking-[0.2em] uppercase font-semibold text-[#767676]">

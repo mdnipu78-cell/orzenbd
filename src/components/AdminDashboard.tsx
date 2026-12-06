@@ -470,6 +470,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               products={products}
               customers={customers}
               reviews={reviews}
+              shippingSettings={shippingSettings}
+              websiteSettings={websiteSettings}
               onRefresh={onRefresh}
             />
           )}
