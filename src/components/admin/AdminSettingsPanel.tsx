@@ -12,6 +12,7 @@ import {
   ShippingSettings,
   WebsiteSettings,
 } from '../../types/store';
+import { OrzenLogo } from '../OrzenLogo';
 
 interface AdminSettingsPanelProps {
   section: 'coupons' | 'payments' | 'shipping' | 'banners' | 'website' | 'security';
@@ -877,16 +878,37 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
               className="w-full px-3 py-2 bg-[#FFFDF9] border border-[#E4DCD4] rounded-xl text-sm"
             />
           </div>
-          <div>
-            <label className="block text-xs font-medium text-[#28090D] mb-1">Original ORZEN Logo URL (Optional)</label>
-            <div className="flex gap-2">
+          <div className="sm:col-span-2 border border-[#E4DCD4] bg-[#EFE9E2]/60 rounded-2xl p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <label className="block text-xs font-medium text-[#28090D]">
+                  Active ORZEN Logo (নতুন অক্সব্লাড লোগো প্রিভিউ)
+                </label>
+                <p className="text-[11px] text-[#6E5B59]">
+                  নতুন ডিফল্ট লোগো রাখতে নিচের বক্সটি খালি রেখে Save করুন।
+                </p>
+              </div>
+              <div className="px-3 py-1.5 rounded-xl bg-[#FAF8F5] border border-[#E4DCD4]">
+                <OrzenLogo variant="dark" size="sm" logoUrl={siteForm.logoUrl} />
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
               <input
                 type="text"
-                placeholder="Leave blank for default ORZEN emblem"
+                placeholder="Leave blank for new ORZEN Oxblood logo"
                 value={siteForm.logoUrl || ''}
                 onChange={(e) => setSiteForm({ ...siteForm, logoUrl: e.target.value })}
-                className="w-full px-3 py-2 bg-[#FFFDF9] border border-[#E4DCD4] rounded-xl text-xs"
+                className="flex-1 min-w-[200px] px-3 py-2 bg-[#FFFDF9] border border-[#E4DCD4] rounded-xl text-xs"
               />
+              {siteForm.logoUrl && siteForm.logoUrl.trim().length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setSiteForm({ ...siteForm, logoUrl: '' })}
+                  className="px-3 py-2 border border-[#28090D] bg-[#28090D] text-[#FAF8F5] rounded-xl text-xs hover:bg-[#3D1117]"
+                >
+                  Use New Oxblood Logo
+                </button>
+              )}
               <label className="px-3 py-2 border border-[#28090D] text-[#28090D] rounded-xl text-xs cursor-pointer inline-flex items-center gap-1 shrink-0 hover:bg-[#EFE9E2]">
                 <Upload className="w-3.5 h-3.5" />
                 Upload

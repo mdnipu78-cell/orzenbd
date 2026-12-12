@@ -22,10 +22,10 @@ export const OrzenLogo: React.FC<OrzenLogoProps> = ({
   const src = hasCustomLogo ? (logoUrl as string).trim() : ORIGINAL_ORZEN_LOGO_PATH;
   const boxSize =
     size === 'sm'
-      ? 'w-28 h-10'
+      ? 'w-28 h-11'
       : size === 'lg'
-        ? 'w-44 h-16 sm:w-52 sm:h-18'
-        : 'w-32 h-11 sm:w-36 sm:h-12';
+        ? 'w-48 h-20 sm:w-56 sm:h-22'
+        : 'w-36 h-13 sm:w-40 sm:h-14';
   const subColor = variant === 'light' ? 'text-[#CBBBB2]' : 'text-[#5C4948]';
 
   const imgEl = (
@@ -37,7 +37,7 @@ export const OrzenLogo: React.FC<OrzenLogoProps> = ({
         className={`w-full h-full object-cover ${
           hasCustomLogo
             ? 'object-center mix-blend-multiply'
-            : 'object-[50%_51%] scale-[1.08] mix-blend-multiply brightness-[1.18] contrast-[1.16]'
+            : 'object-[50%_52.5%] scale-100 mix-blend-multiply brightness-[1.15] contrast-[1.14]'
         }`}
       />
     </div>
@@ -46,7 +46,7 @@ export const OrzenLogo: React.FC<OrzenLogoProps> = ({
   return (
     <div className={`inline-flex flex-col items-center select-none leading-none ${className}`}>
       {variant === 'light' ? (
-        <div className="bg-[#EFE9E2] px-3 py-1 border border-[#D8CCC2]/55 rounded-sm shadow-sm">
+        <div className="bg-[#FAF8F5] px-3.5 py-1 border border-[#D8CCC2]/70 rounded-sm shadow-sm">
           {imgEl}
         </div>
       ) : (

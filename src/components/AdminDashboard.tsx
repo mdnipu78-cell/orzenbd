@@ -235,11 +235,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     return (
       <div className="min-h-screen flex items-center justify-center p-4 sm:p-6 bg-[#F5F1EC] text-[#28090D]">
         <div className="max-w-md w-full border border-[#E4DCD4] bg-[#FFFDF9] rounded-3xl p-6 sm:p-8 space-y-5 shadow-sm">
-          <div className="text-center space-y-2">
-            <div className="w-12 h-12 mx-auto rounded-2xl bg-[#28090D] text-[#FAF8F5] flex items-center justify-center">
-              <ShieldCheck className="w-6 h-6" />
+          <div className="text-center space-y-2.5">
+            <div className="flex justify-center">
+              <OrzenLogo variant="dark" size="lg" logoUrl={websiteSettings.logoUrl} />
             </div>
-            <p className="text-[11px] tracking-[0.2em] uppercase text-[#6E5B59]">
+            <p className="inline-flex items-center gap-1.5 text-[11px] tracking-[0.2em] uppercase text-[#6E5B59]">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#28090D]" />
               Restricted Admin Access
             </p>
             <h1 className="font-editorial text-3xl font-medium">ORZEN Admin Login</h1>
