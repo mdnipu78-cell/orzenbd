@@ -106,7 +106,7 @@ export const ShopView: React.FC<ShopViewProps> = ({
   const FilterPanel = (
     <div className="space-y-8">
       <div>
-        <h3 className="text-[11px] tracking-[0.22em] uppercase font-semibold text-[#2B090C] mb-3.5">
+        <h3 className="text-[11px] tracking-[0.22em] uppercase font-semibold text-[#4A0D15] mb-3.5">
           {t(language, 'categories')}
         </h3>
         <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
@@ -115,8 +115,8 @@ export const ShopView: React.FC<ShopViewProps> = ({
             onClick={() => onSelectCategory('All')}
             className={`block w-full text-left text-xs py-1.5 px-2 transition-colors ${
               selectedCategory === 'All' || !selectedCategory
-                ? 'bg-[#2B090C] text-[#FAF8F5] font-medium'
-                : 'text-[#5C4948] hover:text-[#2B090C] hover:bg-[#F3EDE6]'
+                ? 'bg-[#4A0D15] text-[#FAF5EE] font-semibold'
+                : 'text-[#5D413E] hover:text-[#4A0D15] hover:bg-[#EAE0D4]'
             }`}
           >
             {language === 'bn' ? 'সকল কালেকশন' : 'All Collections'} ({activeProducts.length})
@@ -130,8 +130,8 @@ export const ShopView: React.FC<ShopViewProps> = ({
                 onClick={() => onSelectCategory(cat.name)}
                 className={`block w-full text-left text-xs py-1.5 px-2 transition-colors ${
                   selectedCategory === cat.name
-                    ? 'bg-[#2B090C] text-[#FAF8F5] font-medium'
-                    : 'text-[#5C4948] hover:text-[#2B090C] hover:bg-[#F3EDE6]'
+                    ? 'bg-[#4A0D15] text-[#FAF5EE] font-semibold'
+                    : 'text-[#5D413E] hover:text-[#4A0D15] hover:bg-[#EAE0D4]'
                 }`}
               >
                 {language === 'bn' ? cat.nameBn : cat.name}
@@ -141,7 +141,7 @@ export const ShopView: React.FC<ShopViewProps> = ({
       </div>
 
       <div>
-        <div className="flex items-center justify-between text-[11px] tracking-[0.18em] uppercase font-semibold mb-2">
+        <div className="flex items-center justify-between text-[11px] tracking-[0.18em] uppercase font-semibold text-[#4A0D15] mb-2">
           <span>{language === 'bn' ? 'সর্বোচ্চ মূল্য' : 'Max Price'}</span>
           <span className="tabular-nums">{formatBDT(maxPrice)}</span>
         </div>
@@ -152,13 +152,13 @@ export const ShopView: React.FC<ShopViewProps> = ({
           step={250}
           value={maxPrice}
           onChange={(e) => setMaxPrice(Number(e.target.value))}
-          className="w-full accent-[#2B090C]"
+          className="w-full accent-[#4A0D15]"
         />
       </div>
 
       {allSizes.length > 0 && (
         <div>
-          <h3 className="text-[11px] tracking-[0.22em] uppercase font-semibold text-[#2B090C] mb-3">
+          <h3 className="text-[11px] tracking-[0.22em] uppercase font-semibold text-[#4A0D15] mb-3">
             {language === 'bn' ? 'সাইজ' : 'Size'}
           </h3>
           <div className="flex flex-wrap gap-1.5">
@@ -169,8 +169,8 @@ export const ShopView: React.FC<ShopViewProps> = ({
                 onClick={() => setSelectedSize(selectedSize === sz ? '' : sz)}
                 className={`px-2.5 py-1 text-xs border transition-colors ${
                   selectedSize === sz
-                    ? 'bg-[#2B090C] text-[#FAF8F5] border-[#2B090C]'
-                    : 'bg-[#FFFDF9] text-[#2B090C] border-[#E4DCD3] hover:border-[#2B090C]'
+                    ? 'bg-[#4A0D15] text-[#FAF5EE] border-[#4A0D15] font-semibold'
+                    : 'bg-[#FAF5EE] text-[#33080E] border-[#D8C9BA] hover:border-[#4A0D15]'
                 }`}
               >
                 {sz}
@@ -182,7 +182,7 @@ export const ShopView: React.FC<ShopViewProps> = ({
 
       {allColors.length > 0 && (
         <div>
-          <h3 className="text-[11px] tracking-[0.22em] uppercase font-semibold text-[#2B090C] mb-3">
+          <h3 className="text-[11px] tracking-[0.22em] uppercase font-semibold text-[#4A0D15] mb-3">
             {language === 'bn' ? 'রং' : 'Color'}
           </h3>
           <div className="flex flex-wrap gap-1.5">
@@ -196,8 +196,8 @@ export const ShopView: React.FC<ShopViewProps> = ({
                   onClick={() => setSelectedColor(selectedColor === col ? '' : col)}
                   className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs border transition-colors ${
                     selectedColor === col
-                      ? 'bg-[#2B090C] text-[#FAF8F5] border-[#2B090C]'
-                      : 'bg-[#FFFDF9] text-[#2B090C] border-[#E4DCD3] hover:border-[#2B090C]'
+                      ? 'bg-[#4A0D15] text-[#FAF5EE] border-[#4A0D15] font-semibold'
+                      : 'bg-[#FAF5EE] text-[#33080E] border-[#D8C9BA] hover:border-[#4A0D15]'
                   }`}
                 >
                   <span
@@ -217,7 +217,7 @@ export const ShopView: React.FC<ShopViewProps> = ({
       <button
         type="button"
         onClick={resetFilters}
-        className="w-full py-2.5 border border-[#2B090C] text-xs tracking-[0.18em] uppercase hover:bg-[#2B090C] hover:text-[#FAF8F5] transition-colors"
+        className="w-full py-2.5 border border-[#4A0D15] text-[#4A0D15] text-xs tracking-[0.18em] uppercase font-semibold hover:bg-[#4A0D15] hover:text-[#FAF5EE] transition-colors"
       >
         {language === 'bn' ? 'ফিল্টার রিসেট' : 'Reset Filters'}
       </button>
@@ -314,8 +314,8 @@ export const ShopView: React.FC<ShopViewProps> = ({
       </div>
 
       {recentlyViewed.length > 0 && (
-        <section className="mt-20 pt-12 border-t border-[#E4DCD3]">
-          <h2 className="font-editorial text-2xl sm:text-3xl font-medium mb-7">
+        <section className="mt-20 pt-12 border-t border-[#D8C9BA]">
+          <h2 className="font-editorial text-2xl sm:text-3xl font-medium mb-7 text-[#33080E]">
             {t(language, 'recentlyViewed')}
           </h2>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-7">

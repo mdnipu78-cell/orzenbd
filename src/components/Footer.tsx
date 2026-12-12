@@ -86,12 +86,12 @@ export const Footer: React.FC<FooterProps> = ({
               size="md"
               logoUrl={websiteSettings.logoUrl}
             />
-            <p className="text-sm text-[#CBBAB2] leading-relaxed max-w-sm">
+            <p className="text-sm text-[#E6D8CE] leading-relaxed max-w-sm">
               {language === 'bn'
-                ? 'আধুনিক পুরুষদের জন্য সময়াতীত ব্লাক-অ্যান্ড-হোয়াইট টেইলারিং, প্রিমিয়াম পাঞ্জাবি এবং অভিজাত অ্যাক্সেসরিজ।'
-                : 'Contemporary menswear defined by architectural monochrome tailoring, breathable fine fabrics, and quiet confidence.'}
+                ? 'আধুনিক পুরুষদের জন্য সময়াতীত অক্সব্লাড ও স্টোন টেইলারিং, প্রিমিয়াম পাঞ্জাবি এবং অভিজাত অ্যাক্সেসরিজ।'
+                : 'Contemporary menswear defined by architectural tailoring in deep oxblood and warm stone, breathable fine fabrics, and quiet confidence.'}
             </p>
-            <div className="text-xs text-[#CBBAB2] space-y-1">
+            <div className="text-xs text-[#E6D8CE] space-y-1">
               {websiteSettings.storeAddress?.trim() && (
                 <p>{websiteSettings.storeAddress}</p>
               )}
@@ -117,7 +117,7 @@ export const Footer: React.FC<FooterProps> = ({
                       rel="noopener noreferrer"
                       aria-label="WhatsApp"
                       title="WhatsApp"
-                      className="w-9 h-9 rounded-full border border-[#4F1C22] text-[#EFE7DF] hover:bg-[#FAF8F5] hover:text-[#2B090C] hover:border-[#FAF8F5] transition-colors inline-flex items-center justify-center"
+                      className="w-9 h-9 rounded-full border border-[#641D27] text-[#FAF5EE] hover:bg-[#FAF5EE] hover:text-[#4A0D15] hover:border-[#FAF5EE] transition-colors inline-flex items-center justify-center"
                     >
                       <MessageCircle className="w-4 h-4" />
                     </a>
@@ -129,7 +129,7 @@ export const Footer: React.FC<FooterProps> = ({
                       rel="noopener noreferrer"
                       aria-label="Facebook"
                       title="Facebook"
-                      className="w-9 h-9 rounded-full border border-[#4F1C22] text-[#EFE7DF] hover:bg-[#FAF8F5] hover:text-[#2B090C] hover:border-[#FAF8F5] transition-colors inline-flex items-center justify-center"
+                      className="w-9 h-9 rounded-full border border-[#641D27] text-[#FAF5EE] hover:bg-[#FAF5EE] hover:text-[#4A0D15] hover:border-[#FAF5EE] transition-colors inline-flex items-center justify-center"
                     >
                       <Facebook className="w-4 h-4" />
                     </a>
@@ -141,7 +141,7 @@ export const Footer: React.FC<FooterProps> = ({
                       rel="noopener noreferrer"
                       aria-label="Instagram"
                       title="Instagram"
-                      className="w-9 h-9 rounded-full border border-[#4F1C22] text-[#EFE7DF] hover:bg-[#FAF8F5] hover:text-[#2B090C] hover:border-[#FAF8F5] transition-colors inline-flex items-center justify-center"
+                      className="w-9 h-9 rounded-full border border-[#641D27] text-[#FAF5EE] hover:bg-[#FAF5EE] hover:text-[#4A0D15] hover:border-[#FAF5EE] transition-colors inline-flex items-center justify-center"
                     >
                       <Instagram className="w-4 h-4" />
                     </a>
@@ -153,7 +153,7 @@ export const Footer: React.FC<FooterProps> = ({
                       rel="noopener noreferrer"
                       aria-label="TikTok"
                       title="TikTok"
-                      className="w-9 h-9 rounded-full border border-[#4F1C22] text-[#EFE7DF] hover:bg-[#FAF8F5] hover:text-[#2B090C] hover:border-[#FAF8F5] transition-colors inline-flex items-center justify-center"
+                      className="w-9 h-9 rounded-full border border-[#641D27] text-[#FAF5EE] hover:bg-[#FAF5EE] hover:text-[#4A0D15] hover:border-[#FAF5EE] transition-colors inline-flex items-center justify-center"
                     >
                       <svg
                         viewBox="0 0 24 24"
@@ -176,7 +176,7 @@ export const Footer: React.FC<FooterProps> = ({
                       rel="noopener noreferrer"
                       aria-label="YouTube"
                       title="YouTube"
-                      className="w-9 h-9 rounded-full border border-[#4F1C22] text-[#EFE7DF] hover:bg-[#FAF8F5] hover:text-[#2B090C] hover:border-[#FAF8F5] transition-colors inline-flex items-center justify-center"
+                      className="w-9 h-9 rounded-full border border-[#641D27] text-[#FAF5EE] hover:bg-[#FAF5EE] hover:text-[#4A0D15] hover:border-[#FAF5EE] transition-colors inline-flex items-center justify-center"
                     >
                       <Youtube className="w-4 h-4" />
                     </a>
