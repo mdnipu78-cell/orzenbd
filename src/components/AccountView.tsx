@@ -132,16 +132,16 @@ export const AccountView: React.FC<AccountViewProps> = ({
 
   if (!user) {
     return (
-      <div className="max-w-md mx-auto px-4 py-16 text-[#2B090C]">
-        <div className="border border-[#E4DCD3] bg-[#F3EDE6] p-8 space-y-6">
+      <div className="max-w-md mx-auto px-4 py-16 text-[#33080E]">
+        <div className="border border-[#D8C9BA] bg-[#EAE0D4] p-8 space-y-6">
           <div className="text-center">
-            <p className="text-[11px] tracking-[0.24em] uppercase text-[#7D6B69] mb-2">
+            <p className="text-[11px] tracking-[0.24em] uppercase text-[#4A0D15] font-semibold mb-2">
               ORZEN CLIENT PORTAL
             </p>
-            <h1 className="font-editorial text-3xl font-medium">
+            <h1 className="font-editorial text-3xl font-medium text-[#33080E]">
               {language === 'bn' ? 'সাইন ইন করুন' : 'Sign In'}
             </h1>
-            <p className="text-xs text-[#5C4948] mt-2 leading-relaxed">
+            <p className="text-xs text-[#5D413E] mt-2 leading-relaxed">
               {language === 'bn'
                 ? 'আপনার অর্ডার ইতিহাস এবং সংরক্ষিত ঠিকানা দেখতে Google দিয়ে সাইন ইন করুন।'
                 : 'Sign in with Google to view your saved delivery profile and order history.'}
@@ -152,13 +152,13 @@ export const AccountView: React.FC<AccountViewProps> = ({
             type="button"
             disabled={busy}
             onClick={handleGoogleSignIn}
-            className="w-full py-3.5 bg-[#2B090C] text-[#FAF8F5] text-xs tracking-[0.2em] uppercase font-semibold hover:bg-[#421116] disabled:opacity-50"
+            className="w-full py-3.5 bg-[#4A0D15] text-[#FAF5EE] text-xs tracking-[0.2em] uppercase font-semibold hover:bg-[#60141E] disabled:opacity-50 transition-colors"
           >
             {busy ? 'Please wait...' : 'Continue with Google'}
           </button>
 
           {authError && (
-            <p className="text-xs text-[#2B090C] bg-[#FFFDF9] border border-[#2B090C] p-2.5">
+            <p className="text-xs text-[#4A0D15] bg-[#FAF5EE] border border-[#4A0D15] p-2.5">
               {authError}
             </p>
           )}
@@ -168,16 +168,16 @@ export const AccountView: React.FC<AccountViewProps> = ({
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10 text-[#2B090C]">
-      <div className="border-b border-[#E4DCD3] pb-6 flex flex-wrap items-center justify-between gap-4">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10 text-[#33080E]">
+      <div className="border-b border-[#D8C9BA] pb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-[11px] tracking-[0.24em] uppercase text-[#7D6B69] mb-1">
+          <p className="text-[11px] tracking-[0.24em] uppercase text-[#4A0D15] font-semibold mb-1">
             CLIENT ACCOUNT
           </p>
-          <h1 className="font-editorial text-3xl sm:text-4xl font-medium">
+          <h1 className="font-editorial text-3xl sm:text-4xl font-medium text-[#33080E]">
             {profileName || user.email}
           </h1>
-          <p className="text-xs text-[#7D6B69] mt-1">{user.email}</p>
+          <p className="text-xs text-[#7D6360] mt-1">{user.email}</p>
         </div>
 
         <div className="flex items-center gap-3">
@@ -185,7 +185,7 @@ export const AccountView: React.FC<AccountViewProps> = ({
             <button
               type="button"
               onClick={onOpenAdmin}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#2B090C] text-[#FAF8F5] text-xs tracking-[0.18em] uppercase font-semibold hover:bg-[#421116]"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#4A0D15] text-[#FAF5EE] text-xs tracking-[0.18em] uppercase font-semibold hover:bg-[#60141E] transition-colors"
             >
               <ShieldCheck className="w-4 h-4" />
               Open Admin Dashboard
@@ -194,7 +194,7 @@ export const AccountView: React.FC<AccountViewProps> = ({
           <button
             type="button"
             onClick={() => signOut(auth)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 border border-[#E4DCD3] bg-[#FFFDF9] text-xs tracking-[0.18em] uppercase hover:border-[#2B090C]"
+            className="inline-flex items-center gap-2 px-4 py-2.5 border border-[#D8C9BA] bg-[#FAF5EE] text-[#33080E] text-xs tracking-[0.18em] uppercase hover:border-[#4A0D15] transition-colors"
           >
             <LogOut className="w-3.5 h-3.5" />
             Sign Out
@@ -205,9 +205,9 @@ export const AccountView: React.FC<AccountViewProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
         <form
           onSubmit={handleSaveProfile}
-          className="lg:col-span-5 border border-[#E4DCD3] bg-[#F3EDE6] p-6 space-y-4 h-fit"
+          className="lg:col-span-5 border border-[#D8C9BA] bg-[#EAE0D4] p-6 space-y-4 h-fit"
         >
-          <h2 className="text-xs tracking-[0.22em] uppercase font-semibold">
+          <h2 className="text-xs tracking-[0.22em] uppercase font-semibold text-[#4A0D15]">
             {language === 'bn' ? 'সংরক্ষিত ঠিকানা' : 'Saved Delivery Profile'}
           </h2>
           <div>
@@ -216,7 +216,7 @@ export const AccountView: React.FC<AccountViewProps> = ({
               type="text"
               value={profileName}
               onChange={(e) => setProfileName(e.target.value)}
-              className="w-full px-3 py-2 bg-[#FFFDF9] border border-[#E4DCD3] text-sm focus:outline-none focus:border-[#2B090C]"
+              className="w-full px-3 py-2 bg-[#FAF5EE] border border-[#D8C9BA] text-sm focus:outline-none focus:border-[#4A0D15]"
             />
           </div>
           <div>
@@ -225,7 +225,7 @@ export const AccountView: React.FC<AccountViewProps> = ({
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="w-full px-3 py-2 bg-[#FFFDF9] border border-[#E4DCD3] text-sm focus:outline-none focus:border-[#2B090C]"
+              className="w-full px-3 py-2 bg-[#FAF5EE] border border-[#D8C9BA] text-sm focus:outline-none focus:border-[#4A0D15]"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -234,7 +234,7 @@ export const AccountView: React.FC<AccountViewProps> = ({
               <select
                 value={district}
                 onChange={(e) => setDistrict(e.target.value)}
-                className="w-full px-3 py-2 bg-[#FFFDF9] border border-[#E4DCD3] text-sm focus:outline-none focus:border-[#2B090C]"
+                className="w-full px-3 py-2 bg-[#FAF5EE] border border-[#D8C9BA] text-sm focus:outline-none focus:border-[#4A0D15]"
               >
                 {BD_DISTRICTS.map((d) => (
                   <option key={d} value={d}>
@@ -249,7 +249,7 @@ export const AccountView: React.FC<AccountViewProps> = ({
                 type="text"
                 value={area}
                 onChange={(e) => setArea(e.target.value)}
-                className="w-full px-3 py-2 bg-[#FFFDF9] border border-[#E4DCD3] text-sm focus:outline-none focus:border-[#2B090C]"
+                className="w-full px-3 py-2 bg-[#FAF5EE] border border-[#D8C9BA] text-sm focus:outline-none focus:border-[#4A0D15]"
               />
             </div>
           </div>
@@ -259,25 +259,25 @@ export const AccountView: React.FC<AccountViewProps> = ({
               rows={2}
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              className="w-full px-3 py-2 bg-[#FFFDF9] border border-[#E4DCD3] text-sm focus:outline-none focus:border-[#2B090C]"
+              className="w-full px-3 py-2 bg-[#FAF5EE] border border-[#D8C9BA] text-sm focus:outline-none focus:border-[#4A0D15]"
             />
           </div>
           <button
             type="submit"
-            className="w-full py-3 bg-[#2B090C] text-[#FAF8F5] text-xs tracking-[0.2em] uppercase font-semibold hover:bg-[#421116]"
+            className="w-full py-3 bg-[#4A0D15] text-[#FAF5EE] text-xs tracking-[0.2em] uppercase font-semibold hover:bg-[#60141E] transition-colors"
           >
             Save Profile
           </button>
-          {saveNotice && <p className="text-xs text-[#2B090C]">{saveNotice}</p>}
+          {saveNotice && <p className="text-xs text-[#4A0D15] font-medium">{saveNotice}</p>}
         </form>
 
         <div className="lg:col-span-7 space-y-4">
-          <h2 className="text-xs tracking-[0.22em] uppercase font-semibold">
+          <h2 className="text-xs tracking-[0.22em] uppercase font-semibold text-[#4A0D15]">
             {language === 'bn' ? 'আপনার অর্ডার ইতিহাস' : 'Your Order History'} ({myOrders.length})
           </h2>
 
           {myOrders.length === 0 ? (
-            <div className="border border-[#E4DCD3] bg-[#FFFDF9] p-8 text-sm text-[#7D6B69]">
+            <div className="border border-[#D8C9BA] bg-[#FAF5EE] p-8 text-sm text-[#7D6360]">
               {language === 'bn'
                 ? 'এই অ্যাকাউন্টে এখনো কোনো অর্ডার নেই।'
                 : 'No orders placed under this account yet.'}
@@ -290,30 +290,30 @@ export const AccountView: React.FC<AccountViewProps> = ({
                 ord.courierTrackingUrl
               );
               return (
-                <div key={ord.id} className="border border-[#E4DCD3] bg-[#FFFDF9] p-5 space-y-3">
+                <div key={ord.id} className="border border-[#D8C9BA] bg-[#FAF5EE] p-5 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <p className="text-sm font-semibold tabular-nums">{ord.orderNumber}</p>
-                      <p className="text-xs text-[#7D6B69]">
+                      <p className="text-sm font-semibold tabular-nums text-[#33080E]">{ord.orderNumber}</p>
+                      <p className="text-xs text-[#7D6360]">
                         {new Date(ord.createdAt).toLocaleDateString()} · {ord.paymentMethod} ({ord.paymentStatus})
                       </p>
                     </div>
                     <div className="text-right">
-                      <span className="inline-block px-2.5 py-1 bg-[#2B090C] text-[#FAF8F5] text-[10px] tracking-[0.16em] uppercase">
+                      <span className="inline-block px-2.5 py-1 bg-[#4A0D15] text-[#FAF5EE] text-[10px] tracking-[0.16em] uppercase font-medium">
                         {ord.orderStatus}
                       </span>
-                      <p className="text-sm font-semibold tabular-nums mt-1">
+                      <p className="text-sm font-semibold tabular-nums mt-1 text-[#4A0D15]">
                         {formatBDT(ord.total)}
                       </p>
                     </div>
                   </div>
                   {(ord.courierName || ord.courierTrackingId) && (
-                    <div className="flex flex-wrap items-center justify-between gap-2 bg-[#F3EDE6] border border-[#E4DCD3] px-3 py-2 text-xs">
-                      <span className="inline-flex items-center gap-1.5 text-[#4A3938]">
-                        <Truck className="w-3.5 h-3.5 text-[#2B090C]" />
-                        <span className="font-medium">{ord.courierName || 'Courier'}</span>
+                    <div className="flex flex-wrap items-center justify-between gap-2 bg-[#EAE0D4] border border-[#D8C9BA] px-3 py-2 text-xs">
+                      <span className="inline-flex items-center gap-1.5 text-[#5D413E]">
+                        <Truck className="w-3.5 h-3.5 text-[#4A0D15]" />
+                        <span className="font-medium text-[#33080E]">{ord.courierName || 'Courier'}</span>
                         {ord.courierTrackingId && (
-                          <span className="text-[#5C4948] tabular-nums">
+                          <span className="text-[#5D413E] tabular-nums">
                             · CN: {ord.courierTrackingId}
                           </span>
                         )}
@@ -323,7 +323,7 @@ export const AccountView: React.FC<AccountViewProps> = ({
                           href={courierLiveUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-semibold underline underline-offset-4"
+                          className="inline-flex items-center gap-1 font-semibold text-[#4A0D15] underline underline-offset-4"
                         >
                           Live Track
                           <ExternalLink className="w-3 h-3" />
@@ -334,7 +334,7 @@ export const AccountView: React.FC<AccountViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onTrackOrder(ord.orderNumber, ord.phone)}
-                    className="text-xs tracking-[0.16em] uppercase underline underline-offset-4"
+                    className="text-xs tracking-[0.16em] uppercase text-[#4A0D15] font-semibold underline underline-offset-4 hover:text-[#60141E]"
                   >
                     Track Shipment →
                   </button>

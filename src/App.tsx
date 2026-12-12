@@ -348,7 +348,14 @@ export default function App() {
 
       if (siteSnap.exists()) {
         const storedSite = siteSnap.data() as Omit<WebsiteSettings, 'id'>;
+        const hasLegacyLogoOverride = Boolean(
+          storedSite.logoUrl &&
+            (storedSite.logoUrl.startsWith('data:image/webp;base64,UklGRugf') ||
+              (storedSite.logoUrl.startsWith('data:image/') &&
+                (!storedSite.updatedAt || storedSite.updatedAt < '2026-12-11T00:00:00')))
+        );
         const hasLegacyPlaceholders =
+          hasLegacyLogoOverride ||
           !storedSite.whatsappNumber ||
           storedSite.whatsappNumber === '8801700000000' ||
           !storedSite.supportPhone ||
@@ -363,6 +370,7 @@ export default function App() {
           ...DEFAULT_WEBSITE_SETTINGS,
           ...storedSite,
           id: siteSnap.id,
+          logoUrl: hasLegacyLogoOverride ? '' : storedSite.logoUrl || '',
           whatsappNumber:
             !storedSite.whatsappNumber || storedSite.whatsappNumber === '8801700000000'
               ? DEFAULT_WEBSITE_SETTINGS.whatsappNumber
@@ -809,7 +817,7 @@ export default function App() {
           />
         </Suspense>
       ) : (
-        <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-[#2B090C]">
+        <div className="min-h-screen flex flex-col bg-[#F5EFE8] text-[#33080E]">
           <Header
             currentView={currentView}
             language={language}
@@ -998,7 +1006,7 @@ export default function App() {
           />
 
           {toast && (
-            <div className="fixed bottom-6 right-6 z-50 bg-[#2B090C] text-[#FAF8F5] px-5 py-3 text-xs tracking-[0.14em] shadow-xl border border-[#4A191E]">
+            <div className="fixed bottom-6 right-6 z-50 bg-[#4A0D15] text-[#FAF5EE] px-5 py-3 text-xs tracking-[0.14em] shadow-xl border border-[#72202B]">
               {toast}
             </div>
           )}

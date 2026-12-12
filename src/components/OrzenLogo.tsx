@@ -26,7 +26,7 @@ export const OrzenLogo: React.FC<OrzenLogoProps> = ({
       : size === 'lg'
         ? 'w-48 h-20 sm:w-56 sm:h-22'
         : 'w-36 h-13 sm:w-40 sm:h-14';
-  const subColor = variant === 'light' ? 'text-[#CBBBB2]' : 'text-[#5C4948]';
+  const subColor = variant === 'light' ? 'text-[#E6D8CE]' : 'text-[#5D413E]';
 
   const imgEl = (
     <div className={`relative overflow-hidden ${boxSize}`}>
@@ -46,7 +46,7 @@ export const OrzenLogo: React.FC<OrzenLogoProps> = ({
   return (
     <div className={`inline-flex flex-col items-center select-none leading-none ${className}`}>
       {variant === 'light' ? (
-        <div className="bg-[#FAF8F5] px-3.5 py-1 border border-[#D8CCC2]/70 rounded-sm shadow-sm">
+        <div className="bg-[#FAF5EE] px-3.5 py-1 border border-[#D8C9BA]/80 rounded-sm shadow-sm">
           {imgEl}
         </div>
       ) : (

@@ -147,7 +147,7 @@ export const LookbookHero: React.FC<LookbookHeroProps> = ({
   return (
     <>
       <section
-        className="relative overflow-hidden border-b border-[#E4DCD3] bg-gradient-to-b from-[#EAE1D8] via-[#F4EFE9] to-[#E5DBD0] select-none"
+        className="relative overflow-hidden border-b border-[#D8C9BA] bg-gradient-to-b from-[#DFD3C6] via-[#ECE4DA] to-[#D8C9BA] select-none"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
         onTouchStart={(e) => {
@@ -174,7 +174,7 @@ export const LookbookHero: React.FC<LookbookHeroProps> = ({
               animate={{ opacity: 0.45, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.45 }}
-              className="font-sans font-semibold lowercase tracking-[-0.04em] text-[#C5B7AB] text-[96px] sm:text-[150px] lg:text-[210px] leading-none -mt-12"
+              className="font-sans font-semibold lowercase tracking-[-0.04em] text-[#BFA99A] text-[96px] sm:text-[150px] lg:text-[210px] leading-none -mt-12"
             >
               {activeLook.watermarkWord}
             </motion.span>
@@ -185,7 +185,7 @@ export const LookbookHero: React.FC<LookbookHeroProps> = ({
         <div className="relative max-w-[1440px] mx-auto px-4 sm:px-8 pt-6 pb-8 sm:pt-8 sm:pb-10">
           {/* Top micro badge */}
           <div className="relative z-20 flex items-center justify-between mb-2 sm:mb-4">
-            <span className="text-[10px] sm:text-[11px] tracking-[0.26em] uppercase text-[#5C4948] font-medium">
+            <span className="text-[10px] sm:text-[11px] tracking-[0.26em] uppercase text-[#4A0D15] font-semibold">
               {language === 'bn'
                 ? heroBanner?.eyebrowBn || 'অরজেন সিগনেচার লুকবুক · ২০২৬'
                 : heroBanner?.eyebrow || 'ORZEN SIGNATURE LOOKBOOK'}
@@ -193,7 +193,7 @@ export const LookbookHero: React.FC<LookbookHeroProps> = ({
             <button
               type="button"
               onClick={() => openLookModal(activeIndex)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#2B090C] text-[#FAF8F5] text-[10px] tracking-[0.2em] uppercase font-medium hover:bg-[#421116] transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#4A0D15] text-[#FAF5EE] text-[10px] tracking-[0.2em] uppercase font-medium hover:bg-[#60141E] transition-colors shadow-sm"
             >
               <Sparkles className="w-3 h-3" />
               {language === 'bn' ? 'এই লুক দেখুন' : 'In this look'}
@@ -253,8 +253,8 @@ export const LookbookHero: React.FC<LookbookHeroProps> = ({
                   <div
                     className={`relative w-full h-full overflow-hidden transition-all duration-300 ${
                       isCenter
-                        ? 'shadow-[0_24px_60px_rgba(43,9,12,0.22)] ring-1 ring-[#2B090C]/20'
-                        : 'shadow-[0_12px_30px_rgba(43,9,12,0.1)]'
+                        ? 'shadow-[0_24px_60px_rgba(74,13,21,0.26)] ring-2 ring-[#4A0D15]/35'
+                        : 'shadow-[0_12px_30px_rgba(51,8,14,0.12)]'
                     }`}
                   >
                     <img
@@ -265,11 +265,11 @@ export const LookbookHero: React.FC<LookbookHeroProps> = ({
                       className="w-full h-full object-cover object-top"
                     />
                     {/* Soft studio floor blend at bottom */}
-                    <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#23070A]/30 via-transparent to-transparent pointer-events-none" />
+                    <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#33080E]/35 via-transparent to-transparent pointer-events-none" />
 
                     {/* Center Look Interactive Cue */}
                     {isCenter && (
-                      <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 bg-[#FAF8F5]/95 backdrop-blur-sm px-3 py-2 text-[#2B090C] border border-[#E4DCD3] shadow-md group-hover:bg-[#2B090C] group-hover:text-[#FAF8F5] group-hover:border-[#2B090C] transition-colors">
+                      <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 bg-[#FAF5EE]/95 backdrop-blur-sm px-3 py-2 text-[#33080E] border border-[#D8C9BA] shadow-md group-hover:bg-[#4A0D15] group-hover:text-[#FAF5EE] group-hover:border-[#4A0D15] transition-colors">
                         <div className="text-left min-w-0">
                           <p className="text-[9px] tracking-[0.18em] uppercase opacity-75 truncate">
                             {look.pieces.length}{' '}
@@ -279,7 +279,7 @@ export const LookbookHero: React.FC<LookbookHeroProps> = ({
                             {language === 'bn' ? 'ক্লিক করে কিনুন' : 'Tap to shop look'}
                           </p>
                         </div>
-                        <span className="w-6 h-6 bg-[#2B090C] text-[#FAF8F5] group-hover:bg-[#FAF8F5] group-hover:text-[#2B090C] flex items-center justify-center shrink-0 transition-colors">
+                        <span className="w-6 h-6 bg-[#4A0D15] text-[#FAF5EE] group-hover:bg-[#FAF5EE] group-hover:text-[#4A0D15] flex items-center justify-center shrink-0 transition-colors">
                           <Plus className="w-3.5 h-3.5" />
                         </span>
                       </div>
@@ -290,16 +290,16 @@ export const LookbookHero: React.FC<LookbookHeroProps> = ({
             })}
           </div>
 
-          {/* Bottom Controls Bar (Exact video 00:00–00:04 structure) */}
+          {/* Bottom Controls Bar */}
           <div className="relative z-30 mt-3 sm:mt-4 grid grid-cols-1 lg:grid-cols-12 items-end gap-5">
             {/* Bottom-Left Headline & Copy */}
             <div className="lg:col-span-4 space-y-1 text-center lg:text-left">
-              <h1 className="font-editorial text-2xl sm:text-3xl lg:text-4xl font-medium text-[#2B090C] leading-tight">
+              <h1 className="font-editorial text-2xl sm:text-3xl lg:text-4xl font-medium text-[#33080E] leading-tight">
                 {language === 'bn'
                   ? heroBanner?.titleBn || 'পাঁচটি লুক, একটি স্টাইল হাউস।'
                   : heroBanner?.title || 'Five looks, one atelier.'}
               </h1>
-              <p className="text-xs sm:text-sm text-[#5C4948]">
+              <p className="text-xs sm:text-sm text-[#5C413E]">
                 {language === 'bn'
                   ? heroBanner?.subtitleBn || 'স্লাইড করে লুক দেখুন। ক্লিক করে প্রতিটি পোশাক কিনুন।'
                   : heroBanner?.subtitle || 'Scroll the lineup. Tap a look to shop the pieces.'}
@@ -311,13 +311,13 @@ export const LookbookHero: React.FC<LookbookHeroProps> = ({
               <button
                 type="button"
                 onClick={() => stepLook(-1)}
-                className="w-8 h-8 flex items-center justify-center bg-[#FAF8F5]/90 border border-[#D4C8BC] text-[#2B090C] hover:bg-[#2B090C] hover:text-[#FAF8F5] transition-colors"
+                className="w-8 h-8 flex items-center justify-center bg-[#FAF5EE]/95 border border-[#C9B7A6] text-[#4A0D15] hover:bg-[#4A0D15] hover:text-[#FAF5EE] transition-colors"
                 aria-label="Previous look"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
               </button>
 
-              <div className="flex items-center gap-1.5 bg-[#FAF8F5]/80 backdrop-blur-sm p-1.5 border border-[#D4C8BC]">
+              <div className="flex items-center gap-1.5 bg-[#FAF5EE]/90 backdrop-blur-sm p-1.5 border border-[#C9B7A6]">
                 {looks.map((look, idx) => {
                   const active = idx === activeIndex;
                   return (
@@ -328,7 +328,7 @@ export const LookbookHero: React.FC<LookbookHeroProps> = ({
                       aria-label={`Select look ${idx + 1}`}
                       className={`relative w-8 h-11 sm:w-9 sm:h-12 overflow-hidden transition-all ${
                         active
-                          ? 'ring-2 ring-[#2B090C] scale-105 opacity-100'
+                          ? 'ring-2 ring-[#4A0D15] scale-105 opacity-100'
                           : 'opacity-65 hover:opacity-100'
                       }`}
                     >
@@ -345,7 +345,7 @@ export const LookbookHero: React.FC<LookbookHeroProps> = ({
               <button
                 type="button"
                 onClick={() => stepLook(1)}
-                className="w-8 h-8 flex items-center justify-center bg-[#FAF8F5]/90 border border-[#D4C8BC] text-[#2B090C] hover:bg-[#2B090C] hover:text-[#FAF8F5] transition-colors"
+                className="w-8 h-8 flex items-center justify-center bg-[#FAF5EE]/95 border border-[#C9B7A6] text-[#4A0D15] hover:bg-[#4A0D15] hover:text-[#FAF5EE] transition-colors"
                 aria-label="Next look"
               >
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -357,7 +357,7 @@ export const LookbookHero: React.FC<LookbookHeroProps> = ({
               <button
                 type="button"
                 onClick={() => openLookModal(activeIndex)}
-                className="px-5 py-2.5 bg-[#2B090C] text-[#FAF8F5] text-[11px] tracking-[0.2em] uppercase font-semibold hover:bg-[#421116] transition-colors inline-flex items-center gap-2"
+                className="px-5 py-2.5 bg-[#4A0D15] text-[#FAF5EE] text-[11px] tracking-[0.2em] uppercase font-semibold hover:bg-[#60141E] transition-colors inline-flex items-center gap-2"
               >
                 {language === 'bn' ? 'লুকটি কিনুন' : heroBanner?.primaryCtaText || 'Shop This Look'}
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -365,7 +365,7 @@ export const LookbookHero: React.FC<LookbookHeroProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('shop')}
-                className="px-5 py-2.5 bg-[#FAF8F5]/90 border border-[#2B090C] text-[#2B090C] text-[11px] tracking-[0.2em] uppercase font-medium hover:bg-[#2B090C] hover:text-[#FAF8F5] transition-colors"
+                className="px-5 py-2.5 bg-[#FAF5EE]/95 border border-[#4A0D15] text-[#4A0D15] text-[11px] tracking-[0.2em] uppercase font-medium hover:bg-[#4A0D15] hover:text-[#FAF5EE] transition-colors"
               >
                 {language === 'bn' ? 'সব কালেকশন' : heroBanner?.secondaryCtaText || 'All Collection'}
               </button>
@@ -381,17 +381,17 @@ export const LookbookHero: React.FC<LookbookHeroProps> = ({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[70] bg-[#1A0507]/80 backdrop-blur-[2px] flex items-center justify-center sm:p-4 lg:p-8"
+            className="fixed inset-0 z-[70] bg-[#33080E]/80 backdrop-blur-[2px] flex items-center justify-center sm:p-4 lg:p-8"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.97, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.97, y: 12 }}
               transition={{ duration: 0.25 }}
-              className="relative w-full h-full sm:h-[90vh] max-w-6xl bg-[#FAF8F5] overflow-hidden grid grid-cols-1 lg:grid-cols-12 shadow-2xl"
+              className="relative w-full h-full sm:h-[90vh] max-w-6xl bg-[#F5EFE8] overflow-hidden grid grid-cols-1 lg:grid-cols-12 shadow-2xl"
             >
               {/* LEFT: Zoomable Model Photo + Interactive Garment Hotspots */}
-              <div className="lg:col-span-6 relative bg-gradient-to-b from-[#EAE1D8] via-[#F4EFE9] to-[#E5DBD0] overflow-hidden flex items-center justify-center min-h-[42vh] lg:min-h-full">
+              <div className="lg:col-span-6 relative bg-gradient-to-b from-[#DFD3C6] via-[#ECE4DA] to-[#D8C9BA] overflow-hidden flex items-center justify-center min-h-[42vh] lg:min-h-full">
                 {/* Zoomable Photo Container */}
                 <div
                   className="relative w-full h-full transition-transform duration-500 ease-out"
@@ -430,8 +430,8 @@ export const LookbookHero: React.FC<LookbookHeroProps> = ({
                         <span
                           className={`w-6 h-6 rounded-full flex items-center justify-center border shadow-md transition-transform ${
                             isFocused
-                              ? 'bg-[#2B090C] text-[#FAF8F5] border-[#FAF8F5] scale-110'
-                              : 'bg-[#FAF8F5]/95 text-[#2B090C] border-[#2B090C]/30 hover:scale-110'
+                              ? 'bg-[#4A0D15] text-[#FAF5EE] border-[#FAF5EE] scale-110'
+                              : 'bg-[#FAF5EE]/95 text-[#4A0D15] border-[#4A0D15]/40 hover:scale-110'
                           }`}
                         >
                           <span className="w-2 h-2 rounded-full bg-current" />
@@ -439,8 +439,8 @@ export const LookbookHero: React.FC<LookbookHeroProps> = ({
                         <span
                           className={`px-2.5 py-1 rounded-full text-[10px] font-medium tracking-[0.04em] whitespace-nowrap shadow-md transition-opacity ${
                             isFocused
-                              ? 'bg-[#2B090C] text-[#FAF8F5] opacity-100'
-                              : 'bg-[#2B090C]/80 text-[#FAF8F5] opacity-95 group-hover:bg-[#2B090C]'
+                              ? 'bg-[#4A0D15] text-[#FAF5EE] opacity-100'
+                              : 'bg-[#4A0D15]/85 text-[#FAF5EE] opacity-95 group-hover:bg-[#60141E]'
                           }`}
                         >
                           {language === 'bn' ? piece.nameBn : piece.name}
@@ -455,7 +455,7 @@ export const LookbookHero: React.FC<LookbookHeroProps> = ({
                   <button
                     type="button"
                     onClick={() => setSelectedPieceId(null)}
-                    className="absolute top-4 left-4 z-30 inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FAF8F5]/95 text-[#2B090C] text-[11px] font-medium border border-[#E4DCD3] shadow-md hover:bg-[#2B090C] hover:text-[#FAF8F5] transition-colors"
+                    className="absolute top-4 left-4 z-30 inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FAF5EE]/95 text-[#4A0D15] text-[11px] font-medium border border-[#D8C9BA] shadow-md hover:bg-[#4A0D15] hover:text-[#FAF5EE] transition-colors"
                   >
                     <RotateCcw className="w-3 h-3" />
                     {language === 'bn' ? 'পূর্ণ ছবি' : 'Full look'}
@@ -463,22 +463,22 @@ export const LookbookHero: React.FC<LookbookHeroProps> = ({
                 )}
 
                 {/* Switch between Looks right inside Modal */}
-                <div className="absolute bottom-4 left-4 z-30 flex items-center gap-1.5 bg-[#FAF8F5]/90 backdrop-blur-sm p-1 border border-[#E4DCD3] shadow-sm">
+                <div className="absolute bottom-4 left-4 z-30 flex items-center gap-1.5 bg-[#FAF5EE]/90 backdrop-blur-sm p-1 border border-[#D8C9BA] shadow-sm">
                   <button
                     type="button"
                     onClick={() => stepLook(-1)}
-                    className="p-1.5 text-[#2B090C] hover:bg-[#2B090C] hover:text-[#FAF8F5] transition-colors"
+                    className="p-1.5 text-[#4A0D15] hover:bg-[#4A0D15] hover:text-[#FAF5EE] transition-colors"
                     aria-label="Previous outfit"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" />
                   </button>
-                  <span className="px-2 text-[11px] font-semibold tracking-[0.12em] uppercase text-[#2B090C] tabular-nums">
+                  <span className="px-2 text-[11px] font-semibold tracking-[0.12em] uppercase text-[#4A0D15] tabular-nums">
                     Look {activeIndex + 1} / {looks.length}
                   </span>
                   <button
                     type="button"
                     onClick={() => stepLook(1)}
-                    className="p-1.5 text-[#2B090C] hover:bg-[#2B090C] hover:text-[#FAF8F5] transition-colors"
+                    className="p-1.5 text-[#4A0D15] hover:bg-[#4A0D15] hover:text-[#FAF5EE] transition-colors"
                     aria-label="Next outfit"
                   >
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -487,27 +487,27 @@ export const LookbookHero: React.FC<LookbookHeroProps> = ({
               </div>
 
               {/* RIGHT: Deep Oxblood "In this look" Shoppable Breakdown */}
-              <div className="lg:col-span-6 bg-[#23070A] text-[#FAF8F5] flex flex-col justify-between overflow-hidden">
+              <div className="lg:col-span-6 bg-[#33080E] text-[#FAF5EE] flex flex-col justify-between overflow-hidden">
                 {/* Modal Header */}
-                <div className="px-6 py-5 border-b border-[#3D1217] flex items-center justify-between shrink-0">
+                <div className="px-6 py-5 border-b border-[#591821] flex items-center justify-between shrink-0">
                   <div>
                     <div className="flex items-center gap-2.5">
-                      <h2 className="font-editorial text-2xl sm:text-3xl font-medium text-[#FAF8F5]">
+                      <h2 className="font-editorial text-2xl sm:text-3xl font-medium text-[#FAF5EE]">
                         {language === 'bn' ? 'এই লুকে যা আছে' : 'In this look'}
                       </h2>
-                      <span className="text-xs text-[#CBBAB2]">
+                      <span className="text-xs text-[#E6D8CE]">
                         {activeLook.pieces.length}{' '}
                         {language === 'bn' ? 'টি আইটেম' : 'items'}
                       </span>
                     </div>
-                    <p className="text-xs text-[#CBBAB2] mt-0.5">
+                    <p className="text-xs text-[#E6D8CE] mt-0.5">
                       {language === 'bn' ? activeLook.titleBn : activeLook.title}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setModalOpen(false)}
-                    className="p-2 text-[#CBBAB2] hover:text-[#FAF8F5] hover:bg-[#380E13] transition-colors"
+                    className="p-2 text-[#E6D8CE] hover:text-[#FAF5EE] hover:bg-[#4A0D15] transition-colors"
                     aria-label="Close lookbook"
                   >
                     <X className="w-5 h-5" />
@@ -527,8 +527,8 @@ export const LookbookHero: React.FC<LookbookHeroProps> = ({
                         key={piece.id}
                         className={`border transition-colors ${
                           isExpanded
-                            ? 'border-[#E8D4C3]/60 bg-[#310C10]'
-                            : 'border-[#3D1217] bg-[#2A090D] hover:border-[#5C232A]'
+                            ? 'border-[#E6D8CE]/70 bg-[#4A0D15]'
+                            : 'border-[#591821] bg-[#3B0A11] hover:border-[#7B2834]'
                         }`}
                       >
                         <button
@@ -539,7 +539,7 @@ export const LookbookHero: React.FC<LookbookHeroProps> = ({
                           className="w-full p-4 flex items-center justify-between gap-4 text-left"
                         >
                           <div className="flex items-center gap-4 min-w-0">
-                            <div className="w-14 h-16 bg-[#F3EDE6] overflow-hidden shrink-0">
+                            <div className="w-14 h-16 bg-[#EAE0D4] overflow-hidden shrink-0">
                               <img
                                 src={piece.imageUrl}
                                 alt={piece.name}
@@ -548,13 +548,13 @@ export const LookbookHero: React.FC<LookbookHeroProps> = ({
                               />
                             </div>
                             <div className="min-w-0">
-                              <p className="text-[10px] tracking-[0.2em] uppercase text-[#CBBAB2] mb-0.5">
+                              <p className="text-[10px] tracking-[0.2em] uppercase text-[#E6D8CE] mb-0.5">
                                 {piece.categoryLabel}
                               </p>
-                              <h3 className="font-sans text-sm sm:text-base font-medium text-[#FAF8F5] truncate">
+                              <h3 className="font-sans text-sm sm:text-base font-medium text-[#FAF5EE] truncate">
                                 {language === 'bn' ? piece.nameBn : piece.name}
                               </h3>
-                              <p className="text-xs text-[#E3D5CC] mt-1 tabular-nums">
+                              <p className="text-xs text-[#E6D8CE] mt-1 tabular-nums">
                                 {formatBDT(piece.price)}
                               </p>
                             </div>
@@ -563,10 +563,10 @@ export const LookbookHero: React.FC<LookbookHeroProps> = ({
                           <span
                             className={`w-7 h-7 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
                               isAdded
-                                ? 'bg-[#FAF8F5] text-[#2B090C] border-[#FAF8F5]'
+                                ? 'bg-[#FAF5EE] text-[#4A0D15] border-[#FAF5EE]'
                                 : isExpanded
-                                  ? 'border-[#FAF8F5] text-[#FAF8F5]'
-                                  : 'border-[#5C232A] text-[#E3D5CC]'
+                                  ? 'border-[#FAF5EE] text-[#FAF5EE]'
+                                  : 'border-[#7B2834] text-[#E6D8CE]'
                             }`}
                           >
                             {isAdded ? (
@@ -580,9 +580,9 @@ export const LookbookHero: React.FC<LookbookHeroProps> = ({
                         </button>
 
                         {isExpanded && (
-                          <div className="px-4 pb-4 pt-1 border-t border-[#3D1217] space-y-3">
+                          <div className="px-4 pb-4 pt-1 border-t border-[#591821] space-y-3">
                             <div>
-                              <p className="text-[11px] text-[#CBBAB2] mb-2">
+                              <p className="text-[11px] text-[#E6D8CE] mb-2">
                                 {language === 'bn'
                                   ? 'সাইজ নির্বাচন করুন:'
                                   : 'Pick size:'}
@@ -602,8 +602,8 @@ export const LookbookHero: React.FC<LookbookHeroProps> = ({
                                       }
                                       className={`min-w-[36px] h-9 px-2.5 rounded-full text-xs font-medium border transition-colors ${
                                         activeSz
-                                          ? 'bg-[#FAF8F5] text-[#2B090C] border-[#FAF8F5]'
-                                          : 'border-[#5C232A] text-[#FAF8F5] hover:border-[#FAF8F5]'
+                                          ? 'bg-[#FAF5EE] text-[#4A0D15] border-[#FAF5EE]'
+                                          : 'border-[#7B2834] text-[#FAF5EE] hover:border-[#FAF5EE]'
                                       }`}
                                     >
                                       {sz}
@@ -616,7 +616,7 @@ export const LookbookHero: React.FC<LookbookHeroProps> = ({
                             <button
                               type="button"
                               onClick={() => handleAddSinglePiece(piece)}
-                              className="w-full py-3 bg-[#FAF8F5] text-[#2B090C] text-xs tracking-[0.2em] uppercase font-semibold hover:bg-[#EFE7DF] transition-colors flex items-center justify-center gap-2"
+                              className="w-full py-3 bg-[#FAF5EE] text-[#4A0D15] text-xs tracking-[0.2em] uppercase font-semibold hover:bg-[#EAE0D4] transition-colors flex items-center justify-center gap-2"
                             >
                               {isAdded ? (
                                 <>
@@ -642,17 +642,17 @@ export const LookbookHero: React.FC<LookbookHeroProps> = ({
                 </div>
 
                 {/* Sticky Bottom Complete-the-Look Bar */}
-                <div className="px-6 py-5 border-t border-[#3D1217] bg-[#23070A] shrink-0 space-y-3">
+                <div className="px-6 py-5 border-t border-[#591821] bg-[#33080E] shrink-0 space-y-3">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-[#FAF8F5]">
+                    <span className="font-medium text-[#FAF5EE]">
                       {language === 'bn'
                         ? 'সম্পূর্ণ লুক একসাথে'
                         : 'Complete the look'}
                     </span>
-                    <span className="text-[#CBBAB2]">
+                    <span className="text-[#E6D8CE]">
                       {activeLook.pieces.length}{' '}
                       {language === 'bn' ? 'টি পোশাক' : 'pieces'} ·{' '}
-                      <strong className="text-[#FAF8F5] tabular-nums">
+                      <strong className="text-[#FAF5EE] tabular-nums">
                         {formatBDT(fullLookTotal)}
                       </strong>
                     </span>
@@ -660,7 +660,7 @@ export const LookbookHero: React.FC<LookbookHeroProps> = ({
                   <button
                     type="button"
                     onClick={handleAddFullLook}
-                    className="w-full py-3.5 bg-[#FAF8F5] text-[#2B090C] text-xs tracking-[0.22em] uppercase font-semibold hover:bg-[#EFE7DF] transition-colors flex items-center justify-between px-5"
+                    className="w-full py-3.5 bg-[#FAF5EE] text-[#4A0D15] text-xs tracking-[0.22em] uppercase font-semibold hover:bg-[#EAE0D4] transition-colors flex items-center justify-between px-5"
                   >
                     <span>
                       {language === 'bn'

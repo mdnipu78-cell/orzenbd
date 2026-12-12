@@ -77,7 +77,7 @@ export const Footer: React.FC<FooterProps> = ({
   };
 
   return (
-    <footer className="bg-[#23070A] text-[#FAF8F5] border-t border-[#3D1217]">
+    <footer className="bg-[#33080E] text-[#FAF5EE] border-t border-[#591821]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12">
           <div className="lg:col-span-4 space-y-5">
@@ -281,19 +281,19 @@ export const Footer: React.FC<FooterProps> = ({
             <p className="text-sm text-[#CBBAB2] leading-relaxed">
               {t(language, 'newsletterSubtitle')}
             </p>
-            <form onSubmit={handleSubscribe} className="flex border border-[#4F1C22] bg-[#310C10]">
+            <form onSubmit={handleSubscribe} className="flex border border-[#641923] bg-[#440C14]">
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@domain.com"
                 required
-                className="w-full px-3.5 py-2.5 bg-transparent text-sm text-[#FAF8F5] placeholder:text-[#A8948C] focus:outline-none"
+                className="w-full px-3.5 py-2.5 bg-transparent text-sm text-[#FAF5EE] placeholder:text-[#B9A49A] focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-5 py-2.5 bg-[#FAF8F5] text-[#2B090C] text-xs tracking-[0.18em] uppercase font-semibold hover:bg-[#EFE7DF] transition-colors shrink-0 disabled:opacity-50"
+                className="px-5 py-2.5 bg-[#FAF5EE] text-[#4A0D15] text-xs tracking-[0.18em] uppercase font-semibold hover:bg-[#EFE7DF] transition-colors shrink-0 disabled:opacity-50"
               >
                 {submitting ? '...' : t(language, 'subscribe')}
               </button>
@@ -305,7 +305,7 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
         </div>
 
-        <div className="mt-14 pt-8 border-t border-[#3D1217] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#A8948C]">
+        <div className="mt-14 pt-8 border-t border-[#591821] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#C4B0A4]">
           <p>
             © {new Date().getFullYear()} {websiteSettings.brandName} — {websiteSettings.tagline}. All rights reserved.
           </p>

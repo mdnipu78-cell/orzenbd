@@ -4,21 +4,21 @@
   --font-serif: "Cormorant Garamond", "Noto Sans Bengali", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", "Noto Sans Bengali", system-ui, -apple-system, sans-serif;
 
-  --color-obsidian: #2b090c;
-  --color-charcoal: #421116;
-  --color-slate: #5c4948;
-  --color-muted: #7d6b69;
-  --color-ash: #e4dcd3;
-  --color-offwhite: #f3ede6;
-  --color-pure: #faf8f5;
+  --color-obsidian: #4a0d15;
+  --color-charcoal: #60141e;
+  --color-slate: #644b48;
+  --color-muted: #846d69;
+  --color-ash: #d8c9ba;
+  --color-offwhite: #eae0d4;
+  --color-pure: #f5efe8;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
     font-family: var(--font-sans);
-    background-color: #faf8f5;
-    color: #2b090c;
+    background-color: #f5efe8;
+    color: #33080e;
   }
 
   h1, h2, h3, .font-editorial {
@@ -41,13 +41,13 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #f3ede6;
+  background: #eae0d4;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cabdb2;
+  background: #b9a492;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #2b090c;
+  background: #4a0d15;
 }

@@ -77,7 +77,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   };
 
   return (
-    <div className="bg-[#FAF8F5] text-[#2B090C]">
+    <div className="bg-[#F5EFE8] text-[#33080E]">
       {/* 1. INTERACTIVE 5-LOOK EDITORIAL HERO & SHOP-THE-LOOK */}
       <LookbookHero
         language={language}
@@ -90,20 +90,20 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
       {/* Optional Admin Custom Video Banner Showcase (shown if an uploaded .mp4 video is active) */}
       {hero?.videoUrl && hero.videoUrl.trim().length > 0 && (
-        <section className="relative bg-[#23070A] text-[#FAF8F5] border-b border-[#E4DCD3] overflow-hidden">
+        <section className="relative bg-[#3B0A11] text-[#FAF5EE] border-b border-[#D8C9BA] overflow-hidden">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-5 space-y-4">
-              <p className="text-[11px] tracking-[0.26em] uppercase text-[#CBBAB2]">
+              <p className="text-[11px] tracking-[0.26em] uppercase text-[#D8C4B6]">
                 {language === 'bn' && hero.eyebrowBn ? hero.eyebrowBn : hero.eyebrow}
               </p>
               <h2 className="font-editorial text-3xl sm:text-4xl font-medium">
                 {language === 'bn' && hero.titleBn ? hero.titleBn : hero.title}
               </h2>
-              <p className="text-sm text-[#E3D5CC] leading-relaxed">
+              <p className="text-sm text-[#E9DDD3] leading-relaxed">
                 {language === 'bn' && hero.subtitleBn ? hero.subtitleBn : hero.subtitle}
               </p>
             </div>
-            <div className="lg:col-span-7 aspect-video bg-[#310C10] overflow-hidden">
+            <div className="lg:col-span-7 aspect-video bg-[#4E1019] overflow-hidden">
               <video
                 src={hero.videoUrl}
                 poster={hero.imageUrl}
@@ -120,20 +120,20 @@ export const HomeView: React.FC<HomeViewProps> = ({
       )}
 
       {/* 2. SHOP BY CATEGORY — 14 CIRCULAR LINE-ART CATEGORIES */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 border-b border-[#E4DCD3]">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 border-b border-[#D8C9BA]">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
-            <p className="text-[11px] tracking-[0.24em] uppercase text-[#7D6B69] mb-2">
+            <p className="text-[11px] tracking-[0.24em] uppercase text-[#7E4D4F] font-semibold mb-2">
               {language === 'bn' ? '১৪টি স্বতন্ত্র মেন্সওয়্যার বিভাগ' : 'Curated Architecture'}
             </p>
-            <h2 className="font-editorial text-3xl sm:text-4xl font-medium">
+            <h2 className="font-editorial text-3xl sm:text-4xl font-medium text-[#33080E]">
               {t(language, 'shopByCategory')}
             </h2>
           </div>
           <button
             type="button"
             onClick={() => onNavigate('shop')}
-            className="text-xs tracking-[0.2em] uppercase border-b border-[#2B090C] pb-1 self-start sm:self-auto hover:text-[#5C4948]"
+            className="text-xs tracking-[0.2em] uppercase text-[#4A0D15] border-b border-[#4A0D15] pb-1 self-start sm:self-auto hover:text-[#60141E]"
           >
             {language === 'bn' ? 'সবগুলো দেখুন' : 'View Full Catalog'}
           </button>
@@ -145,12 +145,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
               key={cat.id}
               type="button"
               onClick={() => onNavigate('shop', cat.name)}
-              className="group flex flex-col items-center text-center p-4 bg-[#FAF8F5] hover:bg-[#F3EDE6] border border-transparent hover:border-[#E4DCD3] transition-colors"
+              className="group flex flex-col items-center text-center p-4 bg-[#FAF5EE] hover:bg-[#EAE0D4] border border-[#E5D9CD] hover:border-[#4A0D15]/40 transition-colors"
             >
-              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-[#F3EDE6] border border-[#E4DCD3] flex items-center justify-center text-[#2B090C] group-hover:bg-[#2B090C] group-hover:text-[#FAF8F5] group-hover:border-[#2B090C] transition-colors duration-300 mb-3.5">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-[#EAE0D4] border border-[#D4C3B3] flex items-center justify-center text-[#4A0D15] group-hover:bg-[#4A0D15] group-hover:text-[#FAF5EE] group-hover:border-[#4A0D15] transition-colors duration-300 mb-3.5">
                 <CategoryLineIcon iconKey={cat.iconKey} className="w-9 h-9" />
               </div>
-              <span className="text-xs sm:text-sm font-medium tracking-[0.06em] text-[#2B090C]">
+              <span className="text-xs sm:text-sm font-medium tracking-[0.06em] text-[#33080E]">
                 {language === 'bn' ? cat.nameBn : cat.name}
               </span>
             </button>
@@ -162,17 +162,17 @@ export const HomeView: React.FC<HomeViewProps> = ({
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
         <div className="flex items-end justify-between gap-4 mb-10">
           <div>
-            <p className="text-[11px] tracking-[0.24em] uppercase text-[#7D6B69] mb-2">
+            <p className="text-[11px] tracking-[0.24em] uppercase text-[#7E4D4F] font-semibold mb-2">
               {language === 'bn' ? 'সর্বশেষ সংযোজন' : 'Season Release'}
             </p>
-            <h2 className="font-editorial text-3xl sm:text-4xl font-medium">
+            <h2 className="font-editorial text-3xl sm:text-4xl font-medium text-[#33080E]">
               {t(language, 'newArrivals')}
             </h2>
           </div>
           <button
             type="button"
             onClick={() => onNavigate('shop')}
-            className="inline-flex items-center gap-1.5 text-xs tracking-[0.18em] uppercase hover:underline underline-offset-4"
+            className="inline-flex items-center gap-1.5 text-xs tracking-[0.18em] uppercase text-[#4A0D15] hover:underline underline-offset-4"
           >
             {language === 'bn' ? 'সব দেখুন' : 'Shop All'}
             <ArrowRight className="w-3.5 h-3.5" />
@@ -180,7 +180,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </div>
 
         {fallbackNew.length === 0 ? (
-          <div className="border border-[#E4DCD3] bg-[#F3EDE6] p-10 text-center text-sm text-[#5C4948]">
+          <div className="border border-[#D8C9BA] bg-[#EAE0D4] p-10 text-center text-sm text-[#5C413E]">
             {language === 'bn'
               ? 'অ্যাডমিন প্যানেল থেকে প্রোডাক্ট যোগ করলে এখানে দেখা যাবে।'
               : 'No active products published yet. Sign in as Admin to publish the collection.'}
@@ -203,13 +203,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
       </section>
 
       {/* 4. FEATURED EDITORIAL COLLECTIONS */}
-      <section className="bg-[#F3EDE6] border-y border-[#E4DCD3] py-16 sm:py-20">
+      <section className="bg-[#EAE0D4] border-y border-[#D8C9BA] py-16 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-10">
-            <p className="text-[11px] tracking-[0.24em] uppercase text-[#7D6B69] mb-2">
+            <p className="text-[11px] tracking-[0.24em] uppercase text-[#7E4D4F] font-semibold mb-2">
               ORZEN EDITS
             </p>
-            <h2 className="font-editorial text-3xl sm:text-4xl font-medium">
+            <h2 className="font-editorial text-3xl sm:text-4xl font-medium text-[#33080E]">
               {t(language, 'featuredCollections')}
             </h2>
           </div>
@@ -239,20 +239,20 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 key={col.category}
                 type="button"
                 onClick={() => onNavigate('shop', col.category)}
-                className="group relative aspect-[3/4] overflow-hidden bg-[#23070A] text-left"
+                className="group relative aspect-[3/4] overflow-hidden bg-[#3B0A11] text-left"
               >
                 <SmartImage
                   src={col.img}
                   alt={col.title}
                   className="w-full h-full object-cover opacity-90 group-hover:scale-[1.04] transition-transform duration-700"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#23070A]/85 via-[#23070A]/15 to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 p-6 text-[#FAF8F5]">
-                  <p className="text-[10px] tracking-[0.24em] uppercase text-[#E3D5CC] mb-1">
+                <div className="absolute inset-0 bg-gradient-to-t from-[#3B0A11]/90 via-[#3B0A11]/15 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 p-6 text-[#FAF5EE]">
+                  <p className="text-[10px] tracking-[0.24em] uppercase text-[#E6D6C7] mb-1">
                     {col.sub}
                   </p>
                   <h3 className="font-editorial text-2xl font-medium mb-2">{col.title}</h3>
-                  <span className="inline-flex items-center gap-1.5 text-[11px] tracking-[0.2em] uppercase border-b border-[#FAF8F5]/65 pb-0.5">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] tracking-[0.2em] uppercase border-b border-[#FAF5EE]/65 pb-0.5">
                     {language === 'bn' ? 'সংগ্রহ দেখুন' : 'Explore'}
                     <ArrowRight className="w-3.5 h-3.5" />
                   </span>
@@ -268,17 +268,17 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
           <div className="flex items-end justify-between gap-4 mb-10">
             <div>
-              <p className="text-[11px] tracking-[0.24em] uppercase text-[#7D6B69] mb-2">
+              <p className="text-[11px] tracking-[0.24em] uppercase text-[#7E4D4F] font-semibold mb-2">
                 {language === 'bn' ? 'সর্বাধিক পছন্দ' : 'Signature Icons'}
               </p>
-              <h2 className="font-editorial text-3xl sm:text-4xl font-medium">
+              <h2 className="font-editorial text-3xl sm:text-4xl font-medium text-[#33080E]">
                 {t(language, 'bestSellers')}
               </h2>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('shop')}
-              className="text-xs tracking-[0.18em] uppercase hover:underline underline-offset-4"
+              className="text-xs tracking-[0.18em] uppercase text-[#4A0D15] hover:underline underline-offset-4"
             >
               {language === 'bn' ? 'আরও দেখুন' : 'Explore'}
             </button>
@@ -302,9 +302,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
       {/* 6. SPECIAL OFFERS BANNER */}
       {websiteSettings.specialOffer?.enabled && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 border border-[#E4DCD3] bg-[#23070A] text-[#FAF8F5]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 border border-[#641923] bg-[#3B0A11] text-[#FAF5EE] shadow-md">
             <div className="lg:col-span-7 p-8 sm:p-12 lg:p-14 flex flex-col justify-center">
-              <span className="text-[11px] tracking-[0.26em] uppercase text-[#CBBAB2] mb-3">
+              <span className="text-[11px] tracking-[0.26em] uppercase text-[#E0CBB8] mb-3">
                 {websiteSettings.specialOffer.badge}
               </span>
               <h2 className="font-editorial text-3xl sm:text-4xl font-medium mb-4">
@@ -312,7 +312,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   ? websiteSettings.specialOffer.titleBn
                   : websiteSettings.specialOffer.title}
               </h2>
-              <p className="text-sm text-[#E3D5CC] max-w-xl mb-7 leading-relaxed">
+              <p className="text-sm text-[#E9DDD3] max-w-xl mb-7 leading-relaxed">
                 {websiteSettings.specialOffer.subtitle}
               </p>
               <div className="flex flex-wrap items-center gap-4">
@@ -320,7 +320,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   <button
                     type="button"
                     onClick={copyOfferCode}
-                    className="inline-flex items-center gap-2.5 px-5 py-3 border border-[#FAF8F5]/40 text-xs tracking-[0.22em] uppercase hover:bg-[#FAF8F5] hover:text-[#2B090C] transition-colors"
+                    className="inline-flex items-center gap-2.5 px-5 py-3 border border-[#FAF5EE]/45 text-xs tracking-[0.22em] uppercase hover:bg-[#FAF5EE] hover:text-[#4A0D15] transition-colors"
                   >
                     <span>CODE: {websiteSettings.specialOffer.couponCode}</span>
                     {copiedCode ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
@@ -329,13 +329,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate('shop')}
-                  className="px-6 py-3 bg-[#FAF8F5] text-[#2B090C] text-xs tracking-[0.22em] uppercase font-semibold hover:bg-[#EFE7DF]"
+                  className="px-6 py-3 bg-[#FAF5EE] text-[#4A0D15] text-xs tracking-[0.22em] uppercase font-semibold hover:bg-[#EFE7DF]"
                 >
                   {t(language, 'shopNow')}
                 </button>
               </div>
             </div>
-            <div className="lg:col-span-5 min-h-[260px] bg-[#360E12]">
+            <div className="lg:col-span-5 min-h-[260px] bg-[#4E1019]">
               <SmartImage
                 src={websiteSettings.specialOffer.imageUrl || IMG_ATELIER}
                 alt="ORZEN Special Offer"
@@ -351,10 +351,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
           <div className="flex items-end justify-between gap-4 mb-10">
             <div>
-              <p className="text-[11px] tracking-[0.24em] uppercase text-[#7D6B69] mb-2">
+              <p className="text-[11px] tracking-[0.24em] uppercase text-[#7E4D4F] font-semibold mb-2">
                 {language === 'bn' ? 'জনপ্রিয় পছন্দ' : 'Most Requested'}
               </p>
-              <h2 className="font-editorial text-3xl sm:text-4xl font-medium">
+              <h2 className="font-editorial text-3xl sm:text-4xl font-medium text-[#33080E]">
                 {t(language, 'trendingNow')}
               </h2>
             </div>
@@ -376,9 +376,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
       )}
 
       {/* 8. BRAND STORY / OUR PHILOSOPHY */}
-      <section className="bg-[#F3EDE6] border-y border-[#E4DCD3] py-16 sm:py-24">
+      <section className="bg-[#EAE0D4] border-y border-[#D8C9BA] py-16 sm:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-6 aspect-[4/3] overflow-hidden border border-[#E4DCD3]">
+          <div className="lg:col-span-6 aspect-[4/3] overflow-hidden border border-[#D8C9BA]">
             <SmartImage
               src={IMG_ATELIER}
               alt="ORZEN Atelier Craftsmanship"
@@ -386,22 +386,22 @@ export const HomeView: React.FC<HomeViewProps> = ({
             />
           </div>
           <div className="lg:col-span-6 lg:pl-8 space-y-5">
-            <p className="text-[11px] tracking-[0.26em] uppercase text-[#7D6B69]">
+            <p className="text-[11px] tracking-[0.26em] uppercase text-[#7E4D4F] font-semibold">
               ORZEN — THE ART OF STYLE
             </p>
-            <h2 className="font-editorial text-3xl sm:text-5xl font-medium leading-tight">
+            <h2 className="font-editorial text-3xl sm:text-5xl font-medium leading-tight text-[#33080E]">
               {t(language, 'ourPhilosophy')}
             </h2>
-            <p className="text-sm sm:text-base text-[#4A3938] leading-relaxed">
+            <p className="text-sm sm:text-base text-[#5C413E] leading-relaxed">
               {language === 'bn'
                 ? 'ORZEN বিশ্বাস করে সত্যিকারের অভিজাত স্টাইল কোনো অস্থায়ী ট্রেন্ড নয়, বরং নিখুঁত কাটিং, উন্নত কাপড় এবং সময়ের সাথে মানানসই পরিচ্ছন্ন ডিজাইনের সমন্বয়।'
-                : 'Founded in Dhaka, ORZEN is built on architectural restraint: clean lines, honest natural textiles, and monochrome sophistication engineered for the modern South Asian gentleman.'}
+                : 'Founded in Dhaka, ORZEN is built on architectural restraint: clean lines, honest natural textiles, and timeless sophistication engineered for the modern South Asian gentleman.'}
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
                 type="button"
                 onClick={() => onNavigate('philosophy')}
-                className="inline-flex items-center gap-2 px-6 py-3 border border-[#2B090C] text-xs tracking-[0.22em] uppercase hover:bg-[#2B090C] hover:text-[#FAF8F5] transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3 border border-[#4A0D15] text-[#4A0D15] text-xs tracking-[0.22em] uppercase hover:bg-[#4A0D15] hover:text-[#FAF5EE] transition-colors"
               >
                 {language === 'bn' ? 'আমাদের দর্শন পড়ুন' : 'Read Our Story'}
                 <ArrowRight className="w-4 h-4" />
@@ -409,7 +409,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('journal')}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-[#2B090C] text-[#FAF8F5] text-xs tracking-[0.22em] uppercase hover:bg-[#421116] transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-[#4A0D15] text-[#FAF5EE] text-xs tracking-[0.22em] uppercase hover:bg-[#60141E] transition-colors"
               >
                 <Film className="w-4 h-4" />
                 {language === 'bn' ? 'জার্নাল ও ভিডিও' : 'Journal & Films'}
@@ -424,17 +424,17 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-20">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
-              <p className="text-[11px] tracking-[0.24em] uppercase text-[#7D6B69] mb-2">
+              <p className="text-[11px] tracking-[0.24em] uppercase text-[#7E4D4F] font-semibold mb-2">
                 {language === 'bn' ? 'লুকবুক ফিল্ম ও স্টাইল গাইড' : 'ORZEN Editorial Journal'}
               </p>
-              <h2 className="font-editorial text-3xl sm:text-4xl font-medium">
+              <h2 className="font-editorial text-3xl sm:text-4xl font-medium text-[#33080E]">
                 {language === 'bn' ? 'ভিডিও স্টোরি ও ব্লগ' : 'Films & Style Stories'}
               </h2>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('journal')}
-              className="inline-flex items-center gap-1.5 text-xs tracking-[0.18em] uppercase border-b border-[#2B090C] pb-1 self-start sm:self-auto hover:text-[#5C4948]"
+              className="inline-flex items-center gap-1.5 text-xs tracking-[0.18em] uppercase text-[#4A0D15] border-b border-[#4A0D15] pb-1 self-start sm:self-auto hover:text-[#60141E]"
             >
               {language === 'bn' ? 'সবগুলো দেখুন' : 'Explore Journal'}
               <ArrowRight className="w-3.5 h-3.5" />
@@ -452,30 +452,30 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     key={post.id}
                     type="button"
                     onClick={() => onNavigate('journal')}
-                    className="group border border-[#E4DCD3] bg-[#FFFDF9] text-left flex flex-col hover:border-[#2B090C] transition-colors"
+                    className="group border border-[#D8C9BA] bg-[#FAF5EE] text-left flex flex-col hover:border-[#4A0D15] transition-colors"
                   >
-                    <div className="relative aspect-[16/10] w-full bg-[#310C10] overflow-hidden">
+                    <div className="relative aspect-[16/10] w-full bg-[#3B0A11] overflow-hidden">
                       <SmartImage
                         src={post.coverImageUrl || IMG_ATELIER}
                         alt={post.title}
                         className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
                       />
                       {hasVideo && (
-                        <div className="absolute inset-0 bg-[#23070A]/25 flex items-center justify-center">
-                          <span className="w-11 h-11 rounded-full bg-[#FAF8F5] text-[#2B090C] flex items-center justify-center shadow-md">
+                        <div className="absolute inset-0 bg-[#3B0A11]/25 flex items-center justify-center">
+                          <span className="w-11 h-11 rounded-full bg-[#FAF5EE] text-[#4A0D15] flex items-center justify-center shadow-md">
                             <Play className="w-4 h-4 ml-0.5" />
                           </span>
                         </div>
                       )}
-                      <span className="absolute top-3 left-3 px-2.5 py-1 bg-[#FAF8F5]/95 text-[#2B090C] text-[10px] tracking-[0.16em] uppercase">
+                      <span className="absolute top-3 left-3 px-2.5 py-1 bg-[#4A0D15] text-[#FAF5EE] text-[10px] tracking-[0.16em] uppercase">
                         {post.category}
                       </span>
                     </div>
                     <div className="p-5 space-y-2">
-                      <h3 className="font-editorial text-xl font-medium leading-snug group-hover:underline underline-offset-4">
+                      <h3 className="font-editorial text-xl font-medium leading-snug text-[#33080E] group-hover:underline underline-offset-4">
                         {language === 'bn' && post.titleBn ? post.titleBn : post.title}
                       </h3>
-                      <p className="text-xs text-[#5C4948] line-clamp-2 leading-relaxed">
+                      <p className="text-xs text-[#5C413E] line-clamp-2 leading-relaxed">
                         {language === 'bn' && post.excerptBn ? post.excerptBn : post.excerpt}
                       </p>
                     </div>
@@ -489,17 +489,17 @@ export const HomeView: React.FC<HomeViewProps> = ({
       {/* 9. CUSTOMER REVIEWS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
         <div className="mb-10">
-          <p className="text-[11px] tracking-[0.24em] uppercase text-[#7D6B69] mb-2">
+          <p className="text-[11px] tracking-[0.24em] uppercase text-[#7E4D4F] font-semibold mb-2">
             VERIFIED FEEDBACK
           </p>
-          <h2 className="font-editorial text-3xl sm:text-4xl font-medium">
+          <h2 className="font-editorial text-3xl sm:text-4xl font-medium text-[#33080E]">
             {t(language, 'customerReviews')}
           </h2>
         </div>
 
         {approvedReviews.length === 0 ? (
-          <div className="border border-[#E4DCD3] bg-[#F3EDE6] p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <p className="text-sm text-[#5C4948]">
+          <div className="border border-[#D8C9BA] bg-[#EAE0D4] p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <p className="text-sm text-[#5C413E]">
               {language === 'bn'
                 ? 'যে কোনো প্রোডাক্ট পেজে গিয়ে আপনার প্রথম রিভিউ দিন — অ্যাডমিন অনুমোদনের পর এখানে প্রদর্শিত হবে।'
                 : 'Approved customer reviews appear here once submitted on any product page and verified by our studio.'}
@@ -507,7 +507,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('shop')}
-              className="px-5 py-2.5 bg-[#2B090C] text-[#FAF8F5] text-xs tracking-[0.18em] uppercase shrink-0 hover:bg-[#421116]"
+              className="px-5 py-2.5 bg-[#4A0D15] text-[#FAF5EE] text-xs tracking-[0.18em] uppercase shrink-0 hover:bg-[#60141E]"
             >
               {t(language, 'exploreCollection')}
             </button>
@@ -517,7 +517,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             {approvedReviews.map((review) => (
               <div
                 key={review.id}
-                className="border border-[#E4DCD3] bg-[#FFFDF9] p-7 flex flex-col justify-between gap-5"
+                className="border border-[#D8C9BA] bg-[#FAF5EE] p-7 flex flex-col justify-between gap-5"
               >
                 <div>
                   <div className="flex items-center gap-1 mb-4">
@@ -525,15 +525,15 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       <Star
                         key={idx}
                         className={`w-3.5 h-3.5 ${
-                          idx < review.rating ? 'fill-[#2B090C] text-[#2B090C]' : 'text-[#D4C8BC]'
+                          idx < review.rating ? 'fill-[#4A0D15] text-[#4A0D15]' : 'text-[#D4C8BC]'
                         }`}
                       />
                     ))}
                   </div>
                   <p className="text-sm text-[#4A3938] leading-relaxed">“{review.comment}”</p>
                 </div>
-                <div className="pt-4 border-t border-[#F3EDE6] text-xs">
-                  <p className="font-semibold text-[#2B090C]">{review.customerName}</p>
+                <div className="pt-4 border-t border-[#E5D9CD] text-xs">
+                  <p className="font-semibold text-[#33080E]">{review.customerName}</p>
                   <p className="text-[#7D6B69]">{review.productName}</p>
                 </div>
               </div>

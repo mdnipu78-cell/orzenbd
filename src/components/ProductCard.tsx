@@ -44,8 +44,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const extraColorCount = Math.max(0, (product.colors?.length || 0) - 6);
 
   return (
-    <article className="group flex flex-col bg-[#FAF8F5]">
-      <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F3EDE6] border border-[#E4DCD3]/80">
+    <article className="group flex flex-col bg-[#F5EFE8]">
+      <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#EAE0D4] border border-[#D8C9BA]">
         <button
           type="button"
           onClick={() => onSelectProduct(product, selectedColor || undefined)}
@@ -63,8 +63,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           <span
             className={`absolute top-3 left-3 px-2.5 py-1 text-[10px] tracking-[0.16em] uppercase font-medium ${
               outOfStock
-                ? 'bg-[#FAF8F5] text-[#7D6B69] border border-[#E4DCD3]'
-                : 'bg-[#2B090C] text-[#FAF8F5]'
+                ? 'bg-[#FAF5EE] text-[#846D69] border border-[#D8C9BA]'
+                : 'bg-[#4A0D15] text-[#FAF5EE]'
             }`}
           >
             {outOfStock
@@ -86,9 +86,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             onToggleWishlist(product.id);
           }}
           aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-          className="absolute top-3 right-3 w-8 h-8 flex items-center justify-center bg-[#FAF8F5]/90 hover:bg-[#FAF8F5] text-[#2B090C] border border-[#E4DCD3] transition-colors"
+          className="absolute top-3 right-3 w-8 h-8 flex items-center justify-center bg-[#FAF5EE]/95 hover:bg-[#FAF5EE] text-[#4A0D15] border border-[#D8C9BA] transition-colors"
         >
-          <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-[#2B090C]' : ''}`} />
+          <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-[#4A0D15]' : ''}`} />
         </button>
 
         {!outOfStock && (
@@ -98,7 +98,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               e.stopPropagation();
               onQuickAdd(product, selectedColor || undefined);
             }}
-            className="absolute inset-x-3 bottom-3 py-2.5 bg-[#2B090C]/95 text-[#FAF8F5] text-[11px] tracking-[0.18em] uppercase font-medium flex items-center justify-center gap-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-300 hover:bg-[#421116]"
+            className="absolute inset-x-3 bottom-3 py-2.5 bg-[#4A0D15]/95 text-[#FAF5EE] text-[11px] tracking-[0.18em] uppercase font-medium flex items-center justify-center gap-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-300 hover:bg-[#60141E]"
           >
             <ShoppingBag className="w-3.5 h-3.5" />
             {language === 'bn' ? 'ব্যাগে যোগ করুন' : 'Quick Add'}
@@ -107,11 +107,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       </div>
 
       <div className="pt-3.5 flex flex-col gap-1.5">
-        <div className="flex items-center justify-between gap-2 text-[11px] text-[#7D6B69] tracking-[0.1em] uppercase">
+        <div className="flex items-center justify-between gap-2 text-[11px] text-[#7E4D4F] tracking-[0.1em] uppercase">
           <span className="truncate">{product.category}</span>
           {product.rating > 0 && (
-            <span className="inline-flex items-center gap-1 shrink-0 tabular-nums text-[#2B090C]">
-              <Star className="w-3 h-3 fill-[#2B090C]" />
+            <span className="inline-flex items-center gap-1 shrink-0 tabular-nums text-[#4A0D15]">
+              <Star className="w-3 h-3 fill-[#4A0D15]" />
               {product.rating.toFixed(1)}
             </span>
           )}
@@ -120,17 +120,17 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         <button
           type="button"
           onClick={() => onSelectProduct(product, selectedColor || undefined)}
-          className="text-left font-medium text-sm text-[#2B090C] hover:underline underline-offset-4 line-clamp-1"
+          className="text-left font-medium text-sm text-[#33080E] hover:underline underline-offset-4 line-clamp-1"
         >
           {displayName}
         </button>
 
         <div className="flex items-baseline gap-2 tabular-nums">
-          <span className="text-sm font-semibold text-[#2B090C]">
+          <span className="text-sm font-semibold text-[#4A0D15]">
             {formatBDT(effectivePrice)}
           </span>
           {hasDiscount && (
-            <span className="text-xs text-[#7D6B69] line-through">
+            <span className="text-xs text-[#846D69] line-through">
               {formatBDT(product.regularPrice)}
             </span>
           )}
@@ -155,19 +155,19 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                     }}
                     className={`w-4 h-4 rounded-full transition-all border ${
                       light ? 'border-[#C5B7AB]' : 'border-transparent'
-                    } ${active ? 'ring-1 ring-[#2B090C] ring-offset-2 ring-offset-[#FAF8F5] scale-110' : 'opacity-85 hover:opacity-100'}`}
+                    } ${active ? 'ring-1 ring-[#4A0D15] ring-offset-2 ring-offset-[#F5EFE8] scale-110' : 'opacity-85 hover:opacity-100'}`}
                     style={{ backgroundColor: hex }}
                   />
                 );
               })}
               {extraColorCount > 0 && (
-                <span className="text-[10px] font-medium text-[#7D6B69] pl-0.5">
+                <span className="text-[10px] font-medium text-[#846D69] pl-0.5">
                   +{extraColorCount}
                 </span>
               )}
             </div>
             {product.colors.length > 1 && selectedColor && (
-              <span className="text-[10px] text-[#7D6B69] truncate max-w-[90px]">
+              <span className="text-[10px] text-[#846D69] truncate max-w-[90px]">
                 {selectedColor}
               </span>
             )}

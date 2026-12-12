@@ -225,13 +225,13 @@ export const ShopView: React.FC<ShopViewProps> = ({
   );
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 text-[#2B090C]">
-      <div className="border-b border-[#E4DCD3] pb-8 mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 text-[#33080E]">
+      <div className="border-b border-[#D8C9BA] pb-8 mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] tracking-[0.24em] uppercase text-[#7D6B69] mb-2">
+          <p className="text-[11px] tracking-[0.24em] uppercase text-[#7E4D4F] font-semibold mb-2">
             ORZEN CATALOG
           </p>
-          <h1 className="font-editorial text-3xl sm:text-5xl font-medium">
+          <h1 className="font-editorial text-3xl sm:text-5xl font-medium text-[#33080E]">
             {selectedCategory && selectedCategory !== 'All'
               ? selectedCategory
               : language === 'bn'
@@ -246,13 +246,13 @@ export const ShopView: React.FC<ShopViewProps> = ({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={t(language, 'searchPlaceholder')}
-            className="w-full sm:w-64 px-3.5 py-2 border border-[#E4DCD3] bg-[#F3EDE6] text-xs text-[#2B090C] placeholder:text-[#7D6B69] focus:outline-none focus:border-[#2B090C]"
+            className="w-full sm:w-64 px-3.5 py-2 border border-[#D8C9BA] bg-[#EAE0D4] text-xs text-[#33080E] placeholder:text-[#846D69] focus:outline-none focus:border-[#4A0D15]"
           />
 
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortOption)}
-            className="px-3.5 py-2 border border-[#E4DCD3] bg-[#FFFDF9] text-xs tracking-[0.1em] uppercase focus:outline-none focus:border-[#2B090C]"
+            className="px-3.5 py-2 border border-[#D8C9BA] bg-[#FAF5EE] text-xs tracking-[0.1em] uppercase focus:outline-none focus:border-[#4A0D15]"
             aria-label="Sort products"
           >
             <option value="newest">{language === 'bn' ? 'সর্বশেষ' : 'Sort: Newest'}</option>
@@ -264,7 +264,7 @@ export const ShopView: React.FC<ShopViewProps> = ({
           <button
             type="button"
             onClick={() => setMobileFiltersOpen(true)}
-            className="lg:hidden inline-flex items-center gap-2 px-4 py-2 border border-[#2B090C] text-xs tracking-[0.16em] uppercase"
+            className="lg:hidden inline-flex items-center gap-2 px-4 py-2 border border-[#4A0D15] text-[#4A0D15] text-xs tracking-[0.16em] uppercase"
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
             {language === 'bn' ? 'ফিল্টার' : 'Filters'}
@@ -281,8 +281,8 @@ export const ShopView: React.FC<ShopViewProps> = ({
           </p>
 
           {filtered.length === 0 ? (
-            <div className="border border-[#E4DCD3] bg-[#F3EDE6] p-12 text-center space-y-4">
-              <p className="text-sm text-[#5C4948]">
+            <div className="border border-[#D8C9BA] bg-[#EAE0D4] p-12 text-center space-y-4">
+              <p className="text-sm text-[#5C413E]">
                 {language === 'bn'
                   ? 'আপনার ফিল্টারের সাথে মিল রয়েছে এমন কোনো প্রোডাক্ট পাওয়া যায়নি।'
                   : 'No pieces match your current filters.'}
@@ -290,7 +290,7 @@ export const ShopView: React.FC<ShopViewProps> = ({
               <button
                 type="button"
                 onClick={resetFilters}
-                className="px-6 py-2.5 bg-[#2B090C] text-[#FAF8F5] text-xs tracking-[0.2em] uppercase hover:bg-[#421116]"
+                className="px-6 py-2.5 bg-[#4A0D15] text-[#FAF5EE] text-xs tracking-[0.2em] uppercase hover:bg-[#60141E]"
               >
                 {language === 'bn' ? 'সব ফিল্টার মুছুন' : 'Clear All Filters'}
               </button>
@@ -337,16 +337,16 @@ export const ShopView: React.FC<ShopViewProps> = ({
       {mobileFiltersOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-[#23070A]/55"
+            className="fixed inset-0 bg-[#2E070D]/60"
             onClick={() => setMobileFiltersOpen(false)}
           />
-          <div className="relative w-80 max-w-[85vw] bg-[#FAF8F5] h-full p-6 overflow-y-auto z-10 border-r border-[#E4DCD3]">
-            <div className="flex items-center justify-between pb-4 mb-6 border-b border-[#E4DCD3]">
-              <h2 className="text-xs tracking-[0.2em] uppercase font-semibold">Filters</h2>
+          <div className="relative w-80 max-w-[85vw] bg-[#F5EFE8] h-full p-6 overflow-y-auto z-10 border-r border-[#D8C9BA]">
+            <div className="flex items-center justify-between pb-4 mb-6 border-b border-[#D8C9BA]">
+              <h2 className="text-xs tracking-[0.2em] uppercase font-semibold text-[#4A0D15]">Filters</h2>
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(false)}
-                className="p-1"
+                className="p-1 text-[#4A0D15]"
               >
                 <X className="w-5 h-5" />
               </button>
