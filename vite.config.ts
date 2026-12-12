@@ -24,8 +24,8 @@ export default defineConfig(() => {
           short_name: 'ORZEN Admin',
           description:
             'ORZEN Seller & Storefront Management App for Orders, Catalog, Analytics, and Settings.',
-          theme_color: '#2B090C',
-          background_color: '#FAF8F5',
+          theme_color: '#4A0D15',
+          background_color: '#F5EFE8',
           display: 'standalone',
           orientation: 'portrait',
           start_url: '/admin/dashboard',
@@ -56,7 +56,7 @@ export default defineConfig(() => {
           skipWaiting: true,
           clientsClaim: true,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff,woff2}'],
-          maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+          maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [/^\/__\/auth/],
           runtimeCaching: [
