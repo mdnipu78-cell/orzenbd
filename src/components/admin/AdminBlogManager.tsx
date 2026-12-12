@@ -294,9 +294,9 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
   return (
     <div className="space-y-6">
       {!hasFirestorePosts && (
-        <div className="border border-[#0C231F]/20 bg-[#0C231F] text-white rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="border border-[#28090D]/20 bg-[#28090D] text-white rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <p className="text-[11px] tracking-[0.2em] uppercase text-[#9AB5AE]">
+            <p className="text-[11px] tracking-[0.2em] uppercase text-[#E2C8BC]">
               Journal Setup
             </p>
             <h2 className="font-editorial text-xl font-medium">
@@ -304,7 +304,7 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
                 ? 'এখনো কোনো লাইভ ব্লগ সেভ করা নেই'
                 : 'Initialize ORZEN Journal & Video Blog'}
             </h2>
-            <p className="text-xs text-[#C8D9D5]">
+            <p className="text-xs text-[#DFD3CB]">
               {language === 'bn'
                 ? 'নিচের বাটনে চাপ দিয়ে ৩টি স্টার্টার আর্টিকেল যোগ করুন অথবা সরাসরি নতুন ভিডিও পোস্ট তৈরি করুন।'
                 : 'Seed the 3 starter editorial posts into Firestore or create your first video story below.'}
@@ -314,7 +314,7 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
             type="button"
             disabled={seeding}
             onClick={handleSeedStarterBlogs}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-[#0C231F] text-xs font-semibold tracking-[0.14em] uppercase shrink-0 hover:bg-[#EFF3F2]"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#FAF8F5] text-[#28090D] text-xs font-semibold tracking-[0.14em] uppercase shrink-0 hover:bg-[#EFE9E2]"
           >
             <Sparkles className="w-4 h-4" />
             {seeding ? 'Adding...' : language === 'bn' ? 'স্টার্টার পোস্ট যোগ করুন' : 'Seed Starter Posts'}
@@ -325,15 +325,15 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
       {/* Create / Edit Post Form */}
       <form
         onSubmit={handleSavePost}
-        className="border border-[#DCE6E3] bg-white rounded-3xl p-5 sm:p-7 space-y-5 shadow-sm"
+        className="border border-[#E4DCD4] bg-[#FFFDF9] rounded-3xl p-5 sm:p-7 space-y-5 shadow-sm"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DCE6E3] pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4DCD4] pb-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#0C231F] text-white flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-[#28090D] text-white flex items-center justify-center">
               <Film className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-editorial text-xl font-medium text-[#0C231F]">
+              <h3 className="font-editorial text-xl font-medium text-[#28090D]">
                 {editingId
                   ? language === 'bn'
                     ? 'ব্লগ পোস্ট এডিট করুন'
@@ -342,7 +342,7 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
                   ? 'নতুন ভিডিও বা ব্লগ পোস্ট আপলোড করুন'
                   : 'Create New Video / Journal Post'}
               </h3>
-              <p className="text-xs text-[#5A706B]">
+              <p className="text-xs text-[#6E5B59]">
                 {language === 'bn'
                   ? 'সরাসরি .mp4/.webm ভিডিও আপলোড করুন অথবা YouTube লিংক ও কভার ছবি দিন'
                   : 'Upload .mp4 / .webm video reels (max 25MB) or paste a YouTube / Vimeo link'}
@@ -353,7 +353,7 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
             <button
               type="button"
               onClick={resetForm}
-              className="px-3.5 py-1.5 rounded-xl border border-[#DCE6E3] text-xs text-[#4B635E] hover:border-[#0C231F]"
+              className="px-3.5 py-1.5 rounded-xl border border-[#E4DCD4] text-xs text-[#554341] hover:border-[#28090D]"
             >
               {language === 'bn' ? 'নতুন পোস্ট লিখুন' : 'Cancel Edit'}
             </button>
@@ -362,7 +362,7 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-[#0C231F] mb-1">
+            <label className="block text-xs font-medium text-[#28090D] mb-1">
               Title (English) *
             </label>
             <input
@@ -371,12 +371,12 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
               placeholder="e.g. Dhaka Autumn Suiting Lookbook Film"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E3] text-sm focus:outline-none focus:border-[#0C231F]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFFDF9] border border-[#E4DCD4] text-sm focus:outline-none focus:border-[#28090D]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#0C231F] mb-1">
+            <label className="block text-xs font-medium text-[#28090D] mb-1">
               Title (বাংলা — Optional)
             </label>
             <input
@@ -384,18 +384,18 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
               placeholder="যেমন: নতুন অটাম লুকবুক ভিডিও"
               value={titleBn}
               onChange={(e) => setTitleBn(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E3] text-sm focus:outline-none focus:border-[#0C231F]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFFDF9] border border-[#E4DCD4] text-sm focus:outline-none focus:border-[#28090D]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#0C231F] mb-1">
+            <label className="block text-xs font-medium text-[#28090D] mb-1">
               Category *
             </label>
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value as BlogCategory)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E3] bg-white text-sm focus:outline-none focus:border-[#0C231F]"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E4DCD4] bg-[#FFFDF9] text-sm focus:outline-none focus:border-[#28090D]"
             >
               {BLOG_CATEGORIES.map((c) => (
                 <option key={c} value={c}>
@@ -406,22 +406,22 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#0C231F] mb-1">
+            <label className="block text-xs font-medium text-[#28090D] mb-1">
               Author / Studio Name
             </label>
             <input
               type="text"
               value={authorName}
               onChange={(e) => setAuthorName(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E3] text-sm focus:outline-none focus:border-[#0C231F]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFFDF9] border border-[#E4DCD4] text-sm focus:outline-none focus:border-[#28090D]"
             />
           </div>
         </div>
 
         {/* Media Upload Row: Video + Cover Image */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 bg-[#EFF3F2]/70 border border-[#DCE6E3] rounded-2xl p-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 bg-[#EFE9E2]/70 border border-[#E4DCD4] rounded-2xl p-4">
           <div className="space-y-2">
-            <label className="block text-xs font-semibold text-[#0C231F]">
+            <label className="block text-xs font-semibold text-[#28090D]">
               {language === 'bn'
                 ? 'ভিডিও আপলোড (.mp4 / .webm, সর্বোচ্চ 25MB) অথবা YouTube লিংক'
                 : 'Video Upload (.mp4 / .webm up to 25MB) or YouTube/Vimeo Link'}
@@ -432,9 +432,9 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
                 placeholder="https://... (.mp4 or YouTube link)"
                 value={videoUrl}
                 onChange={(e) => setVideoUrl(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE6E3] text-xs focus:outline-none focus:border-[#0C231F]"
+                className="w-full px-3 py-2 rounded-xl bg-[#FFFDF9] border border-[#E4DCD4] text-xs focus:outline-none focus:border-[#28090D]"
               />
-              <label className="px-3.5 py-2 rounded-xl bg-[#0C231F] text-white text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 shrink-0 hover:bg-[#143731]">
+              <label className="px-3.5 py-2 rounded-xl bg-[#28090D] text-white text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 shrink-0 hover:bg-[#3D1117]">
                 <Upload className="w-3.5 h-3.5" />
                 {uploadingVideo
                   ? '...'
@@ -450,7 +450,7 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
               </label>
             </div>
             {parsedPreviewVideo && (
-              <div className="aspect-video rounded-xl overflow-hidden bg-[#0B0B0B] border border-[#DCE6E3]">
+              <div className="aspect-video rounded-xl overflow-hidden bg-[#1E0609] border border-[#E4DCD4]">
                 {parsedPreviewVideo.type === 'mp4' ? (
                   <video
                     src={parsedPreviewVideo.src}
@@ -471,7 +471,7 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
           </div>
 
           <div className="space-y-2">
-            <label className="block text-xs font-semibold text-[#0C231F]">
+            <label className="block text-xs font-semibold text-[#28090D]">
               {language === 'bn'
                 ? 'কভার / থাম্বনেইল ছবি (সর্বোচ্চ 5MB)'
                 : 'Cover / Thumbnail Image (Optional, up to 5MB)'}
@@ -482,9 +482,9 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
                 placeholder="https://... or upload cover photo"
                 value={coverImageUrl}
                 onChange={(e) => setCoverImageUrl(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-white border border-[#DCE6E3] text-xs focus:outline-none focus:border-[#0C231F]"
+                className="w-full px-3 py-2 rounded-xl bg-[#FFFDF9] border border-[#E4DCD4] text-xs focus:outline-none focus:border-[#28090D]"
               />
-              <label className="px-3.5 py-2 rounded-xl border border-[#0C231F] bg-white text-[#0C231F] text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 shrink-0 hover:bg-[#EFF3F2]">
+              <label className="px-3.5 py-2 rounded-xl border border-[#28090D] bg-[#FFFDF9] text-[#28090D] text-xs font-medium cursor-pointer inline-flex items-center gap-1.5 shrink-0 hover:bg-[#EFE9E2]">
                 <ImageIcon className="w-3.5 h-3.5" />
                 {uploadingCover
                   ? '...'
@@ -500,7 +500,7 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
               </label>
             </div>
             {coverImageUrl && (
-              <div className="aspect-video rounded-xl overflow-hidden bg-white border border-[#DCE6E3]">
+              <div className="aspect-video rounded-xl overflow-hidden bg-[#FFFDF9] border border-[#E4DCD4]">
                 <SmartImage
                   src={coverImageUrl}
                   alt="Cover preview"
@@ -513,7 +513,7 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-[#0C231F] mb-1">
+            <label className="block text-xs font-medium text-[#28090D] mb-1">
               Short Summary / Excerpt (EN) *
             </label>
             <textarea
@@ -522,12 +522,12 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
               placeholder="Brief 1-2 sentence summary shown on blog cards..."
               value={excerpt}
               onChange={(e) => setExcerpt(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E3] text-sm focus:outline-none focus:border-[#0C231F]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFFDF9] border border-[#E4DCD4] text-sm focus:outline-none focus:border-[#28090D]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#0C231F] mb-1">
+            <label className="block text-xs font-medium text-[#28090D] mb-1">
               Short Summary (বাংলা — Optional)
             </label>
             <textarea
@@ -535,12 +535,12 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
               placeholder="কার্ডে দেখানোর জন্য সংক্ষিপ্ত বিবরণ..."
               value={excerptBn}
               onChange={(e) => setExcerptBn(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E3] text-sm focus:outline-none focus:border-[#0C231F]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFFDF9] border border-[#E4DCD4] text-sm focus:outline-none focus:border-[#28090D]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#0C231F] mb-1">
+            <label className="block text-xs font-medium text-[#28090D] mb-1">
               Full Article Story (EN) *
             </label>
             <textarea
@@ -549,12 +549,12 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
               placeholder="Full article narrative, styling tips, or lookbook breakdown..."
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E3] text-sm focus:outline-none focus:border-[#0C231F]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFFDF9] border border-[#E4DCD4] text-sm focus:outline-none focus:border-[#28090D]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#0C231F] mb-1">
+            <label className="block text-xs font-medium text-[#28090D] mb-1">
               Full Article Story (বাংলা — Optional)
             </label>
             <textarea
@@ -562,7 +562,7 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
               placeholder="বিস্তারিত লেখা বাংলায়..."
               value={contentBn}
               onChange={(e) => setContentBn(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E3] text-sm focus:outline-none focus:border-[#0C231F]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFFDF9] border border-[#E4DCD4] text-sm focus:outline-none focus:border-[#28090D]"
             />
           </div>
         </div>
@@ -572,13 +572,13 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as BlogPostStatus)}
-              className="px-3.5 py-2 rounded-xl border border-[#DCE6E3] bg-white text-xs font-medium"
+              className="px-3.5 py-2 rounded-xl border border-[#E4DCD4] bg-[#FFFDF9] text-xs font-medium text-[#28090D]"
             >
               <option value="published">Published (Live on Website)</option>
               <option value="draft">Draft (Hidden)</option>
             </select>
 
-            <label className="inline-flex items-center gap-2 text-xs text-[#0C231F] cursor-pointer">
+            <label className="inline-flex items-center gap-2 text-xs text-[#28090D] cursor-pointer">
               <input
                 type="checkbox"
                 checked={featured}
@@ -591,7 +591,7 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
           <button
             type="submit"
             disabled={saving || uploadingCover || uploadingVideo}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#0C231F] text-white text-xs tracking-[0.16em] uppercase font-semibold hover:bg-[#143731] disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#28090D] text-white text-xs tracking-[0.16em] uppercase font-semibold hover:bg-[#3D1117] disabled:opacity-50"
           >
             <Plus className="w-4 h-4" />
             {saving
@@ -607,7 +607,7 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
         </div>
 
         {notice && (
-          <div className="flex items-center gap-2 text-xs text-[#0C231F] bg-[#EFF3F2] border border-[#DCE6E3] rounded-xl px-4 py-2.5">
+          <div className="flex items-center gap-2 text-xs text-[#28090D] bg-[#EFE9E2] border border-[#E4DCD4] rounded-xl px-4 py-2.5">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             {notice}
           </div>
@@ -620,16 +620,16 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
       </form>
 
       {/* Posts List */}
-      <div className="border border-[#DCE6E3] bg-white rounded-3xl overflow-hidden shadow-sm">
-        <div className="px-6 py-4 border-b border-[#DCE6E3] bg-[#EFF3F2]/60 flex items-center justify-between">
-          <h3 className="text-xs tracking-[0.18em] uppercase font-semibold text-[#0C231F]">
+      <div className="border border-[#E4DCD4] bg-[#FFFDF9] rounded-3xl overflow-hidden shadow-sm">
+        <div className="px-6 py-4 border-b border-[#E4DCD4] bg-[#EFE9E2]/70 flex items-center justify-between">
+          <h3 className="text-xs tracking-[0.18em] uppercase font-semibold text-[#28090D]">
             {language === 'bn'
               ? `প্রকাশিত ও ড্রাফট পোস্ট (${blogPosts.length})`
               : `Journal & Video Library (${blogPosts.length})`}
           </h3>
         </div>
 
-        <div className="divide-y divide-[#DCE6E3]">
+        <div className="divide-y divide-[#E4DCD4]">
           {blogPosts.map((post) => {
             const isStarterPreview = post.id.startsWith('starter-blog-');
             const hasVideo = Boolean(post.videoUrl && post.videoUrl.trim());
@@ -639,7 +639,7 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
                 className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
                 <div className="flex items-start gap-4 min-w-0">
-                  <div className="w-24 h-16 rounded-xl bg-[#0C231F] overflow-hidden shrink-0 border border-[#DCE6E3] relative">
+                  <div className="w-24 h-16 rounded-xl bg-[#28090D] overflow-hidden shrink-0 border border-[#E4DCD4] relative">
                     {post.coverImageUrl ? (
                       <SmartImage
                         src={post.coverImageUrl}
@@ -647,12 +647,12 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-white/70">
+                      <div className="w-full h-full flex items-center justify-center text-white/75">
                         <Film className="w-5 h-5" />
                       </div>
                     )}
                     {hasVideo && (
-                      <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-[#0C231F]/85 text-white text-[9px] uppercase">
+                      <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-[#28090D]/85 text-white text-[9px] uppercase">
                         Video
                       </span>
                     )}
@@ -660,11 +660,11 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
 
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2 text-[10px] tracking-[0.14em] uppercase">
-                      <span className="px-2 py-0.5 rounded-full bg-[#EFF3F2] text-[#0C231F] font-medium">
+                      <span className="px-2 py-0.5 rounded-full bg-[#EFE9E2] text-[#28090D] font-medium">
                         {post.category}
                       </span>
                       {post.featured && (
-                        <span className="px-2 py-0.5 rounded-full bg-[#0C231F] text-white">
+                        <span className="px-2 py-0.5 rounded-full bg-[#28090D] text-white">
                           Featured
                         </span>
                       )}
@@ -674,10 +674,10 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
                         </span>
                       )}
                     </div>
-                    <p className="font-medium text-sm text-[#0C231F] truncate">
+                    <p className="font-medium text-sm text-[#28090D] truncate">
                       {language === 'bn' && post.titleBn ? post.titleBn : post.title}
                     </p>
-                    <p className="text-xs text-[#5A706B] line-clamp-1">{post.excerpt}</p>
+                    <p className="text-xs text-[#6E5B59] line-clamp-1">{post.excerpt}</p>
                   </div>
                 </div>
 
@@ -688,8 +688,8 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
                       onClick={() => handleToggleStatus(post)}
                       className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border ${
                         post.status === 'published'
-                          ? 'bg-[#0C231F] text-white border-[#0C231F]'
-                          : 'bg-white text-[#5A706B] border-[#DCE6E3]'
+                          ? 'bg-[#28090D] text-white border-[#28090D]'
+                          : 'bg-[#FFFDF9] text-[#6E5B59] border-[#E4DCD4]'
                       }`}
                     >
                       <Eye className="w-3.5 h-3.5" />
@@ -700,7 +700,7 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
                   <button
                     type="button"
                     onClick={() => handleEdit(post)}
-                    className="p-2 rounded-xl border border-[#DCE6E3] text-[#0C231F] hover:bg-[#EFF3F2]"
+                    className="p-2 rounded-xl border border-[#E4DCD4] text-[#28090D] hover:bg-[#EFE9E2]"
                     aria-label="Edit post"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
@@ -710,7 +710,7 @@ export const AdminBlogManager: React.FC<AdminBlogManagerProps> = ({
                     <button
                       type="button"
                       onClick={() => handleDelete(post)}
-                      className="p-2 rounded-xl border border-[#DCE6E3] text-red-600 hover:bg-red-50"
+                      className="p-2 rounded-xl border border-[#E4DCD4] text-red-600 hover:bg-red-50"
                       aria-label="Delete post"
                     >
                       <Trash2 className="w-3.5 h-3.5" />

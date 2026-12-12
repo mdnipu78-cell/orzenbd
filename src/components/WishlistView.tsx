@@ -26,9 +26,9 @@ export const WishlistView: React.FC<WishlistViewProps> = ({
   const saved = products.filter((p) => wishlistIds.includes(p.id) && p.status === 'active');
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 text-[#0B0B0B]">
-      <div className="border-b border-[#E5E5E5] pb-6 mb-10">
-        <p className="text-[11px] tracking-[0.24em] uppercase text-[#767676] mb-2">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 text-[#2B090C]">
+      <div className="border-b border-[#E4DCD3] pb-6 mb-10">
+        <p className="text-[11px] tracking-[0.24em] uppercase text-[#7D6B69] mb-2">
           SAVED PIECES
         </p>
         <h1 className="font-editorial text-3xl sm:text-4xl font-medium">
@@ -37,9 +37,9 @@ export const WishlistView: React.FC<WishlistViewProps> = ({
       </div>
 
       {saved.length === 0 ? (
-        <div className="border border-[#E5E5E5] bg-[#F6F6F4] p-14 text-center space-y-4">
-          <Heart className="w-7 h-7 mx-auto text-[#767676]" />
-          <p className="text-sm text-[#5C5C5C]">
+        <div className="border border-[#E4DCD3] bg-[#F3EDE6] p-14 text-center space-y-4">
+          <Heart className="w-7 h-7 mx-auto text-[#7D6B69]" />
+          <p className="text-sm text-[#5C4948]">
             {language === 'bn'
               ? 'আপনার পছন্দের তালিকায় এখনো কোনো পোশাক যোগ করা হয়নি।'
               : 'No pieces saved in your wishlist yet.'}
@@ -47,7 +47,7 @@ export const WishlistView: React.FC<WishlistViewProps> = ({
           <button
             type="button"
             onClick={onExploreShop}
-            className="px-6 py-3 bg-[#0B0B0B] text-white text-xs tracking-[0.2em] uppercase"
+            className="px-6 py-3 bg-[#2B090C] text-[#FAF8F5] text-xs tracking-[0.2em] uppercase hover:bg-[#421116]"
           >
             {t(language, 'exploreCollection')}
           </button>

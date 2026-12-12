@@ -418,27 +418,27 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
       <div className="space-y-3">
         <div className="grid grid-cols-1 gap-3 md:hidden">
           {customerSummaries.length === 0 ? (
-            <div className="rounded-2xl border border-[#DCE6E3] bg-white p-8 text-center text-sm text-[#5A706B]">
+            <div className="rounded-2xl border border-[#E4DCD4] bg-[#FFFDF9] p-8 text-center text-sm text-[#6E5B59]">
               No customer records yet.
             </div>
           ) : (
             customerSummaries.map((c, idx) => (
               <div
                 key={`cust-mob-${idx}`}
-                className="rounded-2xl border border-[#DCE6E3] bg-white p-4 space-y-1.5"
+                className="rounded-2xl border border-[#E4DCD4] bg-[#FFFDF9] p-4 space-y-1.5"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="font-medium text-sm text-[#0C231F] truncate">{c.name}</p>
-                    <p className="text-xs text-[#5A706B] truncate">{c.email}</p>
+                    <p className="font-medium text-sm text-[#28090D] truncate">{c.name}</p>
+                    <p className="text-xs text-[#6E5B59] truncate">{c.email}</p>
                   </div>
-                  <span className="px-2 py-0.5 rounded-lg bg-[#EFF3F2] text-[10px] uppercase text-[#0C231F] shrink-0">
+                  <span className="px-2 py-0.5 rounded-lg bg-[#EFE9E2] text-[10px] uppercase text-[#28090D] shrink-0">
                     {c.registered ? 'Registered' : 'Guest'}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-xs text-[#5A706B] pt-1">
+                <div className="flex items-center justify-between text-xs text-[#6E5B59] pt-1">
                   <span>{c.phone} · {c.district}</span>
-                  <span className="font-semibold text-[#0C231F] tabular-nums">
+                  <span className="font-semibold text-[#28090D] tabular-nums">
                     {c.orders} orders · {formatBDT(c.spent)}
                   </span>
                 </div>
@@ -447,10 +447,10 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
           )}
         </div>
 
-        <div className="hidden md:block border border-[#DCE6E3] rounded-2xl bg-white overflow-x-auto">
+        <div className="hidden md:block border border-[#E4DCD4] rounded-2xl bg-[#FFFDF9] overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#DCE6E3] bg-[#EFF3F2]/60 text-[11px] tracking-[0.18em] uppercase text-[#5A706B]">
+              <tr className="border-b border-[#E4DCD4] bg-[#EFE9E2]/70 text-[11px] tracking-[0.18em] uppercase text-[#6E5B59]">
                 <th className="p-4">Customer</th>
                 <th className="p-4">Phone</th>
                 <th className="p-4">District</th>
@@ -459,10 +459,10 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
                 <th className="p-4">Total Spend</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#DCE6E3] text-sm">
+            <tbody className="divide-y divide-[#E4DCD4] text-sm">
               {customerSummaries.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="p-8 text-center text-[#5A706B]">
+                  <td colSpan={6} className="p-8 text-center text-[#6E5B59]">
                     No customer records yet.
                   </td>
                 </tr>
@@ -470,8 +470,8 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
                 customerSummaries.map((c, idx) => (
                   <tr key={idx}>
                     <td className="p-4">
-                      <p className="font-medium">{c.name}</p>
-                      <p className="text-xs text-[#5A706B]">{c.email}</p>
+                      <p className="font-medium text-[#28090D]">{c.name}</p>
+                      <p className="text-xs text-[#6E5B59]">{c.email}</p>
                     </td>
                     <td className="p-4 text-xs tabular-nums">{c.phone}</td>
                     <td className="p-4 text-xs">{c.district}</td>
@@ -479,7 +479,7 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
                       {c.registered ? 'Registered' : 'Guest'}
                     </td>
                     <td className="p-4 text-xs tabular-nums">{c.orders}</td>
-                    <td className="p-4 text-xs font-semibold tabular-nums">
+                    <td className="p-4 text-xs font-semibold text-[#28090D] tabular-nums">
                       {formatBDT(c.spent)}
                     </td>
                   </tr>
@@ -496,20 +496,20 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
     return (
       <div className="space-y-4">
         {reviews.length === 0 ? (
-          <div className="border border-[#E5E5E5] bg-white p-8 text-sm text-[#767676]">
+          <div className="rounded-2xl border border-[#E4DCD4] bg-[#FFFDF9] p-8 text-sm text-[#6E5B59]">
             No customer reviews submitted yet.
           </div>
         ) : (
           reviews.map((r) => (
             <div
               key={r.id}
-              className="border border-[#E5E5E5] bg-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              className="rounded-2xl border border-[#E4DCD4] bg-[#FFFDF9] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
             >
               <div className="space-y-1.5">
-                <div className="flex items-center gap-3">
-                  <span className="text-xs font-semibold">{r.customerName}</span>
-                  <span className="text-xs text-[#767676]">{r.productName}</span>
-                  <span className="px-2 py-0.5 border border-[#E5E5E5] text-[10px] uppercase tracking-[0.14em]">
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="text-xs font-semibold text-[#28090D]">{r.customerName}</span>
+                  <span className="text-xs text-[#6E5B59]">{r.productName}</span>
+                  <span className="px-2 py-0.5 rounded-lg border border-[#E4DCD4] bg-[#EFE9E2]/60 text-[10px] uppercase tracking-[0.14em] text-[#28090D]">
                     {r.status}
                   </span>
                 </div>
@@ -518,18 +518,18 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
                     <Star
                       key={i}
                       className={`w-3.5 h-3.5 ${
-                        i < r.rating ? 'fill-[#0B0B0B] text-[#0B0B0B]' : 'text-[#D4D4D4]'
+                        i < r.rating ? 'fill-[#28090D] text-[#28090D]' : 'text-[#D4C8BC]'
                       }`}
                     />
                   ))}
                 </div>
-                <p className="text-sm text-[#1F1F1F]">{r.comment}</p>
+                <p className="text-sm text-[#3D2E2C]">{r.comment}</p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => handleReviewStatus(r, 'approved')}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#0B0B0B] text-white text-xs"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#28090D] text-white text-xs hover:bg-[#3D1117]"
                 >
                   <Check className="w-3.5 h-3.5" />
                   Approve
@@ -537,7 +537,7 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
                 <button
                   type="button"
                   onClick={() => handleReviewStatus(r, 'hidden')}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 border border-[#E5E5E5] text-xs hover:border-[#0B0B0B]"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[#E4DCD4] text-[#28090D] text-xs hover:border-[#28090D]"
                 >
                   <EyeOff className="w-3.5 h-3.5" />
                   Hide
@@ -545,7 +545,7 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
                 <button
                   type="button"
                   onClick={() => handleDeleteReview(r.id)}
-                  className="p-1.5 border border-[#E5E5E5] hover:border-[#0B0B0B]"
+                  className="p-1.5 rounded-xl border border-[#E4DCD4] text-red-600 hover:border-red-600"
                   aria-label="Delete review"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -567,23 +567,23 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
               key={st}
               type="button"
               onClick={() => setStatusFilter(st)}
-              className={`px-3 py-1.5 text-xs border tracking-[0.14em] uppercase ${
+              className={`px-3 py-1.5 rounded-xl text-xs border tracking-[0.14em] uppercase transition-colors ${
                 statusFilter === st
-                  ? 'bg-[#0B0B0B] text-white border-[#0B0B0B]'
-                  : 'bg-white text-[#5C5C5C] border-[#E5E5E5] hover:border-[#0B0B0B]'
+                  ? 'bg-[#28090D] text-white border-[#28090D]'
+                  : 'bg-[#FFFDF9] text-[#554341] border-[#E4DCD4] hover:border-[#28090D]'
               }`}
             >
               {st}
             </button>
           ))}
         </div>
-        <span className="text-xs text-[#767676] tabular-nums">
+        <span className="text-xs text-[#6E5B59] tabular-nums">
           Showing {visibleOrders.length} {section === 'whatsapp-orders' ? 'WhatsApp' : ''} orders
         </span>
       </div>
 
       {txError && (
-        <div className="border border-[#0B0B0B] bg-white p-3 text-xs text-[#0B0B0B]">
+        <div className="rounded-2xl border border-red-200 bg-red-50 p-3 text-xs text-red-700">
           {txError}
         </div>
       )}
@@ -591,31 +591,31 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
       {/* Mobile Order Cards for Android Chrome */}
       <div className="grid grid-cols-1 gap-3 md:hidden">
         {visibleOrders.length === 0 ? (
-          <div className="rounded-2xl border border-[#DCE6E3] bg-white p-8 text-center text-sm text-[#5A706B]">
+          <div className="rounded-2xl border border-[#E4DCD4] bg-[#FFFDF9] p-8 text-center text-sm text-[#6E5B59]">
             No orders in this view.
           </div>
         ) : (
           visibleOrders.map((ord) => (
             <div
               key={`mob-ord-${ord.id}`}
-              className="rounded-2xl border border-[#DCE6E3] bg-white p-4 space-y-3"
+              className="rounded-2xl border border-[#E4DCD4] bg-[#FFFDF9] p-4 space-y-3"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="font-semibold text-sm text-[#0C231F] tabular-nums flex items-center gap-1.5">
+                  <p className="font-semibold text-sm text-[#28090D] tabular-nums flex items-center gap-1.5">
                     {ord.orderNumber}
                     {ord.orderChannel === 'whatsapp' && (
-                      <MessageCircle className="w-3.5 h-3.5 text-[#134E44]" />
+                      <MessageCircle className="w-3.5 h-3.5 text-[#4E161D]" />
                     )}
                   </p>
-                  <p className="text-xs text-[#5A706B]">
+                  <p className="text-xs text-[#6E5B59]">
                     {ord.customerName} · {ord.phone}
                   </p>
-                  <p className="text-[11px] text-[#5A706B]">
+                  <p className="text-[11px] text-[#6E5B59]">
                     {ord.district} · {new Date(ord.createdAt).toLocaleDateString()}
                   </p>
                 </div>
-                <p className="font-semibold text-sm text-[#0C231F] tabular-nums">
+                <p className="font-semibold text-sm text-[#28090D] tabular-nums">
                   {formatBDT(ord.total)}
                 </p>
               </div>
@@ -627,7 +627,7 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
                   onChange={(e) =>
                     handleOrderStatusUpdate(ord, e.target.value as OrderStatus)
                   }
-                  className="px-2.5 py-2 rounded-xl border border-[#0C231F] bg-white text-xs font-medium"
+                  className="px-2.5 py-2 rounded-xl border border-[#28090D] bg-[#FFFDF9] text-xs font-medium text-[#28090D]"
                 >
                   {ORDER_STATUSES.map((os) => (
                     <option key={os} value={os}>
@@ -641,7 +641,7 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
                   onChange={(e) =>
                     handlePaymentStatusUpdate(ord, e.target.value as PaymentStatus)
                   }
-                  className="px-2.5 py-2 rounded-xl border border-[#DCE6E3] bg-white text-xs"
+                  className="px-2.5 py-2 rounded-xl border border-[#E4DCD4] bg-[#FFFDF9] text-xs text-[#28090D]"
                 >
                   {PAYMENT_STATUSES.map((ps) => (
                     <option key={ps} value={ps}>
@@ -652,7 +652,7 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
               </div>
 
               {(ord.courierName || ord.courierTrackingId) && (
-                <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#EFF3F2] text-[11px] text-[#0C231F]">
+                <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#EFE9E2] text-[11px] text-[#28090D]">
                   <span className="inline-flex items-center gap-1.5 font-medium truncate">
                     <Truck className="w-3.5 h-3.5 shrink-0" />
                     {ord.courierName || 'Courier'}
@@ -665,7 +665,7 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
                 <button
                   type="button"
                   onClick={() => openDispatchModal(ord)}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-[#0C231F] text-white text-xs font-medium"
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-[#28090D] text-white text-xs font-medium hover:bg-[#3D1117]"
                 >
                   <Truck className="w-3.5 h-3.5" />
                   Courier
@@ -673,7 +673,7 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
                 <button
                   type="button"
                   onClick={() => setSelectedOrder(ord)}
-                  className="px-3.5 py-2 rounded-xl border border-[#DCE6E3] text-xs font-medium text-[#0C231F] inline-flex items-center gap-1"
+                  className="px-3.5 py-2 rounded-xl border border-[#E4DCD4] text-xs font-medium text-[#28090D] inline-flex items-center gap-1 hover:border-[#28090D]"
                 >
                   <Eye className="w-3.5 h-3.5" />
                   Invoice
@@ -682,7 +682,7 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
                   href={`https://wa.me/88${ord.phone.replace(/\D/g, '').replace(/^88/, '')}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-3 py-2 rounded-xl border border-[#DCE6E3] text-[#0C231F] text-xs font-medium inline-flex items-center gap-1"
+                  className="px-3 py-2 rounded-xl border border-[#E4DCD4] text-[#28090D] text-xs font-medium inline-flex items-center gap-1 hover:border-[#28090D]"
                   aria-label="WhatsApp customer"
                 >
                   <MessageCircle className="w-3.5 h-3.5" />
@@ -693,10 +693,10 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
         )}
       </div>
 
-      <div className="hidden md:block border border-[#DCE6E3] rounded-2xl bg-white overflow-x-auto">
+      <div className="hidden md:block border border-[#E4DCD4] rounded-2xl bg-[#FFFDF9] overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-[#DCE6E3] bg-[#EFF3F2]/60 text-[11px] tracking-[0.18em] uppercase text-[#5A706B]">
+            <tr className="border-b border-[#E4DCD4] bg-[#EFE9E2]/70 text-[11px] tracking-[0.18em] uppercase text-[#6E5B59]">
               <th className="p-4">Order</th>
               <th className="p-4">Customer & Location</th>
               <th className="p-4">Total</th>
@@ -705,10 +705,10 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
               <th className="p-4 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#E5E5E5] text-xs">
+          <tbody className="divide-y divide-[#E4DCD4] text-xs">
             {visibleOrders.length === 0 ? (
               <tr>
-                <td colSpan={6} className="p-8 text-center text-[#767676] text-sm">
+                <td colSpan={6} className="p-8 text-center text-[#6E5B59] text-sm">
                   No orders in this view.
                 </td>
               </tr>
@@ -716,26 +716,26 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
               visibleOrders.map((ord) => (
                 <tr key={ord.id}>
                   <td className="p-4">
-                    <p className="font-semibold tabular-nums flex items-center gap-1.5">
+                    <p className="font-semibold text-[#28090D] tabular-nums flex items-center gap-1.5">
                       {ord.orderNumber}
                       {ord.orderChannel === 'whatsapp' && (
-                        <MessageCircle className="w-3.5 h-3.5 text-[#0B0B0B]" />
+                        <MessageCircle className="w-3.5 h-3.5 text-[#4E161D]" />
                       )}
                     </p>
-                    <p className="text-[#767676]">
+                    <p className="text-[#6E5B59]">
                       {new Date(ord.createdAt).toLocaleDateString()}
                     </p>
                   </td>
                   <td className="p-4">
-                    <p className="font-medium">{ord.customerName}</p>
-                    <p className="text-[#767676]">
+                    <p className="font-medium text-[#28090D]">{ord.customerName}</p>
+                    <p className="text-[#6E5B59]">
                       {ord.phone} · {ord.district}
                     </p>
                   </td>
-                  <td className="p-4 font-semibold tabular-nums">{formatBDT(ord.total)}</td>
+                  <td className="p-4 font-semibold text-[#28090D] tabular-nums">{formatBDT(ord.total)}</td>
                   <td className="p-4">
                     <div className="space-y-1">
-                      <span className="block font-medium">
+                      <span className="block font-medium text-[#28090D]">
                         {ord.paymentMethod}
                         {ord.transactionId ? ` (${ord.transactionId})` : ''}
                       </span>
@@ -745,7 +745,7 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
                         onChange={(e) =>
                           handlePaymentStatusUpdate(ord, e.target.value as PaymentStatus)
                         }
-                        className="px-2 py-1 border border-[#E5E5E5] bg-white text-[11px]"
+                        className="px-2 py-1 rounded-lg border border-[#E4DCD4] bg-[#FFFDF9] text-[11px]"
                       >
                         {PAYMENT_STATUSES.map((ps) => (
                           <option key={ps} value={ps}>
@@ -762,7 +762,7 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
                       onChange={(e) =>
                         handleOrderStatusUpdate(ord, e.target.value as OrderStatus)
                       }
-                      className="px-2.5 py-1.5 border border-[#0B0B0B] bg-white text-xs font-medium"
+                      className="px-2.5 py-1.5 rounded-lg border border-[#28090D] bg-[#FFFDF9] text-xs font-medium text-[#28090D]"
                     >
                       {ORDER_STATUSES.map((os) => (
                         <option key={os} value={os}>
@@ -771,14 +771,14 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
                       ))}
                     </select>
                     {ord.courierName && (
-                      <p className="text-[11px] text-[#0C231F] font-medium mt-1 flex items-center gap-1">
+                      <p className="text-[11px] text-[#28090D] font-medium mt-1 flex items-center gap-1">
                         <Truck className="w-3 h-3" />
                         {ord.courierName}
                         {ord.courierTrackingId ? ` (${ord.courierTrackingId})` : ''}
                       </p>
                     )}
                     {ord.stockDeducted && (
-                      <p className="text-[10px] text-[#767676] mt-0.5">Stock synced</p>
+                      <p className="text-[10px] text-[#6E5B59] mt-0.5">Stock synced</p>
                     )}
                   </td>
                   <td className="p-4 text-right">
@@ -786,7 +786,7 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
                       <button
                         type="button"
                         onClick={() => openDispatchModal(ord)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#0C231F] text-white text-xs hover:bg-[#143731]"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#28090D] text-white text-xs hover:bg-[#3D1117]"
                       >
                         <Truck className="w-3.5 h-3.5" />
                         Courier
@@ -794,7 +794,7 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
                       <button
                         type="button"
                         onClick={() => setSelectedOrder(ord)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-[#E5E5E5] hover:border-[#0B0B0B]"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-[#E4DCD4] text-[#28090D] hover:border-[#28090D]"
                       >
                         <Eye className="w-3.5 h-3.5" />
                         Invoice
@@ -803,7 +803,7 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
                         href={`https://wa.me/88${ord.phone.replace(/\D/g, '').replace(/^88/, '')}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-1.5 border border-[#E5E5E5] hover:border-[#0B0B0B]"
+                        className="p-1.5 rounded-xl border border-[#E4DCD4] text-[#28090D] hover:border-[#28090D]"
                         title="Chat on WhatsApp"
                       >
                         <MessageCircle className="w-3.5 h-3.5" />
@@ -835,35 +835,35 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
             : Math.max(0, Math.round(dispatchOrder.total || 0));
 
         return (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0C231F]/65">
-            <div className="bg-white border border-[#DCE6E3] rounded-3xl max-w-xl w-full p-6 sm:p-7 space-y-5 max-h-[92vh] overflow-y-auto shadow-xl">
-              <div className="flex items-start justify-between border-b border-[#DCE6E3] pb-4">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#23070A]/65">
+            <div className="bg-[#FFFDF9] border border-[#E4DCD4] rounded-3xl max-w-xl w-full p-6 sm:p-7 space-y-5 max-h-[92vh] overflow-y-auto shadow-xl">
+              <div className="flex items-start justify-between border-b border-[#E4DCD4] pb-4">
                 <div>
-                  <p className="text-[11px] tracking-[0.2em] uppercase text-[#5A706B]">
+                  <p className="text-[11px] tracking-[0.2em] uppercase text-[#6E5B59]">
                     COURIER DISPATCH · {dispatchOrder.orderNumber}
                   </p>
-                  <h3 className="font-editorial text-2xl font-medium text-[#0C231F] mt-0.5">
+                  <h3 className="font-editorial text-2xl font-medium text-[#28090D] mt-0.5">
                     {dispatchOrder.customerName}
                   </h3>
-                  <p className="text-xs text-[#5A706B]">
+                  <p className="text-xs text-[#6E5B59]">
                     {dispatchOrder.phone} · {dispatchOrder.area ? `${dispatchOrder.area}, ` : ''}
                     {dispatchOrder.district} · Collect:{' '}
-                    <span className="font-semibold text-[#0C231F]">{formatBDT(codCollect)}</span>
+                    <span className="font-semibold text-[#28090D]">{formatBDT(codCollect)}</span>
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setDispatchOrder(null)}
-                  className="p-2 rounded-xl border border-[#DCE6E3] text-[#0C231F]"
+                  className="p-2 rounded-xl border border-[#E4DCD4] text-[#28090D]"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
               {/* Quick Parcel Booking Helper */}
-              <div className="rounded-2xl bg-[#EFF3F2] border border-[#DCE6E3] p-4 space-y-3">
+              <div className="rounded-2xl bg-[#EFE9E2] border border-[#E4DCD4] p-4 space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-semibold text-[#0C231F]">
+                  <p className="text-xs font-semibold text-[#28090D]">
                     Step 1: পার্সেল বুকিং (Steadfast / Pathao / RedX)
                   </p>
                 </div>
@@ -871,7 +871,7 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
                   <button
                     type="button"
                     onClick={() => handleCopyParcelInfo(dispatchOrder)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0C231F] text-white text-xs font-medium"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#28090D] text-white text-xs font-medium hover:bg-[#3D1117]"
                   >
                     {copiedParcel ? (
                       <>
@@ -890,7 +890,7 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
                       href={partner.portalUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#0C231F] bg-white text-[#0C231F] text-xs font-medium"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#28090D] bg-[#FFFDF9] text-[#28090D] text-xs font-medium"
                     >
                       Open {partner.name}
                       <ExternalLink className="w-3.5 h-3.5" />
@@ -902,13 +902,13 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
               {/* Step 2: Save Tracking / CN */}
               <form onSubmit={handleSaveCourierDispatch} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-medium mb-1">
+                  <label className="block text-xs font-medium text-[#28090D] mb-1">
                     Courier Partner (কুরিয়ার বেছে নিন)
                   </label>
                   <select
                     value={courierCode}
                     onChange={(e) => setCourierCode(e.target.value)}
-                    className="w-full px-3 py-2.5 border border-[#DCE6E3] rounded-xl text-sm bg-white"
+                    className="w-full px-3 py-2.5 border border-[#E4DCD4] rounded-xl text-sm bg-[#FFFDF9]"
                   >
                     {availableCouriers.map((cp) => (
                       <option key={cp.id} value={cp.id}>
@@ -920,20 +920,20 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
 
                 {courierCode === 'custom' && (
                   <div>
-                    <label className="block text-xs font-medium mb-1">Courier Name</label>
+                    <label className="block text-xs font-medium text-[#28090D] mb-1">Courier Name</label>
                     <input
                       type="text"
                       required
                       placeholder="e.g. Paperfly / eCourier / Janani"
                       value={customCourierName}
                       onChange={(e) => setCustomCourierName(e.target.value)}
-                      className="w-full px-3 py-2 border border-[#DCE6E3] rounded-xl text-sm"
+                      className="w-full px-3 py-2 bg-[#FFFDF9] border border-[#E4DCD4] rounded-xl text-sm"
                     />
                   </div>
                 )}
 
                 <div>
-                  <label className="block text-xs font-medium mb-1">
+                  <label className="block text-xs font-medium text-[#28090D] mb-1">
                     Consignment / Tracking ID (রসিদ বা CN নম্বর)
                   </label>
                   <input
@@ -941,12 +941,12 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
                     placeholder={partner?.trackingHint || 'Enter CN / Tracking ID'}
                     value={courierTrackingId}
                     onChange={(e) => setCourierTrackingId(e.target.value)}
-                    className="w-full px-3 py-2.5 border border-[#DCE6E3] rounded-xl text-sm"
+                    className="w-full px-3 py-2.5 bg-[#FFFDF9] border border-[#E4DCD4] rounded-xl text-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium mb-1">
+                  <label className="block text-xs font-medium text-[#28090D] mb-1">
                     Custom Tracking Link (ঐচ্ছিক — খালি রাখলে অটো তৈরি হবে)
                   </label>
                   <input
@@ -954,12 +954,12 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
                     placeholder={previewLiveUrl || 'https://...'}
                     value={courierTrackingUrl}
                     onChange={(e) => setCourierTrackingUrl(e.target.value)}
-                    className="w-full px-3 py-2 border border-[#DCE6E3] rounded-xl text-xs"
+                    className="w-full px-3 py-2 bg-[#FFFDF9] border border-[#E4DCD4] rounded-xl text-xs"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium mb-1">
+                  <label className="block text-xs font-medium text-[#28090D] mb-1">
                     Internal Dispatch / Rider Note (Optional)
                   </label>
                   <input
@@ -967,11 +967,11 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
                     placeholder="e.g. Hub Mirpur 12 · Handed over 5 PM"
                     value={courierNote}
                     onChange={(e) => setCourierNote(e.target.value)}
-                    className="w-full px-3 py-2 border border-[#DCE6E3] rounded-xl text-xs"
+                    className="w-full px-3 py-2 bg-[#FFFDF9] border border-[#E4DCD4] rounded-xl text-xs"
                   />
                 </div>
 
-                <label className="flex items-center gap-2 text-xs text-[#0C231F]">
+                <label className="flex items-center gap-2 text-xs text-[#28090D]">
                   <input
                     type="checkbox"
                     checked={markShipped}
@@ -981,7 +981,7 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
                 </label>
 
                 {dispatchNotice && (
-                  <p className="text-xs text-[#0C231F] bg-[#EFF3F2] border border-[#DCE6E3] rounded-xl p-3 font-medium whitespace-pre-wrap">
+                  <p className="text-xs text-[#28090D] bg-[#EFE9E2] border border-[#E4DCD4] rounded-xl p-3 font-medium whitespace-pre-wrap">
                     {dispatchNotice}
                   </p>
                 )}
@@ -995,7 +995,7 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
                   <button
                     type="submit"
                     disabled={savingDispatch}
-                    className="flex-1 min-w-[160px] py-3 rounded-xl bg-[#0C231F] text-white text-xs tracking-[0.16em] uppercase font-semibold disabled:opacity-50"
+                    className="flex-1 min-w-[160px] py-3 rounded-xl bg-[#28090D] text-white text-xs tracking-[0.16em] uppercase font-semibold hover:bg-[#3D1117] disabled:opacity-50"
                   >
                     {savingDispatch ? 'Saving...' : 'Save Courier Dispatch'}
                   </button>
@@ -1008,7 +1008,7 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl border border-[#0C231F] text-[#0C231F] text-xs font-semibold"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl border border-[#28090D] text-[#28090D] text-xs font-semibold"
                   >
                     <MessageCircle className="w-4 h-4" />
                     Send WhatsApp Tracking
@@ -1022,17 +1022,17 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
 
       {/* Printable Invoice / Shipping Label Modal */}
       {selectedOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B0B0B]/60">
-          <div className="bg-white border border-[#0B0B0B] max-w-2xl w-full p-6 sm:p-8 space-y-6 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-start justify-between border-b border-[#E5E5E5] pb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#23070A]/60">
+          <div className="bg-[#FFFDF9] border border-[#E4DCD4] rounded-3xl max-w-2xl w-full p-6 sm:p-8 space-y-6 max-h-[90vh] overflow-y-auto shadow-xl">
+            <div className="flex items-start justify-between border-b border-[#E4DCD4] pb-4">
               <div>
-                <p className="text-[11px] tracking-[0.24em] uppercase text-[#767676]">
+                <p className="text-[11px] tracking-[0.24em] uppercase text-[#6E5B59]">
                   ORZEN — ORDER INVOICE & PARCEL SLIP
                 </p>
-                <h3 className="font-editorial text-2xl font-medium mt-1">
+                <h3 className="font-editorial text-2xl font-medium text-[#28090D] mt-1">
                   {selectedOrder.orderNumber}
                 </h3>
-                <p className="text-[11px] text-[#5C5C5C] mt-1">
+                <p className="text-[11px] text-[#554341] mt-1">
                   From: {websiteSettings?.brandName || 'ORZEN'} ·{' '}
                   {websiteSettings?.supportPhone || '01973974335'} ·{' '}
                   {websiteSettings?.storeAddress ||
@@ -1043,7 +1043,7 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
                 <button
                   type="button"
                   onClick={() => openDispatchModal(selectedOrder)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0C231F] text-white text-xs"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#28090D] text-white text-xs hover:bg-[#3D1117]"
                 >
                   <Truck className="w-3.5 h-3.5" />
                   Courier
@@ -1051,7 +1051,7 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#0B0B0B] text-xs"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#28090D] text-[#28090D] text-xs"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   Print
@@ -1059,16 +1059,16 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
                 <button
                   type="button"
                   onClick={() => setSelectedOrder(null)}
-                  className="p-1.5 border border-[#E5E5E5]"
+                  className="p-1.5 rounded-xl border border-[#E4DCD4] text-[#28090D]"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs bg-[#F6F6F4] p-4 border border-[#E5E5E5]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs bg-[#EFE9E2] p-4 rounded-2xl border border-[#E4DCD4]">
               <div className="space-y-1">
-                <p className="font-semibold uppercase tracking-[0.14em]">Deliver To</p>
+                <p className="font-semibold uppercase tracking-[0.14em] text-[#28090D]">Deliver To</p>
                 <p>{selectedOrder.customerName}</p>
                 <p>{selectedOrder.phone}</p>
                 <p>
@@ -1077,12 +1077,12 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
                 {selectedOrder.notes && <p className="italic">Note: {selectedOrder.notes}</p>}
               </div>
               <div className="space-y-1">
-                <p className="font-semibold uppercase tracking-[0.14em]">Payment & Courier</p>
+                <p className="font-semibold uppercase tracking-[0.14em] text-[#28090D]">Payment & Courier</p>
                 <p>Channel: {selectedOrder.orderChannel.toUpperCase()}</p>
                 <p>
                   Method: {selectedOrder.paymentMethod} ({selectedOrder.paymentStatus})
                 </p>
-                <p className="font-semibold">
+                <p className="font-semibold text-[#28090D]">
                   COD Payable:{' '}
                   {selectedOrder.paymentStatus === 'Paid'
                     ? '৳0 (Paid)'
@@ -1102,16 +1102,16 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
               </div>
             </div>
 
-            <div className="divide-y divide-[#E5E5E5] border-t border-b border-[#E5E5E5] text-xs">
+            <div className="divide-y divide-[#E4DCD4] border-t border-b border-[#E4DCD4] text-xs">
               {selectedOrder.items.map((item, idx) => (
                 <div key={idx} className="py-3 flex justify-between">
                   <div>
-                    <p className="font-medium">{item.name}</p>
-                    <p className="text-[#767676]">
+                    <p className="font-medium text-[#28090D]">{item.name}</p>
+                    <p className="text-[#6E5B59]">
                       SKU: {item.sku} · {item.size} / {item.color} × {item.quantity}
                     </p>
                   </div>
-                  <p className="font-semibold tabular-nums">
+                  <p className="font-semibold text-[#28090D] tabular-nums">
                     {formatBDT(item.price * item.quantity)}
                   </p>
                 </div>
@@ -1133,7 +1133,7 @@ export const AdminOrdersCustomers: React.FC<AdminOrdersCustomersProps> = ({
                 <span>Delivery</span>
                 <span>{formatBDT(selectedOrder.deliveryCharge)}</span>
               </div>
-              <div className="flex justify-between pt-2 border-t border-[#0B0B0B] text-sm font-semibold">
+              <div className="flex justify-between pt-2 border-t border-[#28090D] text-sm font-semibold text-[#28090D]">
                 <span>Total</span>
                 <span>{formatBDT(selectedOrder.total)}</span>
               </div>

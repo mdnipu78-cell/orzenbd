@@ -422,7 +422,7 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
     return (
       <div className="space-y-6">
         {notice && (
-          <div className="flex items-center gap-2 text-xs text-[#0C231F] bg-white border border-[#DCE6E3] rounded-2xl px-4 py-3">
+          <div className="flex items-center gap-2 text-xs text-[#28090D] bg-[#FFFDF9] border border-[#E4DCD4] rounded-2xl px-4 py-3">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             {notice}
           </div>
@@ -434,33 +434,33 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
         )}
         <form
           onSubmit={handleAddCategory}
-          className="border border-[#DCE6E3] rounded-3xl bg-white p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-5 gap-4 items-end"
+          className="border border-[#E4DCD4] rounded-3xl bg-[#FFFDF9] p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-5 gap-4 items-end"
         >
           <div>
-            <label className="block text-xs font-medium mb-1">Category Name (EN)</label>
+            <label className="block text-xs font-medium text-[#28090D] mb-1">Category Name (EN)</label>
             <input
               type="text"
               required
               value={catName}
               onChange={(e) => setCatName(e.target.value)}
-              className="w-full px-3 py-2.5 bg-white border border-[#DCE6E3] rounded-xl text-sm"
+              className="w-full px-3 py-2.5 bg-[#FFFDF9] border border-[#E4DCD4] rounded-xl text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium mb-1">Name (বাংলা)</label>
+            <label className="block text-xs font-medium text-[#28090D] mb-1">Name (বাংলা)</label>
             <input
               type="text"
               value={catNameBn}
               onChange={(e) => setCatNameBn(e.target.value)}
-              className="w-full px-3 py-2.5 bg-white border border-[#DCE6E3] rounded-xl text-sm"
+              className="w-full px-3 py-2.5 bg-[#FFFDF9] border border-[#E4DCD4] rounded-xl text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium mb-1">Line Icon</label>
+            <label className="block text-xs font-medium text-[#28090D] mb-1">Line Icon</label>
             <select
               value={catIcon}
               onChange={(e) => setCatIcon(e.target.value as CategoryIconKey)}
-              className="w-full px-3 py-2.5 bg-white border border-[#DCE6E3] rounded-xl text-sm"
+              className="w-full px-3 py-2.5 bg-[#FFFDF9] border border-[#E4DCD4] rounded-xl text-sm"
             >
               {ICON_KEYS.map((k) => (
                 <option key={k} value={k}>
@@ -470,17 +470,17 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium mb-1">Order</label>
+            <label className="block text-xs font-medium text-[#28090D] mb-1">Order</label>
             <input
               type="number"
               value={catOrder}
               onChange={(e) => setCatOrder(Number(e.target.value))}
-              className="w-full px-3 py-2.5 bg-white border border-[#DCE6E3] rounded-xl text-sm"
+              className="w-full px-3 py-2.5 bg-[#FFFDF9] border border-[#E4DCD4] rounded-xl text-sm"
             />
           </div>
           <button
             type="submit"
-            className="px-4 py-2.5 rounded-xl bg-[#0C231F] text-white text-xs tracking-[0.16em] uppercase font-semibold min-h-[42px]"
+            className="px-4 py-2.5 rounded-xl bg-[#28090D] text-white text-xs tracking-[0.16em] uppercase font-semibold min-h-[42px] hover:bg-[#3D1117]"
           >
             Add / Save Category
           </button>
@@ -490,15 +490,15 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
           {categories.map((cat) => (
             <div
               key={cat.id}
-              className="border border-[#E5E5E5] bg-white p-4 flex items-center justify-between gap-4"
+              className="rounded-2xl border border-[#E4DCD4] bg-[#FFFDF9] p-4 flex items-center justify-between gap-4"
             >
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-[#F6F6F4] border border-[#E5E5E5] flex items-center justify-center">
+                <div className="w-11 h-11 rounded-full bg-[#EFE9E2] border border-[#E4DCD4] text-[#28090D] flex items-center justify-center">
                   <CategoryLineIcon iconKey={cat.iconKey} className="w-6 h-6" />
                 </div>
                 <div>
-                  <p className="text-sm font-medium">{cat.name}</p>
-                  <p className="text-xs text-[#767676]">
+                  <p className="text-sm font-medium text-[#28090D]">{cat.name}</p>
+                  <p className="text-xs text-[#6E5B59]">
                     {cat.nameBn} · #{cat.displayOrder}
                   </p>
                 </div>
@@ -509,8 +509,8 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
                   onClick={() => handleToggleCategory(cat)}
                   className={`px-3 py-1.5 text-[11px] uppercase tracking-[0.14em] border rounded-lg ${
                     cat.isActive
-                      ? 'bg-[#0C231F] text-white border-[#0C231F]'
-                      : 'bg-white text-[#767676] border-[#DCE6E3]'
+                      ? 'bg-[#28090D] text-white border-[#28090D]'
+                      : 'bg-[#FFFDF9] text-[#6E5B59] border-[#E4DCD4]'
                   }`}
                 >
                   {cat.isActive ? 'Visible' : 'Hidden'}
@@ -518,7 +518,7 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
                 <button
                   type="button"
                   onClick={() => handleDeleteCategory(cat.id)}
-                  className="p-1.5 border border-[#DCE6E3] rounded-lg text-red-600 hover:bg-red-50"
+                  className="p-1.5 border border-[#E4DCD4] rounded-lg text-red-600 hover:bg-red-50"
                   aria-label="Delete category"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -535,7 +535,7 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
     return (
       <div className="space-y-4">
         {notice && (
-          <div className="flex items-center gap-2 text-xs text-[#0C231F] bg-white border border-[#DCE6E3] rounded-2xl px-4 py-3">
+          <div className="flex items-center gap-2 text-xs text-[#28090D] bg-[#FFFDF9] border border-[#E4DCD4] rounded-2xl px-4 py-3">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             {notice}
           </div>
@@ -551,18 +551,18 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
           {products.map((p) => (
             <div
               key={`inv-mob-${p.id}`}
-              className="rounded-2xl border border-[#DCE6E3] bg-white p-4 flex items-center justify-between gap-3"
+              className="rounded-2xl border border-[#E4DCD4] bg-[#FFFDF9] p-4 flex items-center justify-between gap-3"
             >
               <div className="min-w-0">
-                <p className="font-medium text-sm text-[#0C231F] truncate">{p.name}</p>
-                <p className="text-[11px] text-[#5A706B]">
+                <p className="font-medium text-sm text-[#28090D] truncate">{p.name}</p>
+                <p className="text-[11px] text-[#6E5B59]">
                   {p.sku} · {p.category}
                 </p>
                 <span
                   className={`inline-block mt-1.5 px-2.5 py-0.5 rounded-lg text-xs font-semibold tabular-nums ${
                     p.stock <= 5
-                      ? 'bg-[#0C231F] text-white'
-                      : 'bg-[#EFF3F2] text-[#0C231F]'
+                      ? 'bg-[#28090D] text-white'
+                      : 'bg-[#EFE9E2] text-[#28090D]'
                   }`}
                 >
                   {p.stock} units
@@ -572,7 +572,7 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
                 <button
                   type="button"
                   onClick={() => handleQuickStockDelta(p, -1)}
-                  className="p-2.5 rounded-xl border border-[#DCE6E3]"
+                  className="p-2.5 rounded-xl border border-[#E4DCD4] text-[#28090D]"
                   aria-label="Decrease stock"
                 >
                   <Minus className="w-3.5 h-3.5" />
@@ -580,7 +580,7 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
                 <button
                   type="button"
                   onClick={() => handleQuickStockDelta(p, 1)}
-                  className="p-2.5 rounded-xl border border-[#DCE6E3]"
+                  className="p-2.5 rounded-xl border border-[#E4DCD4] text-[#28090D]"
                   aria-label="Increase stock"
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -588,7 +588,7 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
                 <button
                   type="button"
                   onClick={() => handleQuickStockDelta(p, 10)}
-                  className="px-3 py-2 rounded-xl border border-[#DCE6E3] text-xs font-semibold"
+                  className="px-3 py-2 rounded-xl border border-[#E4DCD4] text-xs font-semibold text-[#28090D]"
                 >
                   +10
                 </button>
@@ -598,10 +598,10 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
         </div>
 
         {/* Desktop Inventory Table */}
-        <div className="hidden md:block border border-[#DCE6E3] rounded-2xl bg-white overflow-x-auto">
+        <div className="hidden md:block border border-[#E4DCD4] rounded-2xl bg-[#FFFDF9] overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#DCE6E3] bg-[#EFF3F2]/60 text-[11px] tracking-[0.18em] uppercase text-[#5A706B]">
+              <tr className="border-b border-[#E4DCD4] bg-[#EFE9E2]/70 text-[11px] tracking-[0.18em] uppercase text-[#6E5B59]">
                 <th className="p-4">Product</th>
                 <th className="p-4">SKU</th>
                 <th className="p-4">Category</th>
@@ -609,18 +609,18 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
                 <th className="p-4">Quick Adjust</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#DCE6E3] text-sm">
+            <tbody className="divide-y divide-[#E4DCD4] text-sm">
               {products.map((p) => (
                 <tr key={p.id}>
-                  <td className="p-4 font-medium">{p.name}</td>
-                  <td className="p-4 text-xs text-[#5A706B] tabular-nums">{p.sku}</td>
+                  <td className="p-4 font-medium text-[#28090D]">{p.name}</td>
+                  <td className="p-4 text-xs text-[#6E5B59] tabular-nums">{p.sku}</td>
                   <td className="p-4 text-xs">{p.category}</td>
                   <td className="p-4 tabular-nums">
                     <span
                       className={`px-2.5 py-1 rounded-lg text-xs font-semibold ${
                         p.stock <= 5
-                          ? 'bg-[#0C231F] text-white'
-                          : 'bg-[#EFF3F2] text-[#0C231F]'
+                          ? 'bg-[#28090D] text-white'
+                          : 'bg-[#EFE9E2] text-[#28090D]'
                       }`}
                     >
                       {p.stock} units
@@ -631,7 +631,7 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
                       <button
                         type="button"
                         onClick={() => handleQuickStockDelta(p, -1)}
-                        className="p-1.5 rounded-lg border border-[#DCE6E3] hover:border-[#0C231F]"
+                        className="p-1.5 rounded-lg border border-[#E4DCD4] text-[#28090D] hover:border-[#28090D]"
                         aria-label="Decrease stock"
                       >
                         <Minus className="w-3.5 h-3.5" />
@@ -639,7 +639,7 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
                       <button
                         type="button"
                         onClick={() => handleQuickStockDelta(p, 1)}
-                        className="p-1.5 rounded-lg border border-[#DCE6E3] hover:border-[#0C231F]"
+                        className="p-1.5 rounded-lg border border-[#E4DCD4] text-[#28090D] hover:border-[#28090D]"
                         aria-label="Increase stock"
                       >
                         <Plus className="w-3.5 h-3.5" />
@@ -647,7 +647,7 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
                       <button
                         type="button"
                         onClick={() => handleQuickStockDelta(p, 10)}
-                        className="px-2.5 py-1 rounded-lg border border-[#DCE6E3] text-xs hover:border-[#0C231F]"
+                        className="px-2.5 py-1 rounded-lg border border-[#E4DCD4] text-xs text-[#28090D] hover:border-[#28090D]"
                       >
                         +10
                       </button>
@@ -671,13 +671,13 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap justify-between items-center gap-3">
-        <p className="text-xs text-[#5A706B] tabular-nums">
+        <p className="text-xs text-[#6E5B59] tabular-nums">
           {products.length} products in catalog
         </p>
         <button
           type="button"
           onClick={openNewProduct}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0C231F] text-white text-xs tracking-[0.16em] uppercase font-semibold hover:bg-[#143731]"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#28090D] text-white text-xs tracking-[0.16em] uppercase font-semibold hover:bg-[#3D1117]"
         >
           <Plus className="w-4 h-4" />
           Add New Product
@@ -685,7 +685,7 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
       </div>
 
       {notice && (
-        <div className="flex items-center gap-2 text-xs text-[#0C231F] bg-white border border-[#DCE6E3] rounded-2xl px-4 py-3">
+        <div className="flex items-center gap-2 text-xs text-[#28090D] bg-[#FFFDF9] border border-[#E4DCD4] rounded-2xl px-4 py-3">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           {notice}
         </div>
@@ -699,16 +699,16 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
       {showProdForm && (
         <form
           onSubmit={handleSaveProduct}
-          className="border border-[#0C231F]/25 bg-white rounded-3xl p-5 sm:p-7 space-y-5 shadow-sm"
+          className="border border-[#28090D]/25 bg-[#FFFDF9] rounded-3xl p-5 sm:p-7 space-y-5 shadow-sm"
         >
-          <div className="flex justify-between items-center border-b border-[#DCE6E3] pb-3">
-            <h3 className="text-xs tracking-[0.2em] uppercase font-semibold text-[#0C231F]">
+          <div className="flex justify-between items-center border-b border-[#E4DCD4] pb-3">
+            <h3 className="text-xs tracking-[0.2em] uppercase font-semibold text-[#28090D]">
               {editingProdId ? 'Edit Product' : 'New ORZEN Product'}
             </h3>
             <button
               type="button"
               onClick={() => setShowProdForm(false)}
-              className="text-xs underline text-[#5A706B]"
+              className="text-xs underline text-[#6E5B59]"
             >
               Cancel
             </button>
@@ -716,30 +716,30 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-medium mb-1">Product Name (EN) *</label>
+              <label className="block text-xs font-medium text-[#28090D] mb-1">Product Name (EN) *</label>
               <input
                 type="text"
                 required
                 value={pName}
                 onChange={(e) => setPName(e.target.value)}
-                className="w-full px-3 py-2.5 bg-white border border-[#DCE6E3] rounded-xl text-sm"
+                className="w-full px-3 py-2.5 bg-[#FFFDF9] border border-[#E4DCD4] rounded-xl text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium mb-1">Name (বাংলা)</label>
+              <label className="block text-xs font-medium text-[#28090D] mb-1">Name (বাংলা)</label>
               <input
                 type="text"
                 value={pNameBn}
                 onChange={(e) => setPNameBn(e.target.value)}
-                className="w-full px-3 py-2.5 bg-white border border-[#DCE6E3] rounded-xl text-sm"
+                className="w-full px-3 py-2.5 bg-[#FFFDF9] border border-[#E4DCD4] rounded-xl text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium mb-1">Category *</label>
+              <label className="block text-xs font-medium text-[#28090D] mb-1">Category *</label>
               <select
                 value={pCategory}
                 onChange={(e) => setPCategory(e.target.value)}
-                className="w-full px-3 py-2.5 bg-white border border-[#DCE6E3] rounded-xl text-sm"
+                className="w-full px-3 py-2.5 bg-[#FFFDF9] border border-[#E4DCD4] rounded-xl text-sm"
               >
                 {categories.map((c) => (
                   <option key={c.id} value={c.name}>
@@ -752,50 +752,50 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
 
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
             <div>
-              <label className="block text-xs font-medium mb-1">Regular Price (৳) *</label>
+              <label className="block text-xs font-medium text-[#28090D] mb-1">Regular Price (৳) *</label>
               <input
                 type="number"
                 required
                 value={pRegular}
                 onChange={(e) => setPRegular(Number(e.target.value))}
-                className="w-full px-3 py-2.5 bg-white border border-[#DCE6E3] rounded-xl text-sm"
+                className="w-full px-3 py-2.5 bg-[#FFFDF9] border border-[#E4DCD4] rounded-xl text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium mb-1">Sale Price (৳)</label>
+              <label className="block text-xs font-medium text-[#28090D] mb-1">Sale Price (৳)</label>
               <input
                 type="number"
                 value={pSale}
                 onChange={(e) => setPSale(Number(e.target.value))}
-                className="w-full px-3 py-2.5 bg-white border border-[#DCE6E3] rounded-xl text-sm"
+                className="w-full px-3 py-2.5 bg-[#FFFDF9] border border-[#E4DCD4] rounded-xl text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium mb-1">Stock Qty *</label>
+              <label className="block text-xs font-medium text-[#28090D] mb-1">Stock Qty *</label>
               <input
                 type="number"
                 required
                 value={pStock}
                 onChange={(e) => setPStock(Number(e.target.value))}
-                className="w-full px-3 py-2.5 bg-white border border-[#DCE6E3] rounded-xl text-sm"
+                className="w-full px-3 py-2.5 bg-[#FFFDF9] border border-[#E4DCD4] rounded-xl text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium mb-1">SKU *</label>
+              <label className="block text-xs font-medium text-[#28090D] mb-1">SKU *</label>
               <input
                 type="text"
                 required
                 value={pSku}
                 onChange={(e) => setPSku(e.target.value)}
-                className="w-full px-3 py-2.5 bg-white border border-[#DCE6E3] rounded-xl text-sm uppercase"
+                className="w-full px-3 py-2.5 bg-[#FFFDF9] border border-[#E4DCD4] rounded-xl text-sm uppercase"
               />
             </div>
             <div className="col-span-2 sm:col-span-1">
-              <label className="block text-xs font-medium mb-1">Status</label>
+              <label className="block text-xs font-medium text-[#28090D] mb-1">Status</label>
               <select
                 value={pStatus}
                 onChange={(e) => setPStatus(e.target.value as ProductStatus)}
-                className="w-full px-3 py-2.5 bg-white border border-[#DCE6E3] rounded-xl text-sm"
+                className="w-full px-3 py-2.5 bg-[#FFFDF9] border border-[#E4DCD4] rounded-xl text-sm"
               >
                 <option value="active">Active (Live)</option>
                 <option value="draft">Draft (Hidden)</option>
@@ -805,14 +805,14 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
           </div>
 
           <div className="space-y-2.5">
-            <label className="block text-xs font-medium">
+            <label className="block text-xs font-medium text-[#28090D]">
               Sizes / সাইজ (comma separated or tap below)
             </label>
             <input
               type="text"
               value={pSizes}
               onChange={(e) => setPSizes(e.target.value)}
-              className="w-full px-3 py-2.5 bg-white border border-[#DCE6E3] rounded-xl text-sm"
+              className="w-full px-3 py-2.5 bg-[#FFFDF9] border border-[#E4DCD4] rounded-xl text-sm"
             />
             <div className="flex flex-wrap gap-1.5">
               {QUICK_SIZES.map((sz) => {
@@ -827,8 +827,8 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
                     onClick={() => toggleQuickSize(sz)}
                     className={`px-3 py-1.5 rounded-lg text-xs border transition-colors ${
                       active
-                        ? 'bg-[#0C231F] text-white border-[#0C231F] font-semibold'
-                        : 'bg-white text-[#0C231F] border-[#DCE6E3]'
+                        ? 'bg-[#28090D] text-white border-[#28090D] font-semibold'
+                        : 'bg-[#FFFDF9] text-[#28090D] border-[#E4DCD4]'
                     }`}
                   >
                     {sz}
@@ -839,20 +839,20 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
           </div>
 
           {/* Color Options & Per-Color Photo Linking */}
-          <div className="space-y-4 bg-[#EFF3F2]/60 border border-[#DCE6E3] rounded-2xl p-4">
+          <div className="space-y-4 bg-[#EFE9E2]/70 border border-[#E4DCD4] rounded-2xl p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Palette className="w-4 h-4 text-[#0C231F]" />
-                <label className="text-xs font-semibold text-[#0C231F]">
+                <Palette className="w-4 h-4 text-[#28090D]" />
+                <label className="text-xs font-semibold text-[#28090D]">
                   Color Options & Photo Linking (কালার অপশন সেট করুন)
                 </label>
               </div>
-              <span className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-white border border-[#DCE6E3] text-[#0C231F]">
+              <span className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#FFFDF9] border border-[#E4DCD4] text-[#28090D]">
                 {pColorList.length} selected
               </span>
             </div>
 
-            <p className="text-[11px] text-[#5A706B]">
+            <p className="text-[11px] text-[#6E5B59]">
               ট্যাপ করে কালার বেছে নিন অথবা নিচে নিজের মতো কালারের নাম লিখুন। চাইলে প্রতিটি কালারের সাথে আলাদা শার্টের ছবিও লিংক করতে পারবেন।
             </p>
 
@@ -870,8 +870,8 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
                     onClick={() => togglePresetColor(preset.name, preset.hex)}
                     className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs border transition-colors ${
                       isSelected
-                        ? 'bg-[#0C231F] text-white border-[#0C231F] font-medium'
-                        : 'bg-white text-[#0C231F] border-[#DCE6E3] hover:border-[#0C231F]'
+                        ? 'bg-[#28090D] text-white border-[#28090D] font-medium'
+                        : 'bg-[#FFFDF9] text-[#28090D] border-[#E4DCD4] hover:border-[#28090D]'
                     }`}
                   >
                     <span
@@ -893,7 +893,7 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
                 type="color"
                 value={customColorHex}
                 onChange={(e) => setCustomColorHex(e.target.value)}
-                className="w-11 h-10 p-1 bg-white border border-[#DCE6E3] rounded-xl cursor-pointer shrink-0"
+                className="w-11 h-10 p-1 bg-[#FFFDF9] border border-[#E4DCD4] rounded-xl cursor-pointer shrink-0"
                 aria-label="Pick custom color shade"
               />
               <input
@@ -907,12 +907,12 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
                     handleAddCustomColor();
                   }
                 }}
-                className="flex-1 min-w-[180px] px-3 py-2.5 bg-white border border-[#DCE6E3] rounded-xl text-xs"
+                className="flex-1 min-w-[180px] px-3 py-2.5 bg-[#FFFDF9] border border-[#E4DCD4] rounded-xl text-xs"
               />
               <button
                 type="button"
                 onClick={handleAddCustomColor}
-                className="px-4 py-2.5 rounded-xl bg-[#0C231F] text-white text-xs font-semibold hover:bg-[#143731] shrink-0"
+                className="px-4 py-2.5 rounded-xl bg-[#28090D] text-white text-xs font-semibold hover:bg-[#3D1117] shrink-0"
               >
                 + Add Color
               </button>
@@ -921,7 +921,7 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
             {/* Selected Colors with Color-to-Photo Linking */}
             {pColorList.length > 0 && (
               <div className="space-y-2 pt-1">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5A706B]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6E5B59]">
                   Active Colors on This Product ({pColorList.length})
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -931,7 +931,7 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
                     return (
                       <div
                         key={`sel-col-${col}`}
-                        className="bg-white border border-[#DCE6E3] rounded-xl p-3 flex flex-col gap-2.5"
+                        className="bg-[#FFFDF9] border border-[#E4DCD4] rounded-xl p-3 flex flex-col gap-2.5"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2 min-w-0">
@@ -941,17 +941,17 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
                               onChange={(e) =>
                                 setPColorHexes((prev) => ({ ...prev, [col]: e.target.value }))
                               }
-                              className="w-7 h-7 p-0.5 rounded-lg border border-[#DCE6E3] bg-white cursor-pointer shrink-0"
+                              className="w-7 h-7 p-0.5 rounded-lg border border-[#E4DCD4] bg-[#FFFDF9] cursor-pointer shrink-0"
                               aria-label={`Edit swatch color for ${col}`}
                             />
-                            <span className="text-xs font-semibold text-[#0C231F] truncate">
+                            <span className="text-xs font-semibold text-[#28090D] truncate">
                               {col}
                             </span>
                           </div>
                           <button
                             type="button"
                             onClick={() => handleRemoveColor(col)}
-                            className="p-1 text-[#5A706B] hover:text-red-600"
+                            className="p-1 text-[#6E5B59] hover:text-red-600"
                             aria-label={`Remove ${col}`}
                           >
                             <X className="w-4 h-4" />
@@ -963,7 +963,7 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
                             <SmartImage
                               src={linkedImg}
                               alt={col}
-                              className="w-9 h-10 rounded-lg object-cover border border-[#DCE6E3] shrink-0"
+                              className="w-9 h-10 rounded-lg object-cover border border-[#E4DCD4] shrink-0"
                             />
                           )}
                           <select
@@ -974,7 +974,7 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
                                 [col]: e.target.value,
                               }))
                             }
-                            className="flex-1 min-w-0 px-2.5 py-2 bg-[#EFF3F2]/50 border border-[#DCE6E3] rounded-lg text-[11px]"
+                            className="flex-1 min-w-0 px-2.5 py-2 bg-[#EFE9E2]/60 border border-[#E4DCD4] rounded-lg text-[11px]"
                             aria-label={`Link uploaded photo for ${col}`}
                           >
                             <option value="">Default product photo</option>
@@ -985,7 +985,7 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
                             ))}
                           </select>
 
-                          <label className="relative inline-flex items-center gap-1 px-2.5 py-2 rounded-lg border border-[#0C231F] text-[#0C231F] text-[11px] font-semibold cursor-pointer hover:bg-[#0C231F] hover:text-white shrink-0">
+                          <label className="relative inline-flex items-center gap-1 px-2.5 py-2 rounded-lg border border-[#28090D] text-[#28090D] text-[11px] font-semibold cursor-pointer hover:bg-[#28090D] hover:text-white shrink-0">
                             <Upload className="w-3 h-3" />
                             <span>{uploadingColorImg === col ? '...' : 'Photo'}</span>
                             <input
@@ -1005,21 +1005,21 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-medium mb-1">Description</label>
+            <label className="block text-xs font-medium text-[#28090D] mb-1">Description</label>
             <textarea
               rows={2}
               value={pDesc}
               onChange={(e) => setPDesc(e.target.value)}
-              className="w-full px-3 py-2.5 bg-white border border-[#DCE6E3] rounded-xl text-sm"
+              className="w-full px-3 py-2.5 bg-[#FFFDF9] border border-[#E4DCD4] rounded-xl text-sm"
             />
           </div>
 
-          <div className="space-y-3 bg-[#EFF3F2]/60 border border-[#DCE6E3] rounded-2xl p-4">
+          <div className="space-y-3 bg-[#EFE9E2]/70 border border-[#E4DCD4] rounded-2xl p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <label className="text-xs font-semibold text-[#0C231F]">
+              <label className="text-xs font-semibold text-[#28090D]">
                 Product Photos (Tap Upload from Android Phone or paste URLs)
               </label>
-              <label className="relative inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0C231F] text-white text-xs font-medium cursor-pointer hover:bg-[#143731]">
+              <label className="relative inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#28090D] text-white text-xs font-medium cursor-pointer hover:bg-[#3D1117]">
                 <Upload className="w-3.5 h-3.5" />
                 {uploadingImg ? 'Processing Photo...' : 'Upload Photo'}
                 <input
@@ -1033,7 +1033,7 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
             </div>
 
             {notice && (
-              <p className="text-xs text-[#0C231F] font-medium bg-white border border-[#DCE6E3] rounded-xl px-3 py-2">
+              <p className="text-xs text-[#28090D] font-medium bg-[#FFFDF9] border border-[#E4DCD4] rounded-xl px-3 py-2">
                 {notice}
               </p>
             )}
@@ -1046,9 +1046,9 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
             {parsedImageList.length > 0 && (
               <div className="flex flex-wrap gap-3">
                 {parsedImageList.map((imgUrl, idx) => (
-                  <div key={`thumb-${idx}-${imgUrl.slice(0, 32)}`} className="relative w-20 h-24 rounded-xl overflow-hidden border border-[#DCE6E3] bg-white">
+                  <div key={`thumb-${idx}-${imgUrl.slice(0, 32)}`} className="relative w-20 h-24 rounded-xl overflow-hidden border border-[#E4DCD4] bg-[#FFFDF9]">
                     <SmartImage src={imgUrl} alt={`Product ${idx + 1}`} className="w-full h-full object-cover" />
-                    <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-[#0B0B0B]/80 text-white text-[9px] font-semibold">
+                    <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-[#28090D]/85 text-[#FAF8F5] text-[9px] font-semibold">
                       #{idx + 1}
                     </span>
                     <button
@@ -1064,7 +1064,7 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
                           return next;
                         });
                       }}
-                      className="absolute top-1 right-1 w-6 h-6 rounded-full bg-[#0B0B0B]/85 text-white flex items-center justify-center"
+                      className="absolute top-1 right-1 w-6 h-6 rounded-full bg-[#28090D]/85 text-[#FAF8F5] flex items-center justify-center"
                       aria-label="Remove image"
                     >
                       <X className="w-3.5 h-3.5" />
@@ -1079,11 +1079,11 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
               placeholder="Image URLs appear here automatically after upload (or paste https://... links, one per line)"
               value={pImagesText}
               onChange={(e) => setPImagesText(e.target.value)}
-              className="w-full px-3 py-2 bg-white border border-[#DCE6E3] rounded-xl text-xs font-mono"
+              className="w-full px-3 py-2 bg-[#FFFDF9] border border-[#E4DCD4] rounded-xl text-xs font-mono"
             />
           </div>
 
-          <div className="flex flex-wrap gap-5 text-xs">
+          <div className="flex flex-wrap gap-5 text-xs text-[#28090D]">
             <label className="inline-flex items-center gap-2">
               <input type="checkbox" checked={pNewArrival} onChange={(e) => setPNewArrival(e.target.checked)} />
               New Arrival
@@ -1105,7 +1105,7 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
           <button
             type="submit"
             disabled={saving || uploadingImg || Boolean(uploadingColorImg)}
-            className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#0C231F] text-white text-xs tracking-[0.18em] uppercase font-semibold disabled:opacity-50"
+            className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#28090D] text-white text-xs tracking-[0.18em] uppercase font-semibold hover:bg-[#3D1117] disabled:opacity-50"
           >
             {saving ? 'Saving...' : 'Save & Publish Product'}
           </button>
@@ -1117,20 +1117,20 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
         {products.map((p) => (
           <div
             key={`mob-${p.id}`}
-            className="rounded-2xl border border-[#DCE6E3] bg-white p-4 flex items-center justify-between gap-3"
+            className="rounded-2xl border border-[#E4DCD4] bg-[#FFFDF9] p-4 flex items-center justify-between gap-3"
           >
             <div className="flex items-center gap-3 min-w-0">
               <SmartImage
                 src={p.images?.[0]}
                 alt={p.name}
-                className="w-14 h-16 rounded-xl object-cover border border-[#DCE6E3] shrink-0"
+                className="w-14 h-16 rounded-xl object-cover border border-[#E4DCD4] shrink-0"
               />
               <div className="min-w-0 space-y-0.5">
-                <p className="font-medium text-sm text-[#0C231F] truncate">{p.name}</p>
-                <p className="text-[11px] text-[#5A706B]">
+                <p className="font-medium text-sm text-[#28090D] truncate">{p.name}</p>
+                <p className="text-[11px] text-[#6E5B59]">
                   {p.category} · {p.sku}
                 </p>
-                <p className="text-xs font-semibold text-[#0C231F] tabular-nums">
+                <p className="text-xs font-semibold text-[#28090D] tabular-nums">
                   {p.salePrice && p.salePrice > 0 ? formatBDT(p.salePrice) : formatBDT(p.regularPrice)} · Stock: {p.stock} · {p.status.toUpperCase()}
                 </p>
               </div>
@@ -1139,7 +1139,7 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
               <button
                 type="button"
                 onClick={() => openEditProduct(p)}
-                className="p-2 rounded-xl border border-[#DCE6E3] text-[#0C231F]"
+                className="p-2 rounded-xl border border-[#E4DCD4] text-[#28090D]"
                 aria-label="Edit product"
               >
                 <Edit2 className="w-4 h-4" />
@@ -1147,7 +1147,7 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
               <button
                 type="button"
                 onClick={() => handleDeleteProduct(p.id)}
-                className="p-2 rounded-xl border border-[#DCE6E3] text-red-600"
+                className="p-2 rounded-xl border border-[#E4DCD4] text-red-600"
                 aria-label="Delete product"
               >
                 <Trash2 className="w-4 h-4" />
@@ -1158,10 +1158,10 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
       </div>
 
       {/* Desktop Table */}
-      <div className="hidden md:block border border-[#DCE6E3] rounded-2xl bg-white overflow-x-auto">
+      <div className="hidden md:block border border-[#E4DCD4] rounded-2xl bg-[#FFFDF9] overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-[#DCE6E3] bg-[#EFF3F2]/60 text-[11px] tracking-[0.18em] uppercase text-[#5A706B]">
+            <tr className="border-b border-[#E4DCD4] bg-[#EFE9E2]/70 text-[11px] tracking-[0.18em] uppercase text-[#6E5B59]">
               <th className="p-4">Piece</th>
               <th className="p-4">Category</th>
               <th className="p-4">Price</th>
@@ -1170,7 +1170,7 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
               <th className="p-4 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#DCE6E3] text-sm">
+          <tbody className="divide-y divide-[#E4DCD4] text-sm">
             {products.map((p) => (
               <tr key={p.id}>
                 <td className="p-4">
@@ -1178,11 +1178,11 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
                     <SmartImage
                       src={p.images?.[0]}
                       alt={p.name}
-                      className="w-10 h-12 rounded-lg object-cover border border-[#DCE6E3] shrink-0"
+                      className="w-10 h-12 rounded-lg object-cover border border-[#E4DCD4] shrink-0"
                     />
                     <div>
-                      <p className="font-medium text-[#0C231F]">{p.name}</p>
-                      <p className="text-xs text-[#5A706B]">{p.sku}</p>
+                      <p className="font-medium text-[#28090D]">{p.name}</p>
+                      <p className="text-xs text-[#6E5B59]">{p.sku}</p>
                     </div>
                   </div>
                 </td>
@@ -1190,11 +1190,11 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
                 <td className="p-4 text-xs tabular-nums">
                   {p.salePrice && p.salePrice > 0 ? (
                     <>
-                      <span className="font-semibold">{formatBDT(p.salePrice)}</span>{' '}
-                      <span className="line-through text-[#767676]">{formatBDT(p.regularPrice)}</span>
+                      <span className="font-semibold text-[#28090D]">{formatBDT(p.salePrice)}</span>{' '}
+                      <span className="line-through text-[#6E5B59]">{formatBDT(p.regularPrice)}</span>
                     </>
                   ) : (
-                    <span className="font-semibold">{formatBDT(p.regularPrice)}</span>
+                    <span className="font-semibold text-[#28090D]">{formatBDT(p.regularPrice)}</span>
                   )}
                 </td>
                 <td className="p-4 text-xs tabular-nums">{p.stock}</td>
@@ -1204,7 +1204,7 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
                     <button
                       type="button"
                       onClick={() => openEditProduct(p)}
-                      className="p-1.5 rounded-lg border border-[#DCE6E3] hover:border-[#0C231F]"
+                      className="p-1.5 rounded-lg border border-[#E4DCD4] text-[#28090D] hover:border-[#28090D]"
                       aria-label="Edit product"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
@@ -1212,7 +1212,7 @@ export const AdminCatalogInventory: React.FC<AdminCatalogInventoryProps> = ({
                     <button
                       type="button"
                       onClick={() => handleDeleteProduct(p.id)}
-                      className="p-1.5 rounded-lg border border-[#DCE6E3] text-red-600 hover:border-red-600"
+                      className="p-1.5 rounded-lg border border-[#E4DCD4] text-red-600 hover:border-red-600"
                       aria-label="Delete product"
                     >
                       <Trash2 className="w-3.5 h-3.5" />

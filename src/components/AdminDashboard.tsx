@@ -221,9 +221,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   if (!authReady) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-[#EFF3F2] text-[#0C231F] p-6">
-        <ShieldCheck className="w-7 h-7 animate-pulse text-[#0C231F]" />
-        <p className="text-xs tracking-[0.2em] uppercase text-[#4B635E]">
+      <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-[#F5F1EC] text-[#28090D] p-6">
+        <ShieldCheck className="w-7 h-7 animate-pulse text-[#28090D]" />
+        <p className="text-xs tracking-[0.2em] uppercase text-[#554341]">
           {language === 'bn' ? 'অ্যাডমিন সেশন যাচাই হচ্ছে...' : 'Verifying ORZEN Admin Session...'}
         </p>
       </div>
@@ -233,37 +233,37 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   if (!user || !isAdmin || isLoginRoute) {
     const wrongAccountSignedIn = Boolean(user && !isAdmin);
     return (
-      <div className="min-h-screen flex items-center justify-center p-4 sm:p-6 bg-[#EFF3F2] text-[#0C231F]">
-        <div className="max-w-md w-full border border-[#DCE6E3] bg-white rounded-3xl p-6 sm:p-8 space-y-5 shadow-sm">
+      <div className="min-h-screen flex items-center justify-center p-4 sm:p-6 bg-[#F5F1EC] text-[#28090D]">
+        <div className="max-w-md w-full border border-[#E4DCD4] bg-[#FFFDF9] rounded-3xl p-6 sm:p-8 space-y-5 shadow-sm">
           <div className="text-center space-y-2">
-            <div className="w-12 h-12 mx-auto rounded-2xl bg-[#0C231F] text-white flex items-center justify-center">
+            <div className="w-12 h-12 mx-auto rounded-2xl bg-[#28090D] text-[#FAF8F5] flex items-center justify-center">
               <ShieldCheck className="w-6 h-6" />
             </div>
-            <p className="text-[11px] tracking-[0.2em] uppercase text-[#5A706B]">
+            <p className="text-[11px] tracking-[0.2em] uppercase text-[#6E5B59]">
               Restricted Admin Access
             </p>
             <h1 className="font-editorial text-3xl font-medium">ORZEN Admin Login</h1>
           </div>
 
           {wrongAccountSignedIn && user && (
-            <div className="border border-[#0C231F]/25 bg-[#EFF3F2] rounded-2xl p-4 text-left space-y-2">
-              <p className="text-xs font-semibold text-[#0C231F]">
+            <div className="border border-[#28090D]/25 bg-[#F5F1EC] rounded-2xl p-4 text-left space-y-2">
+              <p className="text-xs font-semibold text-[#28090D]">
                 Access Denied: {user.email || 'Current account'} is not an authorized ORZEN Admin
               </p>
-              <p className="text-[11px] text-[#4B635E]">
+              <p className="text-[11px] text-[#554341]">
                 Customer accounts cannot access protected admin pages. Sign out and log in with {PRIMARY_ADMIN_EMAIL} or an authorized admin account.
               </p>
               <button
                 type="button"
                 onClick={handleAdminSignOut}
-                className="px-4 py-2 rounded-xl bg-[#0C231F] text-white text-[11px] tracking-[0.12em] uppercase"
+                className="px-4 py-2 rounded-xl bg-[#28090D] text-[#FAF8F5] text-[11px] tracking-[0.12em] uppercase hover:bg-[#3D1117]"
               >
                 Sign Out Current Account
               </button>
             </div>
           )}
 
-          <p className="text-xs text-[#4B635E] leading-relaxed text-center">
+          <p className="text-xs text-[#554341] leading-relaxed text-center">
             {language === 'bn'
               ? `অনুমোদিত অ্যাডমিন অ্যাকাউন্ট (${PRIMARY_ADMIN_EMAIL}) দিয়ে লগইন করুন। একবার লগইন করলে রিফ্রেশ করলেও সেশন থাকবে।`
               : `Sign in with your authorized ORZEN Admin Google account (${PRIMARY_ADMIN_EMAIL}) to manage products, orders, and store settings on this domain.`}
@@ -273,18 +273,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             type="button"
             disabled={authBusy}
             onClick={handleGoogleAdminLogin}
-            className="w-full py-3.5 rounded-2xl bg-[#0C231F] text-white text-xs tracking-[0.16em] uppercase font-semibold hover:bg-[#143731] transition-colors disabled:opacity-50"
+            className="w-full py-3.5 rounded-2xl bg-[#28090D] text-[#FAF8F5] text-xs tracking-[0.16em] uppercase font-semibold hover:bg-[#3D1117] transition-colors disabled:opacity-50"
           >
             {authBusy ? 'Please wait...' : 'Sign In as Admin with Google'}
           </button>
 
           {authError && (
-            <div className="border border-[#0C231F]/30 bg-[#EFF3F2] rounded-2xl p-3.5 text-xs text-[#0C231F] text-left">
+            <div className="border border-[#28090D]/30 bg-[#F5F1EC] rounded-2xl p-3.5 text-xs text-[#28090D] text-left">
               {authError}
             </div>
           )}
           {authNotice && (
-            <div className="border border-[#DCE6E3] bg-[#EFF3F2] rounded-2xl p-3.5 text-xs text-[#0C231F] text-left">
+            <div className="border border-[#E4DCD4] bg-[#F5F1EC] rounded-2xl p-3.5 text-xs text-[#28090D] text-left">
               {authNotice}
             </div>
           )}
@@ -294,7 +294,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <button
             type="button"
             onClick={onExitAdmin}
-            className="w-full py-3 rounded-2xl border border-[#DCE6E3] text-xs tracking-[0.16em] uppercase text-[#4B635E] hover:border-[#0C231F] hover:text-[#0C231F] transition-colors"
+            className="w-full py-3 rounded-2xl border border-[#E4DCD4] text-xs tracking-[0.16em] uppercase text-[#554341] hover:border-[#28090D] hover:text-[#28090D] transition-colors"
           >
             Return to Storefront
           </button>
@@ -308,13 +308,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const pendingOrdersCount = orders.filter((o) => o.orderStatus === 'Pending').length;
 
   const SidebarNav = (
-    <div className="flex flex-col h-full bg-[#0C231F] text-white lg:rounded-3xl overflow-hidden shadow-lg">
-      <div className="p-5 border-b border-white/10 flex items-center justify-between">
+    <div className="flex flex-col h-full bg-[#28090D] text-[#FAF8F5] lg:rounded-3xl overflow-hidden shadow-lg">
+      <div className="p-5 border-b border-[#FAF8F5]/10 flex items-center justify-between">
         <OrzenLogo variant="light" size="sm" logoUrl={websiteSettings.logoUrl} />
         <button
           type="button"
           onClick={() => setSidebarOpen(false)}
-          className="lg:hidden p-1.5 rounded-lg text-white hover:bg-white/10"
+          className="lg:hidden p-1.5 rounded-lg text-[#FAF8F5] hover:bg-[#FAF8F5]/10"
         >
           <X className="w-5 h-5" />
         </button>
@@ -334,8 +334,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               }}
               className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-xs transition-colors ${
                 active
-                  ? 'bg-white text-[#0C231F] font-semibold shadow-sm'
-                  : 'text-[#C8D9D5] hover:bg-white/10 hover:text-white'
+                  ? 'bg-[#FAF8F5] text-[#28090D] font-semibold shadow-sm'
+                  : 'text-[#DFD3CB] hover:bg-[#FAF8F5]/10 hover:text-[#FAF8F5]'
               }`}
             >
               <Icon className="w-4 h-4 shrink-0" />
@@ -347,11 +347,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         })}
       </nav>
 
-      <div className="p-4 border-t border-white/10 space-y-2">
+      <div className="p-4 border-t border-[#FAF8F5]/10 space-y-2">
         <button
           type="button"
           onClick={onExitAdmin}
-          className="w-full py-2.5 rounded-xl border border-white/25 text-xs tracking-[0.12em] uppercase flex items-center justify-center gap-2 hover:bg-white hover:text-[#0C231F] transition-colors"
+          className="w-full py-2.5 rounded-xl border border-[#FAF8F5]/25 text-xs tracking-[0.12em] uppercase flex items-center justify-center gap-2 hover:bg-[#FAF8F5] hover:text-[#28090D] transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           Back to Store
@@ -359,7 +359,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <button
           type="button"
           onClick={handleAdminSignOut}
-          className="w-full py-2 text-[11px] tracking-[0.12em] uppercase text-[#9AB5AE] hover:text-white flex items-center justify-center gap-1.5"
+          className="w-full py-2 text-[11px] tracking-[0.12em] uppercase text-[#B59F9A] hover:text-[#FAF8F5] flex items-center justify-center gap-1.5"
         >
           <LogOut className="w-3.5 h-3.5" />
           Sign Out
@@ -369,8 +369,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   );
 
   return (
-    <div className="min-h-screen bg-[#EFF3F2] text-[#0C231F] flex lg:p-4 lg:gap-4">
-      {/* Desktop Floating Emerald Sidebar */}
+    <div className="min-h-screen bg-[#F5F1EC] text-[#28090D] flex lg:p-4 lg:gap-4">
+      {/* Desktop Floating Oxblood Sidebar */}
       <aside className="hidden lg:block w-68 shrink-0 sticky top-4 h-[calc(100vh-2rem)]">
         {SidebarNav}
       </aside>
@@ -378,28 +378,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* Mobile / Tablet Drawer */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="fixed inset-0 bg-[#0C231F]/60" onClick={() => setSidebarOpen(false)} />
+          <div className="fixed inset-0 bg-[#28090D]/60" onClick={() => setSidebarOpen(false)} />
           <div className="relative w-72 max-w-[85vw] h-full z-10">{SidebarNav}</div>
         </div>
       )}
 
       {/* Main Workspace */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="bg-white/95 border-b lg:border border-[#DCE6E3] lg:rounded-2xl px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3 sticky top-0 lg:top-4 z-30">
+        <header className="bg-[#FFFDF9]/95 border-b lg:border border-[#E4DCD4] lg:rounded-2xl px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3 sticky top-0 lg:top-4 z-30">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 rounded-xl border border-[#DCE6E3] shrink-0 text-[#0C231F]"
+              className="lg:hidden p-2 rounded-xl border border-[#E4DCD4] shrink-0 text-[#28090D]"
               aria-label="Open admin menu"
             >
               <Menu className="w-4 h-4" />
             </button>
             <div className="min-w-0">
-              <p className="text-[10px] tracking-[0.18em] uppercase text-[#5A706B]">
+              <p className="text-[10px] tracking-[0.18em] uppercase text-[#6E5B59]">
                 ORZEN Workspace
               </p>
-              <h1 className="font-editorial text-lg sm:text-2xl font-medium text-[#0C231F] truncate">
+              <h1 className="font-editorial text-lg sm:text-2xl font-medium text-[#28090D] truncate">
                 {language === 'bn' ? currentMeta.labelBn : currentMeta.label}
               </h1>
             </div>
@@ -407,12 +407,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           <div className="flex items-center gap-2 shrink-0">
             {onToggleLanguage && (
-              <div className="flex items-center border border-[#DCE6E3] rounded-xl overflow-hidden text-[10px] tracking-[0.1em] uppercase">
+              <div className="flex items-center border border-[#E4DCD4] rounded-xl overflow-hidden text-[10px] tracking-[0.1em] uppercase">
                 <button
                   type="button"
                   onClick={() => onToggleLanguage('en')}
                   className={`px-2.5 py-1.5 ${
-                    language === 'en' ? 'bg-[#0C231F] text-white font-semibold' : 'text-[#5A706B]'
+                    language === 'en' ? 'bg-[#28090D] text-[#FAF8F5] font-semibold' : 'text-[#6E5B59]'
                   }`}
                 >
                   EN
@@ -421,7 +421,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="button"
                   onClick={() => onToggleLanguage('bn')}
                   className={`px-2.5 py-1.5 ${
-                    language === 'bn' ? 'bg-[#0C231F] text-white font-semibold' : 'text-[#5A706B]'
+                    language === 'bn' ? 'bg-[#28090D] text-[#FAF8F5] font-semibold' : 'text-[#6E5B59]'
                   }`}
                 >
                   বাং
@@ -429,7 +429,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
             )}
             <PWAInstallButton language={language} variant="header" />
-            <span className="hidden md:inline text-xs text-[#5A706B] pl-1">{user.email}</span>
+            <span className="hidden md:inline text-xs text-[#6E5B59] pl-1">{user.email}</span>
           </div>
         </header>
 
@@ -507,13 +507,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* Native-style Mobile App Bottom Tab Bar */}
       <nav
         aria-label="Admin mobile quick navigation"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0C231F] text-white border-t border-white/10 grid grid-cols-5 h-16"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#28090D] text-[#FAF8F5] border-t border-[#FAF8F5]/10 grid grid-cols-5 h-16"
       >
         <button
           type="button"
           onClick={() => onSelectSection('overview')}
           className={`flex flex-col items-center justify-center gap-1 text-[10px] tracking-[0.04em] ${
-            activeSection === 'overview' ? 'text-white font-semibold' : 'text-[#8EA9A2]'
+            activeSection === 'overview' ? 'text-[#FAF8F5] font-semibold' : 'text-[#B59F9A]'
           }`}
         >
           <LayoutDashboard className="w-4 h-4" />
@@ -524,13 +524,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           type="button"
           onClick={() => onSelectSection('orders')}
           className={`relative flex flex-col items-center justify-center gap-1 text-[10px] tracking-[0.04em] ${
-            activeSection === 'orders' ? 'text-white font-semibold' : 'text-[#8EA9A2]'
+            activeSection === 'orders' ? 'text-[#FAF8F5] font-semibold' : 'text-[#B59F9A]'
           }`}
         >
           <div className="relative">
             <ShoppingBag className="w-4 h-4" />
             {pendingOrdersCount > 0 && (
-              <span className="absolute -top-1.5 -right-2 min-w-[15px] h-[15px] px-1 bg-[#34D399] text-[#0C231F] rounded-full text-[9px] font-bold flex items-center justify-center tabular-nums">
+              <span className="absolute -top-1.5 -right-2 min-w-[15px] h-[15px] px-1 bg-[#E8D4C3] text-[#28090D] rounded-full text-[9px] font-bold flex items-center justify-center tabular-nums">
                 {pendingOrdersCount}
               </span>
             )}
@@ -542,7 +542,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           type="button"
           onClick={() => onSelectSection('products')}
           className={`flex flex-col items-center justify-center gap-1 text-[10px] tracking-[0.04em] ${
-            activeSection === 'products' ? 'text-white font-semibold' : 'text-[#8EA9A2]'
+            activeSection === 'products' ? 'text-[#FAF8F5] font-semibold' : 'text-[#B59F9A]'
           }`}
         >
           <Package className="w-4 h-4" />
@@ -553,7 +553,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           type="button"
           onClick={() => onSelectSection('whatsapp-orders')}
           className={`flex flex-col items-center justify-center gap-1 text-[10px] tracking-[0.04em] ${
-            activeSection === 'whatsapp-orders' ? 'text-white font-semibold' : 'text-[#8EA9A2]'
+            activeSection === 'whatsapp-orders' ? 'text-[#FAF8F5] font-semibold' : 'text-[#B59F9A]'
           }`}
         >
           <MessageCircle className="w-4 h-4" />
@@ -563,7 +563,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <button
           type="button"
           onClick={() => setSidebarOpen(true)}
-          className="flex flex-col items-center justify-center gap-1 text-[10px] tracking-[0.04em] text-[#8EA9A2] hover:text-white"
+          className="flex flex-col items-center justify-center gap-1 text-[10px] tracking-[0.04em] text-[#B59F9A] hover:text-[#FAF8F5]"
         >
           <Menu className="w-4 h-4" />
           <span>{language === 'bn' ? 'সব মেনু' : 'Menu'}</span>

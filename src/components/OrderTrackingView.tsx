@@ -74,16 +74,16 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
   const currentStepIdx = result ? STATUS_STEPS.indexOf(result.orderStatus) : -1;
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-14 sm:py-20 text-[#0B0B0B]">
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-14 sm:py-20 text-[#2B090C]">
       <div className="text-center mb-10">
-        <PackageSearch className="w-8 h-8 mx-auto mb-3 text-[#0B0B0B]" />
-        <p className="text-[11px] tracking-[0.26em] uppercase text-[#767676] mb-2">
+        <PackageSearch className="w-8 h-8 mx-auto mb-3 text-[#2B090C]" />
+        <p className="text-[11px] tracking-[0.26em] uppercase text-[#7D6B69] mb-2">
           ORZEN CLIENT CARE
         </p>
         <h1 className="font-editorial text-3xl sm:text-5xl font-medium mb-3">
           {t(language, 'trackTitle')}
         </h1>
-        <p className="text-sm text-[#5C5C5C]">{t(language, 'trackSubtitle')}</p>
+        <p className="text-sm text-[#5C4948]">{t(language, 'trackSubtitle')}</p>
       </div>
 
       <form
@@ -91,7 +91,7 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
           e.preventDefault();
           performLookup(orderNumber, phone);
         }}
-        className="border border-[#E5E5E5] bg-[#F6F6F4] p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-12 gap-4"
+        className="border border-[#E4DCD3] bg-[#F3EDE6] p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-12 gap-4"
       >
         <div className="sm:col-span-5">
           <label className="block text-[11px] tracking-[0.16em] uppercase font-semibold mb-1.5">
@@ -103,7 +103,7 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
             value={orderNumber}
             onChange={(e) => setOrderNumber(e.target.value)}
             required
-            className="w-full px-3.5 py-2.5 bg-white border border-[#E5E5E5] text-sm uppercase focus:outline-none focus:border-[#0B0B0B]"
+            className="w-full px-3.5 py-2.5 bg-[#FFFDF9] border border-[#E4DCD3] text-sm uppercase focus:outline-none focus:border-[#2B090C]"
           />
         </div>
         <div className="sm:col-span-5">
@@ -116,14 +116,14 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             required
-            className="w-full px-3.5 py-2.5 bg-white border border-[#E5E5E5] text-sm focus:outline-none focus:border-[#0B0B0B]"
+            className="w-full px-3.5 py-2.5 bg-[#FFFDF9] border border-[#E4DCD3] text-sm focus:outline-none focus:border-[#2B090C]"
           />
         </div>
         <div className="sm:col-span-2 flex items-end">
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 bg-[#0B0B0B] text-white text-xs tracking-[0.18em] uppercase font-semibold hover:bg-[#1F1F1F] inline-flex items-center justify-center gap-1.5 h-[42px]"
+            className="w-full py-2.5 bg-[#2B090C] text-[#FAF8F5] text-xs tracking-[0.18em] uppercase font-semibold hover:bg-[#421116] inline-flex items-center justify-center gap-1.5 h-[42px]"
           >
             <Search className="w-3.5 h-3.5" />
             {loading ? '...' : 'Track'}
@@ -132,16 +132,16 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
       </form>
 
       {error && (
-        <div className="mt-6 border border-[#0B0B0B] bg-white p-4 text-sm text-[#0B0B0B]">
+        <div className="mt-6 border border-[#2B090C] bg-[#FFFDF9] p-4 text-sm text-[#2B090C]">
           {error}
         </div>
       )}
 
       {result && (
-        <div className="mt-8 border border-[#E5E5E5] bg-white p-6 sm:p-8 space-y-8">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E5E5E5] pb-5">
+        <div className="mt-8 border border-[#E4DCD3] bg-[#FFFDF9] p-6 sm:p-8 space-y-8">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E4DCD3] pb-5">
             <div>
-              <p className="text-[11px] tracking-[0.2em] uppercase text-[#767676]">
+              <p className="text-[11px] tracking-[0.2em] uppercase text-[#7D6B69]">
                 Order {result.orderNumber}
               </p>
               <h2 className="font-editorial text-2xl font-medium mt-1">
@@ -149,7 +149,7 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
               </h2>
             </div>
             <div className="text-right text-xs">
-              <p className="text-[#767676]">Payment: {result.paymentMethod} ({result.paymentStatus})</p>
+              <p className="text-[#7D6B69]">Payment: {result.paymentMethod} ({result.paymentStatus})</p>
               <p className="text-base font-semibold tabular-nums mt-0.5">
                 {formatBDT(result.total)}
               </p>
@@ -157,7 +157,7 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
           </div>
 
           {result.orderStatus === 'Cancelled' ? (
-            <div className="p-4 bg-[#F6F6F4] border border-[#E5E5E5] text-sm text-[#5C5C5C]">
+            <div className="p-4 bg-[#F3EDE6] border border-[#E4DCD3] text-sm text-[#5C4948]">
               This order has been cancelled.
             </div>
           ) : (
@@ -169,8 +169,8 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
                     key={step}
                     className={`p-3 border text-center text-xs ${
                       completed
-                        ? 'border-[#0B0B0B] bg-[#0B0B0B] text-white font-medium'
-                        : 'border-[#E5E5E5] bg-[#F6F6F4] text-[#767676]'
+                        ? 'border-[#2B090C] bg-[#2B090C] text-[#FAF8F5] font-medium'
+                        : 'border-[#E4DCD3] bg-[#F3EDE6] text-[#7D6B69]'
                     }`}
                   >
                     {step}
@@ -187,24 +187,24 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
               result.courierTrackingUrl
             );
             return (
-              <div className="border border-[#0B0B0B] bg-[#F6F6F4] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="border border-[#2B090C] bg-[#F3EDE6] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-start gap-3">
-                  <Truck className="w-5 h-5 text-[#0B0B0B] mt-0.5 shrink-0" />
+                  <Truck className="w-5 h-5 text-[#2B090C] mt-0.5 shrink-0" />
                   <div className="space-y-1 text-xs">
-                    <p className="text-[10px] tracking-[0.2em] uppercase text-[#767676] font-semibold">
+                    <p className="text-[10px] tracking-[0.2em] uppercase text-[#7D6B69] font-semibold">
                       {language === 'bn' ? 'কুরিয়ার ডিসপ্যাচ তথ্য' : 'Courier Dispatch Details'}
                     </p>
-                    <p className="text-sm font-semibold text-[#0B0B0B]">
+                    <p className="text-sm font-semibold text-[#2B090C]">
                       {result.courierName || 'Courier Partner'}
                     </p>
                     {result.courierTrackingId && (
-                      <p className="text-[#1F1F1F] tabular-nums">
+                      <p className="text-[#4A3938] tabular-nums">
                         {language === 'bn' ? 'ট্র্যাকিং / CN নম্বর:' : 'Consignment / CN:'}{' '}
-                        <span className="font-semibold">{result.courierTrackingId}</span>
+                        <span className="font-semibold text-[#2B090C]">{result.courierTrackingId}</span>
                       </p>
                     )}
                     {result.courierDispatchedAt && (
-                      <p className="text-[11px] text-[#767676]">
+                      <p className="text-[11px] text-[#7D6B69]">
                         {language === 'bn' ? 'হ্যান্ডওভার:' : 'Dispatched:'}{' '}
                         {new Date(result.courierDispatchedAt).toLocaleDateString()}
                       </p>
@@ -216,7 +216,7 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
                     href={liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#0B0B0B] text-white text-xs tracking-[0.16em] uppercase font-semibold hover:bg-[#1F1F1F] shrink-0"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#2B090C] text-[#FAF8F5] text-xs tracking-[0.16em] uppercase font-semibold hover:bg-[#421116] shrink-0"
                   >
                     <span>{language === 'bn' ? 'লাইভ কুরিয়ার ট্র্যাকিং' : 'Track Parcel Live'}</span>
                     <ExternalLink className="w-3.5 h-3.5" />
@@ -227,15 +227,15 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
           })()}
 
           <div className="space-y-3">
-            <h3 className="text-[11px] tracking-[0.2em] uppercase font-semibold text-[#767676]">
+            <h3 className="text-[11px] tracking-[0.2em] uppercase font-semibold text-[#7D6B69]">
               Pieces in This Order
             </h3>
-            <div className="divide-y divide-[#E5E5E5] border-t border-b border-[#E5E5E5]">
+            <div className="divide-y divide-[#E4DCD3] border-t border-b border-[#E4DCD3]">
               {result.items.map((item, idx) => (
                 <div key={idx} className="py-3 flex justify-between text-sm">
                   <div>
                     <p className="font-medium">{item.name}</p>
-                    <p className="text-xs text-[#767676]">
+                    <p className="text-xs text-[#7D6B69]">
                       {item.size} · {item.color} × {item.quantity}
                     </p>
                   </div>
@@ -245,7 +245,7 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
                 </div>
               ))}
             </div>
-            <div className="text-xs text-[#5C5C5C] flex justify-between pt-2">
+            <div className="text-xs text-[#5C4948] flex justify-between pt-2">
               <span>Destination: {result.area ? `${result.area}, ` : ''}{result.district}</span>
               <span>Channel: {result.orderChannel.toUpperCase()}</span>
             </div>

@@ -308,12 +308,12 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
 
   if (placedOrder) {
     return (
-      <div className="max-w-2xl mx-auto px-4 py-16 text-[#0B0B0B]">
-        <div className="border border-[#E5E5E5] bg-[#F6F6F4] p-8 sm:p-10 space-y-6">
+      <div className="max-w-2xl mx-auto px-4 py-16 text-[#2B090C]">
+        <div className="border border-[#E4DCD3] bg-[#F3EDE6] p-8 sm:p-10 space-y-6">
           <div className="flex items-center gap-3">
-            <CheckCircle2 className="w-7 h-7 text-[#0B0B0B]" />
+            <CheckCircle2 className="w-7 h-7 text-[#2B090C]" />
             <div>
-              <p className="text-[11px] tracking-[0.22em] uppercase text-[#767676]">
+              <p className="text-[11px] tracking-[0.22em] uppercase text-[#7D6B69]">
                 ORZEN ORDER RECEIVED
               </p>
               <h1 className="font-editorial text-3xl font-medium">
@@ -322,30 +322,30 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
             </div>
           </div>
 
-          <div className="bg-white border border-[#E5E5E5] p-5 grid grid-cols-2 gap-4 text-xs">
+          <div className="bg-[#FFFDF9] border border-[#E4DCD3] p-5 grid grid-cols-2 gap-4 text-xs">
             <div>
-              <p className="text-[#767676] uppercase tracking-[0.14em] mb-1">Order ID</p>
+              <p className="text-[#7D6B69] uppercase tracking-[0.14em] mb-1">Order ID</p>
               <p className="text-base font-semibold tabular-nums">{placedOrder.orderNumber}</p>
             </div>
             <div>
-              <p className="text-[#767676] uppercase tracking-[0.14em] mb-1">Total Payable</p>
+              <p className="text-[#7D6B69] uppercase tracking-[0.14em] mb-1">Total Payable</p>
               <p className="text-base font-semibold tabular-nums">{formatBDT(placedOrder.total)}</p>
             </div>
             <div>
-              <p className="text-[#767676] uppercase tracking-[0.14em] mb-1">Payment Status</p>
+              <p className="text-[#7D6B69] uppercase tracking-[0.14em] mb-1">Payment Status</p>
               <p className="font-medium">
                 {placedOrder.paymentMethod} · {placedOrder.paymentStatus}
               </p>
             </div>
             <div>
-              <p className="text-[#767676] uppercase tracking-[0.14em] mb-1">Channel</p>
+              <p className="text-[#7D6B69] uppercase tracking-[0.14em] mb-1">Channel</p>
               <p className="font-medium uppercase">{placedOrder.orderChannel}</p>
             </div>
           </div>
 
           {whatsappUrl && (
-            <div className="border border-[#0B0B0B] bg-white p-5 space-y-3">
-              <p className="text-xs text-[#404040]">
+            <div className="border border-[#2B090C] bg-[#FFFDF9] p-5 space-y-3">
+              <p className="text-xs text-[#4A3938]">
                 {language === 'bn'
                   ? 'আপনার অর্ডার ডাটাবেজে সংরক্ষিত হয়েছে। এখন সরাসরি WhatsApp-এ অর্ডার পাঠাতে নিচের বাটনে ক্লিক করুন:'
                   : 'Your WhatsApp order record is saved. Send the pre-filled message to our concierge below:'}
@@ -354,7 +354,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 w-full py-3.5 bg-[#0B0B0B] text-white text-xs tracking-[0.2em] uppercase font-semibold hover:bg-[#1F1F1F]"
+                className="inline-flex items-center justify-center gap-2 w-full py-3.5 bg-[#2B090C] text-[#FAF8F5] text-xs tracking-[0.2em] uppercase font-semibold hover:bg-[#421116]"
               >
                 <MessageCircle className="w-4 h-4" />
                 Open WhatsApp Concierge
@@ -367,14 +367,14 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
             <button
               type="button"
               onClick={() => onTrackOrder(placedOrder.orderNumber, placedOrder.phone)}
-              className="px-6 py-3 bg-[#0B0B0B] text-white text-xs tracking-[0.2em] uppercase font-semibold"
+              className="px-6 py-3 bg-[#2B090C] text-[#FAF8F5] text-xs tracking-[0.2em] uppercase font-semibold hover:bg-[#421116]"
             >
               {t(language, 'trackOrder')}
             </button>
             <button
               type="button"
               onClick={onBackToShop}
-              className="px-6 py-3 border border-[#0B0B0B] text-xs tracking-[0.2em] uppercase"
+              className="px-6 py-3 border border-[#2B090C] text-xs tracking-[0.2em] uppercase hover:bg-[#2B090C] hover:text-[#FAF8F5] transition-colors"
             >
               {language === 'bn' ? 'শপিং চালিয়ে যান' : 'Continue Shopping'}
             </button>
@@ -386,13 +386,13 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
 
   if (items.length === 0) {
     return (
-      <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-5 text-[#0B0B0B]">
+      <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-5 text-[#2B090C]">
         <h1 className="font-editorial text-3xl font-medium">{t(language, 'checkoutTitle')}</h1>
-        <p className="text-sm text-[#5C5C5C]">{t(language, 'emptyBag')}</p>
+        <p className="text-sm text-[#5C4948]">{t(language, 'emptyBag')}</p>
         <button
           type="button"
           onClick={onBackToShop}
-          className="px-7 py-3.5 bg-[#0B0B0B] text-white text-xs tracking-[0.2em] uppercase"
+          className="px-7 py-3.5 bg-[#2B090C] text-[#FAF8F5] text-xs tracking-[0.2em] uppercase hover:bg-[#421116]"
         >
           {t(language, 'exploreCollection')}
         </button>
@@ -401,20 +401,20 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-[#0B0B0B]">
-      <div className="border-b border-[#E5E5E5] pb-6 mb-10">
-        <p className="text-[11px] tracking-[0.24em] uppercase text-[#767676] mb-1">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-[#2B090C]">
+      <div className="border-b border-[#E4DCD3] pb-6 mb-10">
+        <p className="text-[11px] tracking-[0.24em] uppercase text-[#7D6B69] mb-1">
           ORZEN EXPRESS CHECKOUT
         </p>
         <h1 className="font-editorial text-3xl sm:text-4xl font-medium">
           {t(language, 'checkoutTitle')}
         </h1>
-        <p className="text-xs text-[#5C5C5C] mt-2">{t(language, 'guestCheckoutNote')}</p>
+        <p className="text-xs text-[#5C4948] mt-2">{t(language, 'guestCheckoutNote')}</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
         <div className="lg:col-span-7 space-y-8">
-          <div className="border border-[#E5E5E5] p-6 sm:p-8 space-y-5 bg-white">
+          <div className="border border-[#E4DCD3] p-6 sm:p-8 space-y-5 bg-[#FFFDF9]">
             <h2 className="text-xs tracking-[0.22em] uppercase font-semibold">
               1. {language === 'bn' ? 'ডেলিভারি তথ্য' : 'Delivery Details'}
             </h2>
@@ -427,7 +427,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
                   required
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-[#E5E5E5] text-sm focus:outline-none focus:border-[#0B0B0B]"
+                  className="w-full px-3.5 py-2.5 border border-[#E4DCD3] bg-[#FAF8F5] text-sm focus:outline-none focus:border-[#2B090C]"
                 />
               </div>
               <div>
@@ -438,7 +438,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
                   placeholder="017XXXXXXXX"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-[#E5E5E5] text-sm focus:outline-none focus:border-[#0B0B0B]"
+                  className="w-full px-3.5 py-2.5 border border-[#E4DCD3] bg-[#FAF8F5] text-sm focus:outline-none focus:border-[#2B090C]"
                 />
               </div>
             </div>
@@ -449,7 +449,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
                 <select
                   value={district}
                   onChange={(e) => setDistrict(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-[#E5E5E5] bg-white text-sm focus:outline-none focus:border-[#0B0B0B]"
+                  className="w-full px-3.5 py-2.5 border border-[#E4DCD3] bg-[#FAF8F5] text-sm focus:outline-none focus:border-[#2B090C]"
                 >
                   {BD_DISTRICTS.map((d) => (
                     <option key={d} value={d}>
@@ -466,7 +466,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
                   placeholder="Banani / Dhanmondi / Agrabad..."
                   value={area}
                   onChange={(e) => setArea(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-[#E5E5E5] text-sm focus:outline-none focus:border-[#0B0B0B]"
+                  className="w-full px-3.5 py-2.5 border border-[#E4DCD3] bg-[#FAF8F5] text-sm focus:outline-none focus:border-[#2B090C]"
                 />
               </div>
             </div>
@@ -478,7 +478,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
                 required
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                className="w-full px-3.5 py-2.5 border border-[#E5E5E5] text-sm focus:outline-none focus:border-[#0B0B0B]"
+                className="w-full px-3.5 py-2.5 border border-[#E4DCD3] bg-[#FAF8F5] text-sm focus:outline-none focus:border-[#2B090C]"
               />
             </div>
 
@@ -489,7 +489,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-[#E5E5E5] text-sm focus:outline-none focus:border-[#0B0B0B]"
+                  className="w-full px-3.5 py-2.5 border border-[#E4DCD3] bg-[#FAF8F5] text-sm focus:outline-none focus:border-[#2B090C]"
                 />
               </div>
               <div>
@@ -498,13 +498,13 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
                   type="text"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-[#E5E5E5] text-sm focus:outline-none focus:border-[#0B0B0B]"
+                  className="w-full px-3.5 py-2.5 border border-[#E4DCD3] bg-[#FAF8F5] text-sm focus:outline-none focus:border-[#2B090C]"
                 />
               </div>
             </div>
           </div>
 
-          <div className="border border-[#E5E5E5] p-6 sm:p-8 space-y-5 bg-white">
+          <div className="border border-[#E4DCD3] p-6 sm:p-8 space-y-5 bg-[#FFFDF9]">
             <h2 className="text-xs tracking-[0.22em] uppercase font-semibold">
               2. {t(language, 'paymentMethod')}
             </h2>
@@ -516,8 +516,8 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
                   onClick={() => setPaymentMethod('COD')}
                   className={`p-4 border text-left transition-colors ${
                     paymentMethod === 'COD'
-                      ? 'border-[#0B0B0B] bg-[#0B0B0B] text-white'
-                      : 'border-[#E5E5E5] bg-white hover:border-[#0B0B0B]'
+                      ? 'border-[#2B090C] bg-[#2B090C] text-[#FAF8F5]'
+                      : 'border-[#E4DCD3] bg-[#FAF8F5] hover:border-[#2B090C]'
                   }`}
                 >
                   <p className="text-xs tracking-[0.16em] uppercase font-semibold">COD</p>
@@ -530,8 +530,8 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
                   onClick={() => setPaymentMethod('bKash')}
                   className={`p-4 border text-left transition-colors ${
                     paymentMethod === 'bKash'
-                      ? 'border-[#0B0B0B] bg-[#0B0B0B] text-white'
-                      : 'border-[#E5E5E5] bg-white hover:border-[#0B0B0B]'
+                      ? 'border-[#2B090C] bg-[#2B090C] text-[#FAF8F5]'
+                      : 'border-[#E4DCD3] bg-[#FAF8F5] hover:border-[#2B090C]'
                   }`}
                 >
                   <p className="text-xs tracking-[0.16em] uppercase font-semibold">bKash</p>
@@ -544,8 +544,8 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
                   onClick={() => setPaymentMethod('Nagad')}
                   className={`p-4 border text-left transition-colors ${
                     paymentMethod === 'Nagad'
-                      ? 'border-[#0B0B0B] bg-[#0B0B0B] text-white'
-                      : 'border-[#E5E5E5] bg-white hover:border-[#0B0B0B]'
+                      ? 'border-[#2B090C] bg-[#2B090C] text-[#FAF8F5]'
+                      : 'border-[#E4DCD3] bg-[#FAF8F5] hover:border-[#2B090C]'
                   }`}
                 >
                   <p className="text-xs tracking-[0.16em] uppercase font-semibold">Nagad</p>
@@ -555,8 +555,8 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
             </div>
 
             {(paymentMethod === 'bKash' || paymentMethod === 'Nagad') && (
-              <div className="bg-[#F6F6F4] border border-[#E5E5E5] p-5 space-y-4">
-                <p className="text-xs text-[#404040] leading-relaxed">
+              <div className="bg-[#F3EDE6] border border-[#E4DCD3] p-5 space-y-4">
+                <p className="text-xs text-[#4A3938] leading-relaxed">
                   {websiteSettings.paymentConfig.paymentInstructions}
                 </p>
                 <div className="text-xs font-semibold">
@@ -575,7 +575,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
                       placeholder="01XXXXXXXXX"
                       value={senderNumber}
                       onChange={(e) => setSenderNumber(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-[#E5E5E5] text-sm"
+                      className="w-full px-3 py-2 bg-[#FFFDF9] border border-[#E4DCD3] text-sm focus:outline-none focus:border-[#2B090C]"
                     />
                   </div>
                   <div>
@@ -587,11 +587,11 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
                       placeholder="e.g. 9HG71X2KLP"
                       value={transactionId}
                       onChange={(e) => setTransactionId(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-[#E5E5E5] text-sm uppercase"
+                      className="w-full px-3 py-2 bg-[#FFFDF9] border border-[#E4DCD3] text-sm uppercase focus:outline-none focus:border-[#2B090C]"
                     />
                   </div>
                 </div>
-                <p className="text-[11px] text-[#767676] flex items-center gap-1.5">
+                <p className="text-[11px] text-[#7D6B69] flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5" />
                   Payment status remains Verification Pending until confirmed by ORZEN / gateway webhook.
                 </p>
@@ -601,12 +601,12 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
         </div>
 
         <div className="lg:col-span-5">
-          <div className="border border-[#E5E5E5] bg-[#F6F6F4] p-6 sm:p-8 space-y-6 sticky top-24">
+          <div className="border border-[#E4DCD3] bg-[#F3EDE6] p-6 sm:p-8 space-y-6 sticky top-24">
             <h2 className="text-xs tracking-[0.22em] uppercase font-semibold">
               {language === 'bn' ? 'অর্ডার সারাংশ' : 'Order Summary'}
             </h2>
 
-            <div className="divide-y divide-[#E5E5E5] max-h-64 overflow-y-auto">
+            <div className="divide-y divide-[#E4DCD3] max-h-64 overflow-y-auto">
               {items.map((item) => (
                 <div
                   key={`${item.productId}-${item.size}-${item.color}`}
@@ -615,11 +615,11 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
                   <SmartImage
                     src={item.image}
                     alt={item.name}
-                    className="w-14 h-16 object-cover border border-[#E5E5E5] shrink-0"
+                    className="w-14 h-16 object-cover border border-[#E4DCD3] shrink-0"
                   />
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-medium truncate">{item.name}</p>
-                    <p className="text-[11px] text-[#767676]">
+                    <p className="text-[11px] text-[#7D6B69]">
                       {item.size} · {item.color} × {item.quantity}
                     </p>
                   </div>
@@ -630,55 +630,55 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
               ))}
             </div>
 
-            <div className="space-y-2 pt-2 border-t border-[#E5E5E5]">
+            <div className="space-y-2 pt-2 border-t border-[#E4DCD3]">
               <div className="flex gap-2">
                 <div className="relative flex-1">
-                  <Tag className="w-3.5 h-3.5 text-[#767676] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Tag className="w-3.5 h-3.5 text-[#7D6B69] absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={couponInput}
                     onChange={(e) => setCouponInput(e.target.value)}
                     placeholder="Coupon Code (e.g. ORZEN10)"
-                    className="w-full pl-9 pr-3 py-2 bg-white border border-[#E5E5E5] text-xs uppercase focus:outline-none focus:border-[#0B0B0B]"
+                    className="w-full pl-9 pr-3 py-2 bg-[#FFFDF9] border border-[#E4DCD3] text-xs uppercase focus:outline-none focus:border-[#2B090C]"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={handleApplyCoupon}
-                  className="px-4 py-2 border border-[#0B0B0B] text-xs tracking-[0.16em] uppercase hover:bg-[#0B0B0B] hover:text-white transition-colors"
+                  className="px-4 py-2 border border-[#2B090C] text-xs tracking-[0.16em] uppercase hover:bg-[#2B090C] hover:text-[#FAF8F5] transition-colors"
                 >
                   Apply
                 </button>
               </div>
-              {couponMessage && <p className="text-xs text-[#404040]">{couponMessage}</p>}
+              {couponMessage && <p className="text-xs text-[#4A3938]">{couponMessage}</p>}
             </div>
 
-            <div className="space-y-2.5 pt-3 border-t border-[#E5E5E5] text-sm tabular-nums">
-              <div className="flex justify-between text-[#5C5C5C]">
+            <div className="space-y-2.5 pt-3 border-t border-[#E4DCD3] text-sm tabular-nums">
+              <div className="flex justify-between text-[#5C4948]">
                 <span>{t(language, 'subtotal')}</span>
                 <span>{formatBDT(subtotal)}</span>
               </div>
               {discountAmount > 0 && (
-                <div className="flex justify-between text-[#0B0B0B]">
+                <div className="flex justify-between text-[#2B090C]">
                   <span>{t(language, 'discount')} ({appliedCoupon?.code})</span>
                   <span>-{formatBDT(discountAmount)}</span>
                 </div>
               )}
-              <div className="flex justify-between text-[#5C5C5C]">
+              <div className="flex justify-between text-[#5C4948]">
                 <span>
                   {t(language, 'deliveryCharge')} (
                   {district === 'Dhaka' ? t(language, 'insideDhaka') : t(language, 'outsideDhaka')})
                 </span>
                 <span>{deliveryCharge === 0 ? 'Free' : formatBDT(deliveryCharge)}</span>
               </div>
-              <div className="flex justify-between pt-3 border-t border-[#0B0B0B] text-base font-semibold text-[#0B0B0B]">
+              <div className="flex justify-between pt-3 border-t border-[#2B090C] text-base font-semibold text-[#2B090C]">
                 <span>{t(language, 'total')}</span>
                 <span>{formatBDT(total)}</span>
               </div>
             </div>
 
             {errorMsg && (
-              <p className="text-xs text-[#0B0B0B] bg-white border border-[#0B0B0B] p-3">
+              <p className="text-xs text-[#2B090C] bg-[#FFFDF9] border border-[#2B090C] p-3">
                 {errorMsg}
               </p>
             )}
@@ -688,7 +688,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
                 type="button"
                 disabled={submitting}
                 onClick={() => submitOrder('web')}
-                className="w-full py-4 bg-[#0B0B0B] text-white text-xs tracking-[0.22em] uppercase font-semibold hover:bg-[#1F1F1F] disabled:opacity-50"
+                className="w-full py-4 bg-[#2B090C] text-[#FAF8F5] text-xs tracking-[0.22em] uppercase font-semibold hover:bg-[#421116] disabled:opacity-50"
               >
                 {submitting ? 'Processing...' : t(language, 'placeOrder')}
               </button>
@@ -697,7 +697,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
                 type="button"
                 disabled={submitting}
                 onClick={() => submitOrder('whatsapp')}
-                className="w-full py-3.5 border border-[#0B0B0B] bg-white text-[#0B0B0B] text-xs tracking-[0.18em] uppercase font-semibold hover:bg-[#0B0B0B] hover:text-white transition-colors inline-flex items-center justify-center gap-2 disabled:opacity-50"
+                className="w-full py-3.5 border border-[#2B090C] bg-[#FFFDF9] text-[#2B090C] text-xs tracking-[0.18em] uppercase font-semibold hover:bg-[#2B090C] hover:text-[#FAF8F5] transition-colors inline-flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 <MessageCircle className="w-4 h-4" />
                 {t(language, 'orderViaWhatsapp')}

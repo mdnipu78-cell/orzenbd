@@ -776,7 +776,7 @@ export default function App() {
       {currentView === 'admin' ? (
         <Suspense
           fallback={
-            <div className="min-h-screen flex items-center justify-center bg-[#F6F6F4] text-xs tracking-[0.22em] uppercase text-[#5C5C5C]">
+            <div className="min-h-screen flex items-center justify-center bg-[#F5F1EC] text-xs tracking-[0.22em] uppercase text-[#554341]">
               Loading ORZEN Admin...
             </div>
           }
@@ -809,7 +809,7 @@ export default function App() {
           />
         </Suspense>
       ) : (
-        <div className="min-h-screen flex flex-col bg-[#FFFFFF] text-[#0B0B0B]">
+        <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-[#2B090C]">
           <Header
             currentView={currentView}
             language={language}
@@ -831,7 +831,7 @@ export default function App() {
           <main className="flex-1">
             <Suspense
               fallback={
-                <div className="min-h-[60vh] flex items-center justify-center text-xs tracking-[0.22em] uppercase text-[#5C5C5C]">
+                <div className="min-h-[60vh] flex items-center justify-center text-xs tracking-[0.22em] uppercase text-[#5C4948]">
                   Loading ORZEN...
                 </div>
               }
@@ -998,7 +998,7 @@ export default function App() {
           />
 
           {toast && (
-            <div className="fixed bottom-6 right-6 z-50 bg-[#0B0B0B] text-white px-5 py-3 text-xs tracking-[0.14em] shadow-xl border border-[#333333]">
+            <div className="fixed bottom-6 right-6 z-50 bg-[#2B090C] text-[#FAF8F5] px-5 py-3 text-xs tracking-[0.14em] shadow-xl border border-[#4A191E]">
               {toast}
             </div>
           )}

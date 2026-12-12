@@ -77,7 +77,7 @@ export const Footer: React.FC<FooterProps> = ({
   };
 
   return (
-    <footer className="bg-[#0B0B0B] text-[#FFFFFF] border-t border-[#1F1F1F]">
+    <footer className="bg-[#23070A] text-[#FAF8F5] border-t border-[#3D1217]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12">
           <div className="lg:col-span-4 space-y-5">
@@ -86,12 +86,12 @@ export const Footer: React.FC<FooterProps> = ({
               size="md"
               logoUrl={websiteSettings.logoUrl}
             />
-            <p className="text-sm text-[#A3A3A3] leading-relaxed max-w-sm">
+            <p className="text-sm text-[#CBBAB2] leading-relaxed max-w-sm">
               {language === 'bn'
                 ? 'আধুনিক পুরুষদের জন্য সময়াতীত ব্লাক-অ্যান্ড-হোয়াইট টেইলারিং, প্রিমিয়াম পাঞ্জাবি এবং অভিজাত অ্যাক্সেসরিজ।'
                 : 'Contemporary menswear defined by architectural monochrome tailoring, breathable fine fabrics, and quiet confidence.'}
             </p>
-            <div className="text-xs text-[#A3A3A3] space-y-1">
+            <div className="text-xs text-[#CBBAB2] space-y-1">
               {websiteSettings.storeAddress?.trim() && (
                 <p>{websiteSettings.storeAddress}</p>
               )}
@@ -117,7 +117,7 @@ export const Footer: React.FC<FooterProps> = ({
                       rel="noopener noreferrer"
                       aria-label="WhatsApp"
                       title="WhatsApp"
-                      className="w-9 h-9 rounded-full border border-[#333333] text-[#E5E5E5] hover:bg-[#FFFFFF] hover:text-[#0B0B0B] hover:border-[#FFFFFF] transition-colors inline-flex items-center justify-center"
+                      className="w-9 h-9 rounded-full border border-[#4F1C22] text-[#EFE7DF] hover:bg-[#FAF8F5] hover:text-[#2B090C] hover:border-[#FAF8F5] transition-colors inline-flex items-center justify-center"
                     >
                       <MessageCircle className="w-4 h-4" />
                     </a>
@@ -129,7 +129,7 @@ export const Footer: React.FC<FooterProps> = ({
                       rel="noopener noreferrer"
                       aria-label="Facebook"
                       title="Facebook"
-                      className="w-9 h-9 rounded-full border border-[#333333] text-[#E5E5E5] hover:bg-[#FFFFFF] hover:text-[#0B0B0B] hover:border-[#FFFFFF] transition-colors inline-flex items-center justify-center"
+                      className="w-9 h-9 rounded-full border border-[#4F1C22] text-[#EFE7DF] hover:bg-[#FAF8F5] hover:text-[#2B090C] hover:border-[#FAF8F5] transition-colors inline-flex items-center justify-center"
                     >
                       <Facebook className="w-4 h-4" />
                     </a>
@@ -141,7 +141,7 @@ export const Footer: React.FC<FooterProps> = ({
                       rel="noopener noreferrer"
                       aria-label="Instagram"
                       title="Instagram"
-                      className="w-9 h-9 rounded-full border border-[#333333] text-[#E5E5E5] hover:bg-[#FFFFFF] hover:text-[#0B0B0B] hover:border-[#FFFFFF] transition-colors inline-flex items-center justify-center"
+                      className="w-9 h-9 rounded-full border border-[#4F1C22] text-[#EFE7DF] hover:bg-[#FAF8F5] hover:text-[#2B090C] hover:border-[#FAF8F5] transition-colors inline-flex items-center justify-center"
                     >
                       <Instagram className="w-4 h-4" />
                     </a>
@@ -153,7 +153,7 @@ export const Footer: React.FC<FooterProps> = ({
                       rel="noopener noreferrer"
                       aria-label="TikTok"
                       title="TikTok"
-                      className="w-9 h-9 rounded-full border border-[#333333] text-[#E5E5E5] hover:bg-[#FFFFFF] hover:text-[#0B0B0B] hover:border-[#FFFFFF] transition-colors inline-flex items-center justify-center"
+                      className="w-9 h-9 rounded-full border border-[#4F1C22] text-[#EFE7DF] hover:bg-[#FAF8F5] hover:text-[#2B090C] hover:border-[#FAF8F5] transition-colors inline-flex items-center justify-center"
                     >
                       <svg
                         viewBox="0 0 24 24"
@@ -176,7 +176,7 @@ export const Footer: React.FC<FooterProps> = ({
                       rel="noopener noreferrer"
                       aria-label="YouTube"
                       title="YouTube"
-                      className="w-9 h-9 rounded-full border border-[#333333] text-[#E5E5E5] hover:bg-[#FFFFFF] hover:text-[#0B0B0B] hover:border-[#FFFFFF] transition-colors inline-flex items-center justify-center"
+                      className="w-9 h-9 rounded-full border border-[#4F1C22] text-[#EFE7DF] hover:bg-[#FAF8F5] hover:text-[#2B090C] hover:border-[#FAF8F5] transition-colors inline-flex items-center justify-center"
                     >
                       <Youtube className="w-4 h-4" />
                     </a>
@@ -187,10 +187,10 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
 
           <div className="lg:col-span-2 space-y-4">
-            <h3 className="text-[11px] tracking-[0.22em] uppercase text-[#A3A3A3] font-sans font-semibold">
+            <h3 className="text-[11px] tracking-[0.22em] uppercase text-[#CBBAB2] font-sans font-semibold">
               {language === 'bn' ? 'কালেকশন' : 'Collections'}
             </h3>
-            <ul className="space-y-2.5 text-sm text-[#E5E5E5]">
+            <ul className="space-y-2.5 text-sm text-[#EFE7DF]">
               {['Shirts', 'Panjabi', 'Jackets', 'Pants', 'Formal Shoes', 'Watches'].map((cat) => (
                 <li key={cat}>
                   <button
@@ -206,10 +206,10 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
 
           <div className="lg:col-span-2 space-y-4">
-            <h3 className="text-[11px] tracking-[0.22em] uppercase text-[#A3A3A3] font-sans font-semibold">
+            <h3 className="text-[11px] tracking-[0.22em] uppercase text-[#CBBAB2] font-sans font-semibold">
               {language === 'bn' ? 'কাস্টমার কেয়ার' : 'Client Care'}
             </h3>
-            <ul className="space-y-2.5 text-sm text-[#E5E5E5]">
+            <ul className="space-y-2.5 text-sm text-[#EFE7DF]">
               <li>
                 <button
                   type="button"
@@ -260,7 +260,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <button
                   type="button"
                   onClick={onOpenAdminLogin}
-                  className="hover:text-white hover:underline underline-offset-4 text-[#D4D4D4]"
+                  className="hover:text-white hover:underline underline-offset-4 text-[#E3D5CC]"
                 >
                   {isAdmin
                     ? language === 'bn'
@@ -275,48 +275,48 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
 
           <div className="lg:col-span-4 space-y-4">
-            <h3 className="text-[11px] tracking-[0.22em] uppercase text-[#A3A3A3] font-sans font-semibold">
+            <h3 className="text-[11px] tracking-[0.22em] uppercase text-[#CBBAB2] font-sans font-semibold">
               {t(language, 'newsletterTitle')}
             </h3>
-            <p className="text-sm text-[#A3A3A3] leading-relaxed">
+            <p className="text-sm text-[#CBBAB2] leading-relaxed">
               {t(language, 'newsletterSubtitle')}
             </p>
-            <form onSubmit={handleSubscribe} className="flex border border-[#333333] bg-[#141414]">
+            <form onSubmit={handleSubscribe} className="flex border border-[#4F1C22] bg-[#310C10]">
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@domain.com"
                 required
-                className="w-full px-3.5 py-2.5 bg-transparent text-sm text-white placeholder:text-[#767676] focus:outline-none"
+                className="w-full px-3.5 py-2.5 bg-transparent text-sm text-[#FAF8F5] placeholder:text-[#A8948C] focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-5 py-2.5 bg-[#FFFFFF] text-[#0B0B0B] text-xs tracking-[0.18em] uppercase font-semibold hover:bg-[#E5E5E5] transition-colors shrink-0 disabled:opacity-50"
+                className="px-5 py-2.5 bg-[#FAF8F5] text-[#2B090C] text-xs tracking-[0.18em] uppercase font-semibold hover:bg-[#EFE7DF] transition-colors shrink-0 disabled:opacity-50"
               >
                 {submitting ? '...' : t(language, 'subscribe')}
               </button>
             </form>
-            {statusMessage && <p className="text-xs text-[#E5E5E5]">{statusMessage}</p>}
-            <p className="text-[11px] text-[#767676]">
+            {statusMessage && <p className="text-xs text-[#EFE7DF]">{statusMessage}</p>}
+            <p className="text-[11px] text-[#A8948C]">
               Payment accepted: Cash on Delivery · bKash · Nagad (BDT ৳)
             </p>
           </div>
         </div>
 
-        <div className="mt-14 pt-8 border-t border-[#1F1F1F] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#767676]">
+        <div className="mt-14 pt-8 border-t border-[#3D1217] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#A8948C]">
           <p>
             © {new Date().getFullYear()} {websiteSettings.brandName} — {websiteSettings.tagline}. All rights reserved.
           </p>
           <div className="flex items-center gap-5">
-            <p className="tracking-[0.16em] uppercase text-[11px] text-[#A3A3A3]">
+            <p className="tracking-[0.16em] uppercase text-[11px] text-[#CBBAB2]">
               Nationwide Delivery · Bangladesh
             </p>
             <button
               type="button"
               onClick={onOpenAdminLogin}
-              className="text-[11px] tracking-[0.16em] uppercase text-[#A3A3A3] hover:text-white underline-offset-4 hover:underline transition-colors"
+              className="text-[11px] tracking-[0.16em] uppercase text-[#CBBAB2] hover:text-white underline-offset-4 hover:underline transition-colors"
             >
               {isAdmin ? 'Admin Dashboard' : 'Admin Login'}
             </button>

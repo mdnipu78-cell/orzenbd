@@ -24,8 +24,8 @@ export default defineConfig(() => {
           short_name: 'ORZEN Admin',
           description:
             'ORZEN Seller & Storefront Management App for Orders, Catalog, Analytics, and Settings.',
-          theme_color: '#0B0B0B',
-          background_color: '#FFFFFF',
+          theme_color: '#2B090C',
+          background_color: '#FAF8F5',
           display: 'standalone',
           orientation: 'portrait',
           start_url: '/admin/dashboard',

@@ -1,7 +1,7 @@
 import React from 'react';
 
 export const ORIGINAL_ORZEN_LOGO_PATH =
-  '/assets/optimized/orzen_logo.webp';
+  '/assets/aistudio/1796989616981_4143e132.jpg';
 
 interface OrzenLogoProps {
   variant?: 'dark' | 'light';
@@ -18,30 +18,41 @@ export const OrzenLogo: React.FC<OrzenLogoProps> = ({
   logoUrl,
   className = '',
 }) => {
-  const src = logoUrl && logoUrl.trim().length > 0 ? logoUrl : ORIGINAL_ORZEN_LOGO_PATH;
+  const hasCustomLogo = Boolean(logoUrl && logoUrl.trim().length > 0);
+  const src = hasCustomLogo ? (logoUrl as string).trim() : ORIGINAL_ORZEN_LOGO_PATH;
   const boxSize =
     size === 'sm'
-      ? 'w-24 h-7'
+      ? 'w-28 h-10'
       : size === 'lg'
-        ? 'w-40 h-11 sm:w-44 sm:h-12'
-        : 'w-28 h-8 sm:w-32 sm:h-9';
-  const subColor = variant === 'light' ? 'text-[#A3A3A3]' : 'text-[#5C5C5C]';
+        ? 'w-44 h-16 sm:w-52 sm:h-18'
+        : 'w-32 h-11 sm:w-36 sm:h-12';
+  const subColor = variant === 'light' ? 'text-[#CBBBB2]' : 'text-[#5C4948]';
+
+  const imgEl = (
+    <div className={`relative overflow-hidden ${boxSize}`}>
+      <img
+        src={src}
+        alt="ORZEN — THE ART OF STYLE"
+        referrerPolicy="no-referrer"
+        className={`w-full h-full object-cover ${
+          hasCustomLogo
+            ? 'object-center mix-blend-multiply'
+            : 'object-[50%_51%] scale-[1.08] mix-blend-multiply brightness-[1.18] contrast-[1.16]'
+        }`}
+      />
+    </div>
+  );
 
   return (
     <div className={`inline-flex flex-col items-center select-none leading-none ${className}`}>
-      <div className={`relative overflow-hidden ${boxSize}`}>
-        <img
-          src={src}
-          alt="ORZEN — THE ART OF STYLE"
-          referrerPolicy="no-referrer"
-          className={`w-full h-full object-cover object-center ${
-            variant === 'light'
-              ? 'invert mix-blend-screen'
-              : 'mix-blend-multiply'
-          }`}
-        />
-      </div>
-      {showTagline && (
+      {variant === 'light' ? (
+        <div className="bg-[#EFE9E2] px-3 py-1 border border-[#D8CCC2]/55 rounded-sm shadow-sm">
+          {imgEl}
+        </div>
+      ) : (
+        imgEl
+      )}
+      {showTagline && hasCustomLogo && (
         <span
           className={`mt-1 text-[8px] sm:text-[8.5px] tracking-[0.36em] uppercase font-medium ${subColor}`}
         >

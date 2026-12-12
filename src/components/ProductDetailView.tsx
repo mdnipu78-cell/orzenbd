@@ -204,7 +204,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 text-[#0B0B0B]">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 text-[#2B090C]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -215,7 +215,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
       <button
         type="button"
         onClick={onBack}
-        className="inline-flex items-center gap-2 text-xs tracking-[0.2em] uppercase text-[#5C5C5C] hover:text-[#0B0B0B] mb-8"
+        className="inline-flex items-center gap-2 text-xs tracking-[0.2em] uppercase text-[#5C4948] hover:text-[#2B090C] mb-8"
       >
         <ArrowLeft className="w-4 h-4" />
         {language === 'bn' ? 'কালেকশনে ফিরুন' : 'Back to Collection'}
@@ -223,7 +223,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
         <div className="lg:col-span-7 space-y-4">
-          <div className="aspect-[3/4] w-full bg-[#F6F6F4] border border-[#E5E5E5] overflow-hidden">
+          <div className="aspect-[3/4] w-full bg-[#F3EDE6] border border-[#E4DCD3] overflow-hidden">
             <SmartImage
               src={
                 manualGalleryImg ||
@@ -253,7 +253,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                       setManualGalleryImg(img);
                     }}
                     className={`aspect-[3/4] border overflow-hidden ${
-                      isActiveThumb ? 'border-[#0B0B0B] ring-1 ring-[#0B0B0B]' : 'border-[#E5E5E5]'
+                      isActiveThumb ? 'border-[#2B090C] ring-1 ring-[#2B090C]' : 'border-[#E4DCD3]'
                     }`}
                   >
                     <SmartImage src={img} alt={`${product.name} ${i + 1}`} className="w-full h-full object-cover" />
@@ -265,28 +265,28 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
         </div>
 
         <div className="lg:col-span-5 flex flex-col gap-6">
-          <div className="border-b border-[#E5E5E5] pb-5">
-            <div className="flex items-center justify-between text-[11px] tracking-[0.2em] uppercase text-[#767676] mb-2">
+          <div className="border-b border-[#E4DCD3] pb-5">
+            <div className="flex items-center justify-between text-[11px] tracking-[0.2em] uppercase text-[#7D6B69] mb-2">
               <span>{product.category}</span>
               <span className="tabular-nums">SKU: {product.sku}</span>
             </div>
-            <h1 className="font-editorial text-3xl sm:text-4xl font-medium text-[#0B0B0B] mb-3">
+            <h1 className="font-editorial text-3xl sm:text-4xl font-medium text-[#2B090C] mb-3">
               {language === 'bn' && product.nameBn ? product.nameBn : product.name}
             </h1>
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-baseline gap-3 tabular-nums">
-                <span className="text-2xl font-semibold text-[#0B0B0B]">
+                <span className="text-2xl font-semibold text-[#2B090C]">
                   {formatBDT(effectivePrice)}
                 </span>
                 {hasDiscount && (
-                  <span className="text-base text-[#767676] line-through">
+                  <span className="text-base text-[#7D6B69] line-through">
                     {formatBDT(product.regularPrice)}
                   </span>
                 )}
               </div>
               <span
                 className={`text-xs tracking-[0.14em] uppercase font-medium ${
-                  outOfStock ? 'text-[#767676]' : 'text-[#0B0B0B]'
+                  outOfStock ? 'text-[#7D6B69]' : 'text-[#2B090C]'
                 }`}
               >
                 {outOfStock
@@ -296,7 +296,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
             </div>
           </div>
 
-          <p className="text-sm text-[#404040] leading-relaxed">
+          <p className="text-sm text-[#4A3938] leading-relaxed">
             {language === 'bn' && product.descriptionBn ? product.descriptionBn : product.description}
           </p>
 
@@ -305,10 +305,10 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
               <div className="flex items-center justify-between gap-2 mb-2.5">
                 <p className="text-xs tracking-[0.18em] uppercase font-semibold">
                   {language === 'bn' ? 'রং / কালার' : 'Color'}:{' '}
-                  <span className="font-normal text-[#0B0B0B]">{selectedColor}</span>
+                  <span className="font-normal text-[#2B090C]">{selectedColor}</span>
                 </p>
                 {product.colors.length > 1 && (
-                  <span className="text-[11px] text-[#767676]">
+                  <span className="text-[11px] text-[#7D6B69]">
                     {language === 'bn'
                       ? `${product.colors.length}টি কালার আছে`
                       : `${product.colors.length} colors available`}
@@ -335,13 +335,13 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                       }}
                       className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs border transition-all ${
                         isActive
-                          ? 'bg-[#0B0B0B] text-white border-[#0B0B0B] ring-1 ring-[#0B0B0B] ring-offset-1 font-medium'
-                          : 'bg-white text-[#0B0B0B] border-[#E5E5E5] hover:border-[#0B0B0B]'
+                          ? 'bg-[#2B090C] text-[#FAF8F5] border-[#2B090C] ring-1 ring-[#2B090C] ring-offset-1 ring-offset-[#FAF8F5] font-medium'
+                          : 'bg-[#FFFDF9] text-[#2B090C] border-[#E4DCD3] hover:border-[#2B090C]'
                       }`}
                     >
                       <span
                         className={`w-4 h-4 rounded-full shrink-0 border ${
-                          light ? 'border-[#BDBDBD]' : isActive ? 'border-white/50' : 'border-transparent'
+                          light ? 'border-[#C5B7AB]' : isActive ? 'border-[#FAF8F5]/50' : 'border-transparent'
                         }`}
                         style={{ backgroundColor: hex }}
                       />
@@ -356,7 +356,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
           {product.sizes && product.sizes.length > 0 && (
             <div>
               <p className="text-xs tracking-[0.18em] uppercase font-semibold mb-2.5">
-                {language === 'bn' ? 'সাইজ' : 'Size'}: <span className="font-normal text-[#5C5C5C]">{selectedSize}</span>
+                {language === 'bn' ? 'সাইজ' : 'Size'}: <span className="font-normal text-[#5C4948]">{selectedSize}</span>
               </p>
               <div className="flex flex-wrap gap-2">
                 {product.sizes.map((s) => (
@@ -366,8 +366,8 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                     onClick={() => setSelectedSize(s)}
                     className={`min-w-[48px] px-3.5 py-2 text-xs border transition-colors ${
                       selectedSize === s
-                        ? 'bg-[#0B0B0B] text-white border-[#0B0B0B]'
-                        : 'bg-white text-[#0B0B0B] border-[#E5E5E5] hover:border-[#0B0B0B]'
+                        ? 'bg-[#2B090C] text-[#FAF8F5] border-[#2B090C]'
+                        : 'bg-[#FFFDF9] text-[#2B090C] border-[#E4DCD3] hover:border-[#2B090C]'
                     }`}
                   >
                     {s}
@@ -379,11 +379,11 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
 
           <div className="space-y-3 pt-2">
             <div className="flex items-center gap-3">
-              <div className="flex items-center border border-[#E5E5E5]">
+              <div className="flex items-center border border-[#E4DCD3] bg-[#FFFDF9]">
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  className="p-3 hover:bg-[#F6F6F4]"
+                  className="p-3 hover:bg-[#F3EDE6]"
                   aria-label="Decrease quantity"
                 >
                   <Minus className="w-3.5 h-3.5" />
@@ -392,7 +392,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.min(Math.max(1, product.stock), q + 1))}
-                  className="p-3 hover:bg-[#F6F6F4]"
+                  className="p-3 hover:bg-[#F3EDE6]"
                   aria-label="Increase quantity"
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -403,7 +403,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                 type="button"
                 disabled={outOfStock}
                 onClick={() => onAddToCart(product, selectedSize, selectedColor, quantity)}
-                className="flex-1 py-3.5 bg-[#0B0B0B] text-white text-xs tracking-[0.2em] uppercase font-semibold hover:bg-[#1F1F1F] disabled:opacity-40 flex items-center justify-center gap-2"
+                className="flex-1 py-3.5 bg-[#2B090C] text-[#FAF8F5] text-xs tracking-[0.2em] uppercase font-semibold hover:bg-[#421116] disabled:opacity-40 flex items-center justify-center gap-2 transition-colors"
               >
                 <ShoppingBag className="w-4 h-4" />
                 {t(language, 'addToCart')}
@@ -412,10 +412,10 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
               <button
                 type="button"
                 onClick={() => onToggleWishlist(product.id)}
-                className="p-3.5 border border-[#E5E5E5] hover:border-[#0B0B0B]"
+                className="p-3.5 border border-[#E4DCD3] bg-[#FFFDF9] hover:border-[#2B090C]"
                 aria-label="Toggle wishlist"
               >
-                <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-[#0B0B0B]' : ''}`} />
+                <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-[#2B090C]' : ''}`} />
               </button>
             </div>
 
@@ -424,7 +424,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                 type="button"
                 disabled={outOfStock}
                 onClick={() => onBuyNow(product, selectedSize, selectedColor, quantity)}
-                className="py-3.5 border border-[#0B0B0B] bg-[#F6F6F4] text-[#0B0B0B] text-xs tracking-[0.2em] uppercase font-semibold hover:bg-[#0B0B0B] hover:text-white transition-colors disabled:opacity-40"
+                className="py-3.5 border border-[#2B090C] bg-[#F3EDE6] text-[#2B090C] text-xs tracking-[0.2em] uppercase font-semibold hover:bg-[#2B090C] hover:text-[#FAF8F5] transition-colors disabled:opacity-40"
               >
                 {t(language, 'buyNow')}
               </button>
@@ -433,7 +433,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                 type="button"
                 disabled={outOfStock}
                 onClick={() => onWhatsAppDirectOrder(product, selectedSize, selectedColor, quantity)}
-                className="py-3.5 border border-[#0B0B0B] text-[#0B0B0B] text-xs tracking-[0.18em] uppercase font-semibold hover:bg-[#0B0B0B] hover:text-white transition-colors inline-flex items-center justify-center gap-2 disabled:opacity-40"
+                className="py-3.5 border border-[#2B090C] bg-[#FFFDF9] text-[#2B090C] text-xs tracking-[0.18em] uppercase font-semibold hover:bg-[#2B090C] hover:text-[#FAF8F5] transition-colors inline-flex items-center justify-center gap-2 disabled:opacity-40"
               >
                 <MessageCircle className="w-4 h-4" />
                 {t(language, 'orderViaWhatsapp')}
@@ -441,18 +441,18 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
             </div>
           </div>
 
-          <div className="border-t border-[#E5E5E5] pt-5 space-y-3 text-xs text-[#5C5C5C]">
+          <div className="border-t border-[#E4DCD3] pt-5 space-y-3 text-xs text-[#5C4948]">
             <div className="flex items-start gap-2.5">
-              <Truck className="w-4 h-4 text-[#0B0B0B] shrink-0 mt-0.5" />
+              <Truck className="w-4 h-4 text-[#2B090C] shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold text-[#0B0B0B] mb-0.5">
+                <p className="font-semibold text-[#2B090C] mb-0.5">
                   {language === 'bn' ? 'ডেলিভারি নীতিমালা' : 'Delivery & Dispatch'}
                 </p>
                 <p>{websiteSettings.deliveryPolicy}</p>
               </div>
             </div>
             <div className="pl-6">
-              <p className="font-semibold text-[#0B0B0B] mb-0.5">
+              <p className="font-semibold text-[#2B090C] mb-0.5">
                 {language === 'bn' ? 'রিটার্ন ও এক্সচেঞ্জ' : 'Returns & Exchanges'}
               </p>
               <p>{websiteSettings.returnPolicy}</p>
@@ -461,18 +461,18 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
         </div>
       </div>
 
-      <section className="mt-20 pt-14 border-t border-[#E5E5E5] grid grid-cols-1 lg:grid-cols-12 gap-12">
+      <section className="mt-20 pt-14 border-t border-[#E4DCD3] grid grid-cols-1 lg:grid-cols-12 gap-12">
         <div className="lg:col-span-5">
           <h2 className="font-editorial text-3xl font-medium mb-3">
             {t(language, 'customerReviews')}
           </h2>
-          <p className="text-sm text-[#5C5C5C] mb-6">
+          <p className="text-sm text-[#5C4948] mb-6">
             {language === 'bn'
               ? 'এই প্রোডাক্ট সম্পর্কে আপনার অভিজ্ঞতা শেয়ার করুন।'
               : 'Share your tailoring fit and fabric impression with fellow clients.'}
           </p>
 
-          <form onSubmit={handleSubmitReview} className="space-y-4 border border-[#E5E5E5] bg-[#F6F6F4] p-6">
+          <form onSubmit={handleSubmitReview} className="space-y-4 border border-[#E4DCD3] bg-[#F3EDE6] p-6">
             <div>
               <label className="block text-[11px] tracking-[0.18em] uppercase font-semibold mb-1.5">
                 {language === 'bn' ? 'আপনার নাম' : 'Your Name'}
@@ -482,7 +482,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                 required
                 value={reviewerName}
                 onChange={(e) => setReviewerName(e.target.value)}
-                className="w-full px-3 py-2.5 bg-white border border-[#E5E5E5] text-sm focus:outline-none focus:border-[#0B0B0B]"
+                className="w-full px-3 py-2.5 bg-[#FFFDF9] border border-[#E4DCD3] text-sm focus:outline-none focus:border-[#2B090C]"
               />
             </div>
 
@@ -500,7 +500,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                   >
                     <Star
                       className={`w-5 h-5 ${
-                        num <= reviewRating ? 'fill-[#0B0B0B] text-[#0B0B0B]' : 'text-[#A3A3A3]'
+                        num <= reviewRating ? 'fill-[#2B090C] text-[#2B090C]' : 'text-[#C5B7AB]'
                       }`}
                     />
                   </button>
@@ -517,12 +517,12 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                 required
                 value={reviewComment}
                 onChange={(e) => setReviewComment(e.target.value)}
-                className="w-full px-3 py-2.5 bg-white border border-[#E5E5E5] text-sm focus:outline-none focus:border-[#0B0B0B]"
+                className="w-full px-3 py-2.5 bg-[#FFFDF9] border border-[#E4DCD3] text-sm focus:outline-none focus:border-[#2B090C]"
               />
             </div>
 
             <div>
-              <label className="inline-flex items-center gap-2 px-3.5 py-2 border border-[#E5E5E5] bg-white text-xs cursor-pointer hover:border-[#0B0B0B]">
+              <label className="inline-flex items-center gap-2 px-3.5 py-2 border border-[#E4DCD3] bg-[#FFFDF9] text-xs cursor-pointer hover:border-[#2B090C]">
                 <Upload className="w-3.5 h-3.5" />
                 {uploadingImg
                   ? 'Uploading...'
@@ -540,7 +540,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                 <img
                   src={reviewImageUrl}
                   alt="Review preview"
-                  className="mt-2 h-16 w-16 object-cover border border-[#E5E5E5]"
+                  className="mt-2 h-16 w-16 object-cover border border-[#E4DCD3]"
                 />
               )}
             </div>
@@ -548,7 +548,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
             <button
               type="submit"
               disabled={submittingReview}
-              className="w-full py-3 bg-[#0B0B0B] text-white text-xs tracking-[0.2em] uppercase font-semibold hover:bg-[#1F1F1F] disabled:opacity-50"
+              className="w-full py-3 bg-[#2B090C] text-[#FAF8F5] text-xs tracking-[0.2em] uppercase font-semibold hover:bg-[#421116] disabled:opacity-50"
             >
               {submittingReview
                 ? 'Submitting...'
@@ -557,36 +557,36 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                   : 'Submit Review'}
             </button>
 
-            {reviewNotice && <p className="text-xs text-[#0B0B0B]">{reviewNotice}</p>}
+            {reviewNotice && <p className="text-xs text-[#2B090C]">{reviewNotice}</p>}
           </form>
         </div>
 
         <div className="lg:col-span-7 space-y-4">
           {productReviews.length === 0 ? (
-            <div className="border border-[#E5E5E5] p-8 text-sm text-[#767676]">
+            <div className="border border-[#E4DCD3] bg-[#FFFDF9] p-8 text-sm text-[#7D6B69]">
               {language === 'bn'
                 ? 'এই প্রোডাক্টের জন্য এখনো কোনো রিভিউ অনুমোদিত হয়নি।'
                 : 'No published reviews for this piece yet.'}
             </div>
           ) : (
             productReviews.map((r) => (
-              <div key={r.id} className="border border-[#E5E5E5] p-6 space-y-3">
+              <div key={r.id} className="border border-[#E4DCD3] bg-[#FFFDF9] p-6 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1">
                     {Array.from({ length: 5 }).map((_, i) => (
                       <Star
                         key={i}
                         className={`w-3.5 h-3.5 ${
-                          i < r.rating ? 'fill-[#0B0B0B] text-[#0B0B0B]' : 'text-[#D4D4D4]'
+                          i < r.rating ? 'fill-[#2B090C] text-[#2B090C]' : 'text-[#D4C8BC]'
                         }`}
                       />
                     ))}
                   </div>
-                  <span className="text-[11px] text-[#767676]">
+                  <span className="text-[11px] text-[#7D6B69]">
                     {r.status === 'pending' ? 'Pending Moderation' : new Date(r.createdAt).toLocaleDateString()}
                   </span>
                 </div>
-                <p className="text-sm text-[#1F1F1F] leading-relaxed">{r.comment}</p>
+                <p className="text-sm text-[#4A3938] leading-relaxed">{r.comment}</p>
                 {r.images && r.images.length > 0 && (
                   <div className="flex gap-2">
                     {r.images.map((img, idx) => (
@@ -594,12 +594,12 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
                         key={idx}
                         src={img}
                         alt="Customer photo"
-                        className="w-16 h-16 object-cover border border-[#E5E5E5]"
+                        className="w-16 h-16 object-cover border border-[#E4DCD3]"
                       />
                     ))}
                   </div>
                 )}
-                <p className="text-xs font-semibold text-[#0B0B0B]">{r.customerName}</p>
+                <p className="text-xs font-semibold text-[#2B090C]">{r.customerName}</p>
               </div>
             ))
           )}
@@ -607,7 +607,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
       </section>
 
       {relatedProducts.length > 0 && (
-        <section className="mt-20 pt-14 border-t border-[#E5E5E5]">
+        <section className="mt-20 pt-14 border-t border-[#E4DCD3]">
           <h2 className="font-editorial text-2xl sm:text-3xl font-medium mb-8">
             {t(language, 'relatedProducts')}
           </h2>
@@ -628,7 +628,7 @@ export const ProductDetailView: React.FC<ProductDetailViewProps> = ({
       )}
 
       {recentlyViewed.length > 0 && (
-        <section className="mt-16 pt-12 border-t border-[#E5E5E5]">
+        <section className="mt-16 pt-12 border-t border-[#E4DCD3]">
           <h2 className="font-editorial text-2xl sm:text-3xl font-medium mb-8">
             {t(language, 'recentlyViewed')}
           </h2>
